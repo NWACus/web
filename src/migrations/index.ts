@@ -73,6 +73,7 @@ import * as migration_20261020_035907_add_observations_widget_block from './2026
 import * as migration_20261027_230050_add_provider_curriculum from './20261027_230050_add_provider_curriculum'
 import * as migration_20261028_180035_add_media_folders from './20261028_180035_add_media_folders'
 import * as migration_20261029_055256_add_event_location_coordinates from './20261029_055256_add_event_location_coordinates'
+import * as migration_20261102_171853_native_observations_flag from './20261102_171853_native_observations_flag'
 
 export const migrations = [
   {
@@ -449,5 +450,10 @@ export const migrations = [
     up: migration_20261029_055256_add_event_location_coordinates.up,
     down: migration_20261029_055256_add_event_location_coordinates.down,
     name: '20261029_055256_add_event_location_coordinates',
+  },
+  {
+    up: migration_20261102_171853_native_observations_flag.up,
+    down: migration_20261102_171853_native_observations_flag.down,
+    name: '20261102_171853_native_observations_flag',
   },
 ]
