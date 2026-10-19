@@ -1681,6 +1681,14 @@ target = "src/plugins/index.ts"
 sig = "a8caf84889929943"
 
 [[bindings]]
+sig = "0b9203136dabbe83"
+
+[[bindings]]
+doc = "docs/error-tracking.md"
+target = "src/posthog.ts"
+sig = "982bf16b0b4e8dae"
+
+[[bindings]]
 doc = "docs/error-tracking.md"
 target = "src/providers/PostHogProvider.tsx"
 sig = "aec15052cf4b1cdd"
