@@ -2068,7 +2068,7 @@ sig = "f3230eac010baa8c"
 [[bindings]]
 doc = "docs/migration-safety.md"
 target = "src/migrations/index.ts"
-sig = "62e418b9e820eecd"
+sig = "b9182a6de6b5a475"
 
 [[bindings]]
 doc = "docs/migration-safety.md"
@@ -2433,7 +2433,7 @@ sig = "857f945ccb91521e"
 [[bindings]]
 doc = "docs/testing.md"
 target = ".env.example"
-sig = "4221c190e2bd536c"
+sig = "233652f66a4e90d4"
 
 [[bindings]]
 doc = "docs/testing.md"
