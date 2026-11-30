@@ -219,4 +219,198 @@ describe('revalidateDocumentReferences', () => {
       expect(mockFindRefs).toHaveBeenCalledTimes(3)
     })
   })
+
+  describe('posts and events embedded in other documents', () => {
+    type RefGraph = Record<string, DocumentReference[]>
+
+    const post = (id: number): DocumentReference => ({
+      collection: 'posts',
+      id,
+      slug: `post-${id}`,
+      tenant: 1,
+    })
+    const event = (id: number): DocumentReference => ({
+      collection: 'events',
+      id,
+      slug: `event-${id}`,
+      tenant: 1,
+    })
+    const page = (id: number): DocumentReference => ({
+      collection: 'pages',
+      id,
+      slug: `page-${id}`,
+      tenant: 1,
+    })
+
+    // Keys are `collection:id`; values are the documents that reference it
+    const useGraph = (graph: RefGraph) =>
+      mockFindRefs.mockImplementation(async (ref) => {
+        const ids = Array.isArray(ref.id) ? ref.id : [ref.id]
+        return ids.flatMap((id) => graph[`${ref.collection}:${id}`] ?? [])
+      })
+
+    const revalidatedKeys = () =>
+      mockRevalidateDoc.mock.calls.map(([doc]) => `${doc.collection}:${doc.id}`).sort()
+
+    const lookups = () => mockFindRefs.mock.calls.map(([ref]) => ref)
+
+    it('revalidates a page embedding a post whose author biography changed', async () => {
+      useGraph({
+        'biographies:14': [post(1)],
+        'posts:1': [page(3)],
+      })
+
+      await revalidateDocumentReferences({ collection: 'biographies', id: 14 }, deps)
+
+      expect(revalidatedKeys()).toEqual(['pages:3', 'posts:1'])
+      expect(mockLogger.info).toHaveBeenCalledWith(
+        expect.stringContaining('Revalidated 2 routable documents for biographies ID 14'),
+      )
+    })
+
+    it('revalidates a page embedding a post whose featured image changed', async () => {
+      useGraph({
+        'media:26': [post(1)],
+        'posts:1': [page(3), page(4)],
+      })
+
+      await revalidateDocumentReferences({ collection: 'media', id: 26 }, deps)
+
+      expect(revalidatedKeys()).toEqual(['pages:3', 'pages:4', 'posts:1'])
+    })
+
+    it('revalidates a page embedding an event whose image changed', async () => {
+      useGraph({
+        'media:26': [event(1)],
+        'events:1': [page(4)],
+      })
+
+      await revalidateDocumentReferences({ collection: 'media', id: 26 }, deps)
+
+      expect(revalidatedKeys()).toEqual(['events:1', 'pages:4'])
+    })
+
+    it("revalidates a page embedding a post whose author's photo changed", async () => {
+      useGraph({
+        'media:5': [{ collection: 'biographies', id: 14, slug: '', tenant: 1 }],
+        'biographies:14': [post(1)],
+        'posts:1': [page(3)],
+      })
+
+      await revalidateDocumentReferences({ collection: 'media', id: 5 }, deps)
+
+      expect(revalidatedKeys()).toEqual(['pages:3', 'posts:1'])
+    })
+
+    it('looks up what embeds every post and event in one query per collection', async () => {
+      useGraph({
+        'media:26': [post(1), post(2), event(5), event(6)],
+        'posts:2': [page(3)],
+        'events:6': [page(4)],
+      })
+
+      await revalidateDocumentReferences({ collection: 'media', id: 26 }, deps)
+
+      expect(lookups()).toEqual([
+        { collection: 'media', id: 26 },
+        { collection: 'posts', id: [1, 2] },
+        { collection: 'events', id: [5, 6] },
+      ])
+      expect(revalidatedKeys()).toEqual([
+        'events:5',
+        'events:6',
+        'pages:3',
+        'pages:4',
+        'posts:1',
+        'posts:2',
+      ])
+    })
+
+    it('still revalidates embedding pages when revalidating the post fails', async () => {
+      useGraph({
+        'biographies:14': [post(1)],
+        'posts:1': [page(3)],
+      })
+      mockRevalidateDoc.mockImplementation(async (doc) => {
+        if (doc.collection === 'posts') throw new Error('Revalidation failed')
+      })
+
+      await revalidateDocumentReferences({ collection: 'biographies', id: 14 }, deps)
+
+      expect(revalidatedKeys()).toEqual(['pages:3', 'posts:1'])
+      expect(mockLogger.error).toHaveBeenCalledWith(
+        expect.stringContaining('Failed to revalidate posts ID 1'),
+      )
+    })
+
+    it('looks for embedding documents only one post or event deep', async () => {
+      // post 2 lists post 1 as related; page 9 embeds post 2, whose card does not show post 1
+      useGraph({
+        'biographies:14': [post(1)],
+        'posts:1': [post(2)],
+        'posts:2': [page(9)],
+      })
+
+      await revalidateDocumentReferences({ collection: 'biographies', id: 14 }, deps)
+
+      expect(revalidatedKeys()).toEqual(['posts:1', 'posts:2'])
+      expect(lookups()).toEqual([
+        { collection: 'biographies', id: 14 },
+        { collection: 'posts', id: [1] },
+      ])
+    })
+
+    it('does not look past the posts that list a saved post as related', async () => {
+      useGraph({
+        'posts:1': [page(3), post(2)],
+        'posts:2': [page(9)],
+      })
+
+      await revalidateDocumentReferences({ collection: 'posts', id: 1 }, deps)
+
+      expect(revalidatedKeys()).toEqual(['pages:3', 'posts:2'])
+      expect(lookups()).toEqual([{ collection: 'posts', id: 1 }])
+    })
+
+    it('does not look past the documents referencing a saved event', async () => {
+      useGraph({
+        'events:1': [page(4), event(2)],
+        'events:2': [page(9)],
+      })
+
+      await revalidateDocumentReferences({ collection: 'events', id: 1 }, deps)
+
+      expect(revalidatedKeys()).toEqual(['events:2', 'pages:4'])
+      expect(lookups()).toEqual([{ collection: 'events', id: 1 }])
+    })
+
+    it('finds embedding pages whichever order the related posts come back in', async () => {
+      // The biography authors both posts, and post 1 lists post 2 as related
+      useGraph({
+        'biographies:14': [post(2), post(1)],
+        'posts:2': [post(1)],
+        'posts:1': [page(3)],
+      })
+
+      await revalidateDocumentReferences({ collection: 'biographies', id: 14 }, deps)
+
+      expect(revalidatedKeys()).toEqual(['pages:3', 'posts:1', 'posts:2'])
+    })
+
+    it('finishes when posts list each other as related', async () => {
+      useGraph({
+        'biographies:14': [post(1), post(2)],
+        'posts:1': [post(2), page(3)],
+        'posts:2': [post(1), page(4)],
+      })
+
+      await revalidateDocumentReferences({ collection: 'biographies', id: 14 }, deps)
+
+      expect(revalidatedKeys()).toEqual(['pages:3', 'pages:4', 'posts:1', 'posts:2'])
+      expect(lookups()).toEqual([
+        { collection: 'biographies', id: 14 },
+        { collection: 'posts', id: [1, 2] },
+      ])
+    })
+  })
 })
