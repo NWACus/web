@@ -8,7 +8,7 @@ sig = "a22268d0b63eeadc"
 [[bindings]]
 doc = "CLAUDE.md"
 target = "docs/coding-guide.md"
-sig = "6e3e7035b276a43e"
+sig = "c1e2524b3b6922ed"
 
 [[bindings]]
 doc = "CLAUDE.md"

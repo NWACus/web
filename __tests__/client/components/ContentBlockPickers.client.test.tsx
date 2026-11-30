@@ -1,4 +1,4 @@
-import { DefaultColumnAdder } from '@/blocks/Content/components/DefaultColumnAdder'
+import { ColumnLayoutManager } from '@/blocks/Content/components/ColumnLayoutManager'
 import { ColorPicker } from '@/components/ColorPicker'
 import { ColumnLayoutPicker } from '@/components/ColumnLayoutPicker'
 import { LayoutSummaryLabel } from '@/components/LayoutSummaryLabel'
@@ -66,13 +66,13 @@ beforeEach(() => {
   mockFieldValues.clear()
 })
 
-describe('DefaultColumnAdder', () => {
+describe('ColumnLayoutManager', () => {
   const renderAdder = () =>
     render(
-      <DefaultColumnAdder
-        path="layout.0.defaultColumnAdder"
-        schemaPath="pages.layout.content.defaultColumnAdder"
-        field={{ name: 'defaultColumnAdder', type: 'ui', admin: {} }}
+      <ColumnLayoutManager
+        path="layout.0.columnLayoutManager"
+        schemaPath="pages.layout.content.columnLayoutManager"
+        field={{ name: 'columnLayoutManager', type: 'ui', admin: {} }}
       />,
     )
 

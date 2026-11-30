@@ -75,10 +75,10 @@ export const ContentBlock: Block = {
   fields: [
     {
       type: 'ui',
-      name: 'defaultColumnAdder',
+      name: 'columnLayoutManager',
       admin: {
         components: {
-          Field: '@/blocks/Content/components/DefaultColumnAdder#DefaultColumnAdder',
+          Field: '@/blocks/Content/components/ColumnLayoutManager#ColumnLayoutManager',
         },
       },
     },

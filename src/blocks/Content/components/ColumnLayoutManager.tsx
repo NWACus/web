@@ -5,7 +5,7 @@ import { useField, useForm, useFormFields } from '@payloadcms/ui'
 import { UIFieldClientComponent } from 'payload'
 import { useEffect, useRef } from 'react'
 
-export const DefaultColumnAdder: UIFieldClientComponent = ({ schemaPath, path, field }) => {
+export const ColumnLayoutManager: UIFieldClientComponent = ({ schemaPath, path, field }) => {
   const { addFieldRow, dispatchFields, setModified, disabled } = useForm()
   const hasAddedRowRef = useRef<boolean>(false)
 
