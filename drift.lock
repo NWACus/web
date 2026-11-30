@@ -88,7 +88,7 @@ sig = "772cbe1f7a158a21"
 [[bindings]]
 doc = "CLAUDE.md"
 target = "docs/tenant-selector.md"
-sig = "37b8e658180a815f"
+sig = "b6583a297bc7f33e"
 
 [[bindings]]
 doc = "CLAUDE.md"
@@ -2124,6 +2124,11 @@ sig = "d4e3fea6b8f97f84"
 doc = "docs/tenant-selector.md"
 target = "src/providers/TenantProvider.tsx"
 sig = "16affc66f41d0d61"
+
+[[bindings]]
+doc = "docs/tenant-selector.md"
+target = "src/providers/TenantSelectionProvider/index.client.tsx"
+sig = "24e2ad259d683245"
 
 [[bindings]]
 doc = "docs/tenant-selector.md"
