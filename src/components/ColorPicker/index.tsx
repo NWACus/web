@@ -125,35 +125,31 @@ const SwatchPanel = ({
     className="flex items-start gap-3"
   >
     {baseColors.map((color) => (
-      <div key={color} className="flex flex-col items-center gap-1.5">
+      <div key={color} className="group flex flex-col items-center gap-1.5">
         <Swatch
           color={color}
           selected={color === selected}
           className="size-8 rounded border border-solid border-gray-500"
-          selectedClassName="ring-2 ring-[var(--theme-text)] ring-offset-2 ring-offset-[var(--theme-elevation-50)]"
         />
         <SwatchLabel selected={color === selected}>{colorName(color)}</SwatchLabel>
       </div>
     ))}
-    <div className="flex flex-col gap-1.5">
-      <div className="flex rounded overflow-hidden border border-solid border-gray-500">
-        {brandColors.map((color) => (
+    <div className="flex">
+      {brandColors.map((color, index) => (
+        <div key={color} className="group flex flex-col items-center gap-1.5">
           <Swatch
-            key={color}
             color={color}
             selected={color === selected}
-            className="w-9 h-8 border-0"
-            selectedClassName="shadow-[inset_0_0_0_2px_var(--theme-elevation-50),inset_0_0_0_4px_var(--theme-text)]"
+            className={cn('w-9 h-8 border-y border-x-0 border-solid border-gray-500', {
+              'rounded-l border-l': index === 0,
+              'rounded-r border-r': index === brandColors.length - 1,
+            })}
           />
-        ))}
-      </div>
-      <div className="flex">
-        {BRAND_SHADES.map((shade) => (
-          <SwatchLabel key={shade} selected={`brand-${shade}` === selected} className="w-9">
-            {shade}
+          <SwatchLabel selected={color === selected} className="w-9">
+            {color.replace('brand-', '')}
           </SwatchLabel>
-        ))}
-      </div>
+        </div>
+      ))}
     </div>
   </ToggleGroupPrimitive.Root>
 )
@@ -162,22 +158,22 @@ const Swatch = ({
   color,
   selected,
   className,
-  selectedClassName,
 }: {
   color: string
   selected: boolean
   className: string
-  selectedClassName: string
 }) => (
   <ToggleGroupPrimitive.Item
     value={color}
     aria-label={colorName(color)}
     title={colorName(color)}
+    // Box shadows, not ring-*: the admin has no Tailwind preflight, so ring utilities render nothing
     className={cn(
-      'p-0 cursor-pointer',
+      'p-0 cursor-pointer outline-none focus-visible:relative focus-visible:z-10 focus-visible:shadow-[0_0_0_2px_var(--theme-elevation-50),0_0_0_4px_var(--theme-elevation-500)]',
       className,
       swatchFill(color),
-      selected && selectedClassName,
+      selected &&
+        'relative z-10 shadow-[0_0_0_2px_var(--theme-elevation-50),0_0_0_4px_var(--theme-text)] focus-visible:shadow-[0_0_0_2px_var(--theme-elevation-50),0_0_0_4px_var(--theme-text)]',
     )}
   />
 )
@@ -194,7 +190,9 @@ const SwatchLabel = ({
   <span
     className={cn(
       'text-center text-xs',
-      selected ? 'font-semibold text-[var(--theme-text)]' : 'text-[var(--theme-elevation-500)]',
+      selected
+        ? 'font-semibold text-[var(--theme-text)]'
+        : 'text-[var(--theme-elevation-500)] group-hover:text-[var(--theme-text)] group-has-[:focus-visible]:text-[var(--theme-text)]',
       className,
     )}
   >
