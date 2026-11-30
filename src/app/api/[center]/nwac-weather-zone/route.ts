@@ -1,10 +1,11 @@
 // The same false positive the sibling `api/[center]` routes waive; see `forecast-archive`.
 // fallow-ignore-file dynamic-segment-name-conflicts
-import { validDateForProduct } from '@/services/nac/archiveDates'
+import { publishedDateForProduct, validDateForProduct } from '@/services/nac/archiveDates'
 import { todayInTimezone } from '@/services/nac/forecastArchive'
-import { getAvalancheCenterMetadata } from '@/services/nac/nac'
+import { fetchProductArchive, getAvalancheCenterMetadata } from '@/services/nac/nac'
 import { getNWACWeatherForForecast } from '@/services/nac/nwacWeatherForForecast'
 import { NO_STORE, unknownCenterResponse } from '@/utilities/apiResponses'
+import { addDays, format, parseISO, subDays } from 'date-fns'
 import { NextRequest, NextResponse } from 'next/server'
 
 /**
@@ -27,12 +28,18 @@ export async function GET(
     )
   }
 
-  const zoneDay = await getNWACWeatherForForecast('nwac', asked.zone, asked.published, timezone)
-  const historical = asked.validDate < todayInTimezone(timezone)
+  const pastValidDate = asked.validDate < todayInTimezone(timezone)
+  // The widget's event carries no expiry, and a holiday forecast stays in force past its valid date.
+  const expiresTime = pastValidDate ? await expiresTimeFor(asked, timezone) : null
+  const zoneDay = await getNWACWeatherForForecast('nwac', asked.zone, asked.published, timezone, {
+    expiresTime,
+  })
+  const historical =
+    pastValidDate && (expiresTime === null || new Date(expiresTime).getTime() <= Date.now())
 
   return NextResponse.json(
     { day: zoneDay },
-    // A forecast past its valid date keeps the issuance it was written against; one in force
+    // A past forecast (past its valid date and expired) keeps the issuance it was written against; one in force
     // picks up each new issuance. Nothing found is kept briefly either way: an issuance published
     // late, or an upstream hiccup, would otherwise hide a past day for a day.
     {
@@ -45,6 +52,28 @@ export async function GET(
 
 const CURRENT_CACHE = 'public, s-maxage=300, stale-while-revalidate=600'
 const HISTORICAL_CACHE = 'public, s-maxage=86400, stale-while-revalidate=604800'
+
+/** The forecast's `expires_time`, from the center's product list; null when it can't be found. */
+async function expiresTimeFor(
+  { zone, published }: { zone: number; published: string },
+  timezone: string | null | undefined,
+): Promise<string | null> {
+  const publishedDate = publishedDateForProduct(published, timezone)
+  if (!publishedDate) return null
+  const day = parseISO(publishedDate)
+  // A day either side, whichever calendar the list's date filter uses.
+  const products = await fetchProductArchive('nwac', {
+    from: format(subDays(day, 1), 'yyyy-MM-dd'),
+    to: format(addDays(day, 1), 'yyyy-MM-dd'),
+  })
+  const publishedAt = new Date(published).getTime()
+  const product = products.find(
+    (p) =>
+      new Date(p.published_time).getTime() === publishedAt &&
+      p.forecast_zone.some((z) => z.id === zone),
+  )
+  return product?.expires_time ?? null
+}
 
 /** The avalanche zone id, the forecast's publish time and its valid date, or null. */
 function parseQuery(query: URLSearchParams, timezone: string | null | undefined) {

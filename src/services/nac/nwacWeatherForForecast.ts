@@ -5,13 +5,13 @@
  * AvyWeb page that shows it beside a forecast: the native zone and dated pages, and the widget
  * page through `api/[center]/nwac-weather-zone`.
  *
- * A forecast still in force follows the clock: the 24 hours on show now and the next, each from
- * the newest issuance that forecasts them, as far back as the day before it was published. Any
- * other keeps the 24 hours it was issued for, from the issuance it was written against, at most a
- * day before it.
+ * A forecast still in force (through its valid date, or until it expires: a holiday forecast can
+ * run for days) follows the clock: the 24 hours on show now and the next, each from the newest
+ * issuance that forecasts them, as far back as the day before it was published. Any other keeps the
+ * 24 hours it was issued for, from the issuance it was written against, at most a day before it.
  */
 import { sanitizeIssuance } from '@/components/NWACWeather/sanitizeIssuance'
-import { format, parseISO, subDays } from 'date-fns'
+import { addDays, format, parseISO, subDays } from 'date-fns'
 
 import { publishedDateForProduct, validDateForProduct } from './archiveDates'
 import { todayInTimezone } from './forecastArchive'
@@ -49,15 +49,19 @@ interface Asked {
 /**
  * The issuances for the avalanche zone (its numeric id), their authored HTML sanitized, with the
  * 24-hour windows read from them. `archived` holds a forecast to what it was written against even
- * on its own valid date, for a page cached as it was first rendered. Null on any center but NWAC,
- * and when there is none. Throws when a day can't be read.
+ * on its own valid date, for a page cached as it was first rendered; `expiresTime` keeps one in
+ * force past its valid date. Null on any center but NWAC, and when there is none. Throws when a
+ * day can't be read.
  */
 export async function getNWACWeatherForForecast(
   centerSlug: string,
   avalancheZoneId: number,
   publishedTime: string,
   timezone: string | null | undefined,
-  { archived = false }: { archived?: boolean } = {},
+  {
+    archived = false,
+    expiresTime = null,
+  }: { archived?: boolean; expiresTime?: string | null } = {},
 ): Promise<NWACWeatherZoneDay | null> {
   if (centerSlug !== NWAC_WEATHER_CENTER) return null
   const publishedDate = publishedDateForProduct(publishedTime, timezone)
@@ -65,18 +69,22 @@ export async function getNWACWeatherForForecast(
   if (!publishedDate || !validDate) return null
 
   const today = todayInTimezone(timezone)
-  const live = !archived && today <= validDate
   const published = new Date(publishedTime).getTime()
   const now = new Date()
+  const unexpired = expiresTime !== null && now.getTime() < new Date(expiresTime).getTime()
+  const live = !archived && (today <= validDate || unexpired)
   const current = live ? spanAt(now, timezone) : null
   const spans = current
     ? [current, nextSpan(current, timezone)]
     : [heldSpan({ validDate, publishedDate, published: new Date(published) }, timezone)]
   // An issuance up to a day before the forecast sits on its publish date or the one before; one
-  // after it, only while the forecast is in force, on today's. These days are all a forecast in
-  // force can reach back to.
-  const dates = [publishedDate, format(subDays(parseISO(publishedDate), 1), 'yyyy-MM-dd')]
-  if (live && today > publishedDate) dates.push(today)
+  // after it, only while the forecast is in force, on any day since through today's.
+  const dates = [format(subDays(parseISO(publishedDate), 1), 'yyyy-MM-dd')]
+  const lastDate = live && today > publishedDate ? today : publishedDate
+  for (let date = publishedDate; date <= lastDate; ) {
+    dates.push(date)
+    date = format(addDays(parseISO(date), 1), 'yyyy-MM-dd')
+  }
   // Any day failing throws: with one day missing, another's issuance can be the wrong one.
   const days = await Promise.all(
     dates.map((day) => getNWACWeatherSource().getDay(day, { historical: day < today })),

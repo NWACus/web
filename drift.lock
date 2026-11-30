@@ -447,6 +447,11 @@ sig = "5f719b0911da651d"
 
 [[bindings]]
 doc = "docs/afp-products/architecture.md"
+target = "src/app/api/[center]/nwac-weather-zone/route.ts"
+sig = "d7ecd4f100fa3bc9"
+
+[[bindings]]
+doc = "docs/afp-products/architecture.md"
 target = "src/app/api/[center]/og/buildOgImageUrl.ts"
 sig = "523c64a479aa916d"
 
@@ -563,7 +568,7 @@ sig = "d67585e2659b52e7"
 [[bindings]]
 doc = "docs/afp-products/architecture.md"
 target = "src/components/forecast/NativeForecastPage.tsx"
-sig = "b763906a2cdbf669"
+sig = "4151821d3b9e9215"
 
 [[bindings]]
 doc = "docs/afp-products/architecture.md"
@@ -698,7 +703,7 @@ sig = "c481fa9d306fb17f"
 [[bindings]]
 doc = "docs/afp-products/architecture.md"
 target = "src/services/nac/nwacWeatherForForecast.ts"
-sig = "9fd18ceaa997a521"
+sig = "5f8f97d23f0b14d5"
 
 [[bindings]]
 doc = "docs/afp-products/architecture.md"

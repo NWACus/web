@@ -11,8 +11,10 @@ jest.mock('../../src/services/nac/sources', () => ({
 
 // Avoid loading the real nac module (and payload) just for the timezone.
 const mockGetAvalancheCenterMetadata = jest.fn()
+const mockFetchProductArchive = jest.fn()
 jest.mock('../../src/services/nac/nac', () => ({
   getAvalancheCenterMetadata: (...a: unknown[]) => mockGetAvalancheCenterMetadata(...a),
+  fetchProductArchive: (...a: unknown[]) => mockFetchProductArchive(...a),
 }))
 
 import { GET } from '@/app/api/[center]/nwac-weather-zone/route'
@@ -36,6 +38,8 @@ beforeEach(() => {
   mockGetDay.mockImplementation(async (date: string) => dayOf(date))
   mockGetAvalancheCenterMetadata.mockReset()
   mockGetAvalancheCenterMetadata.mockResolvedValue({ timezone: 'America/Los_Angeles' })
+  mockFetchProductArchive.mockReset()
+  mockFetchProductArchive.mockResolvedValue([])
 })
 
 afterEach(() => {
@@ -122,6 +126,43 @@ describe('nwac-weather-zone route', () => {
     expect(past.headers.get('Cache-Control')).toBe(
       'public, s-maxage=86400, stale-while-revalidate=604800',
     )
+  })
+
+  // A holiday forecast published 6 pm PDT the 13th, valid the 14th, expiring 6 pm PDT the 16th.
+  it('follows new issuances for a forecast past its valid date until it expires', async () => {
+    mockFetchProductArchive.mockResolvedValue([
+      {
+        published_time: '2026-09-14T01:00:00+00:00',
+        expires_time: '2026-09-17T01:00:00+00:00',
+        forecast_zone: [{ id: OLYMPICS }],
+      },
+    ])
+    const query = `?zone=${OLYMPICS}&published=2026-09-14T01:00:00Z`
+
+    const res = await ask(query)
+    const body = await res.json()
+    expect(body.day.windows[0]).toEqual({
+      startsAt: '2026-09-15T13:00:00.000Z',
+      issuance: 0,
+      periodKeys: ['d2', 'n2'],
+    })
+    expect(res.headers.get('Cache-Control')).toBe(
+      'public, s-maxage=300, stale-while-revalidate=600',
+    )
+    expect(mockFetchProductArchive).toHaveBeenCalledWith('nwac', {
+      from: '2026-09-12',
+      to: '2026-09-14',
+    })
+
+    jest.setSystemTime(new Date('2026-09-20T15:00:00Z'))
+    // Expired, it's held to issuances before it, and the fixture has none.
+    expect(await (await ask(query)).json()).toEqual({ day: null })
+  })
+
+  it("doesn't look up the expiry while the forecast is within its valid date", async () => {
+    await ask(`?zone=${OLYMPICS}&published=2026-09-15T01:00:00Z`)
+
+    expect(mockFetchProductArchive).not.toHaveBeenCalled()
   })
 
   it('caches a past day with nothing for the zone briefly, not for a day', async () => {

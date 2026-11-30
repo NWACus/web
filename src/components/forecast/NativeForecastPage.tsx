@@ -139,6 +139,7 @@ export async function NativeForecastPage({ centerSlug, zoneSlug }: NativeForecas
       zone.zone.id,
       forecastResult.published_time,
       metadata.timezone,
+      { expiresTime: forecastResult.expires_time },
     ).catch(() => null),
     nwacWeatherFreshness(centerSlug, metadata.timezone),
   ])
