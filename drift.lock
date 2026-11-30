@@ -78,7 +78,7 @@ sig = "9dcd658f517de266"
 [[bindings]]
 doc = "CLAUDE.md"
 target = "docs/revalidation.md"
-sig = "473214601019f4b8"
+sig = "f01c16a9ecda4efe"
 
 [[bindings]]
 doc = "CLAUDE.md"

@@ -53,8 +53,8 @@ Orchestrates the full reference revalidation flow:
 **🧑‍💻 Code to update**: Add a new routable collection to `EMBEDDABLE_COLLECTIONS` if a block or relationship can show it inside another document.
 
 ### `findDocumentsWithReferences.ts`
-Queries the `documentReferences` JSON field across all collections that have it:
-- Iterates over the `ROUTABLE_COLLECTIONS` array defined in `revalidateDocument.ts`
+Queries the `documentReferences` array field across all collections that have it:
+- Finds those collections from the Payload config, so intermediate collections (Biographies, Teams, Sponsors, Galleries) are queried alongside the routable ones
 - Returns published documents only. Pass `{ includeDrafts: true }` to see unpublished uses too — right for the "Where this is used" panel on a Shared Content document, where an editor is deciding whether a change is safe, and wrong for revalidation, which has no draft path to revalidate. With it set, draft-enabled collections are also queried with `draft: true`, because saving a draft of a published document writes only to the versions table and the main row never sees what that draft added
 - Each result carries `title` and `status` where the collection has them, so a caller can list what it found without a second query per document
 - Pass an array of ids to find the documents referencing any of them with one query per collection
@@ -114,8 +114,8 @@ The unified reference tracking system automatically discovers all relationship a
 ### How It Works
 
 1. **`extractDocumentReferences`** (`src/utilities/extractDocumentReferences.ts`) — Config-driven extraction that walks all relationship fields, upload fields, and Lexical block references in a document. Uses the Payload collection config to discover fields automatically.
-2. **`populateDocumentReferences`** (`src/hooks/populateDocumentReferences.ts`) — A `beforeChange` hook that calls `extractDocumentReferences` and stores references in the `documentReferences` JSON field, but only when the content hash changes.
-3. **`findDocumentsWithReferences`** (`src/utilities/findDocumentsWithReferences.ts`) — Queries the `documentReferences` JSON field across all routable collections to find documents that reference a given collection/ID pair.
+2. **`populateDocumentReferences`** (`src/hooks/populateDocumentReferences.ts`) — A `beforeChange` hook that calls `extractDocumentReferences` and stores references in the `documentReferences` array field (one row per referenced document, with `collection`, `docId` and `instances`), but only when the content hash changes.
+3. **`findDocumentsWithReferences`** (`src/utilities/findDocumentsWithReferences.ts`) — Queries the `documentReferences` field across every collection that has it to find documents that reference a given collection/ID pair.
 4. **`revalidateDocumentReferences`** (`src/utilities/revalidateDocumentReferences.ts`) — Orchestrates the full revalidation flow: finds referencing documents, then revalidates their paths and tags.
 
 ### Adding Reference Tracking to New Collections
