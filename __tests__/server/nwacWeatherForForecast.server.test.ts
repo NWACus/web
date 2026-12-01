@@ -74,15 +74,15 @@ describe('getNWACWeatherForForecast', () => {
     expect(found?.windows[0]).toMatchObject({ issuance: 0, periodKeys: ['d2', 'n2'] })
   })
 
-  // A holiday forecast published the 13th, valid the 14th, expiring the 16th, read the 15th. Held,
-  // it could only show an issuance from before it (none in the fixture), never the 14th's.
-  it('keeps an unexpired forecast in force past its valid date', async () => {
+  // A holiday forecast published the 13th, valid the 14th, read the 15th. Held, it could only show
+  // an issuance from before it (none in the fixture), never the 14th's.
+  it("keeps the zone's latest forecast in force past its valid date", async () => {
     const published = '2026-09-14T01:00:00Z'
 
     expect(await getNWACWeatherForForecast('nwac', OLYMPICS, published, TZ)).toBeNull()
 
     const live = await getNWACWeatherForForecast('nwac', OLYMPICS, published, TZ, {
-      expiresTime: '2026-09-17T01:00:00Z',
+      latestForZone: true,
     })
     expect(live?.issuances.map((i) => i.type)).toEqual(['afternoon'])
     expect(live?.windows[0]).toEqual({
@@ -95,12 +95,19 @@ describe('getNWACWeatherForForecast', () => {
     }
   })
 
-  it('holds a forecast once it has expired', async () => {
-    const found = await getNWACWeatherForForecast('nwac', OLYMPICS, '2026-09-14T01:00:00Z', TZ, {
-      expiresTime: '2026-09-15T01:00:00Z',
+  it('reads only the last three days for a forecast that has been up for weeks', async () => {
+    const found = await getNWACWeatherForForecast('nwac', OLYMPICS, '2026-09-02T01:00:00Z', TZ, {
+      latestForZone: true,
     })
 
-    expect(found).toBeNull()
+    expect(found?.issuances.map((i) => i.type)).toEqual(['afternoon'])
+    expect(mockGetDay.mock.calls.map(([date]) => date).sort()).toEqual([
+      '2026-08-31',
+      '2026-09-01',
+      '2026-09-13',
+      '2026-09-14',
+      '2026-09-15',
+    ])
   })
 
   it('reads nothing for any other center', async () => {

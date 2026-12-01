@@ -5,16 +5,16 @@ import { nwacWeatherForecastsResponseSchema } from '@/services/nac/types/nwacWea
 import fixture from './fixtures/nwac-weather-forecasts.json'
 
 const mockGetDay = jest.fn()
+const mockGetForecast = jest.fn()
 jest.mock('../../src/services/nac/sources', () => ({
   getNWACWeatherSource: () => ({ getDay: (...a: unknown[]) => mockGetDay(...a) }),
+  getForecastSource: () => ({ getForecast: (...a: unknown[]) => mockGetForecast(...a) }),
 }))
 
 // Avoid loading the real nac module (and payload) just for the timezone.
 const mockGetAvalancheCenterMetadata = jest.fn()
-const mockFetchProductArchive = jest.fn()
 jest.mock('../../src/services/nac/nac', () => ({
   getAvalancheCenterMetadata: (...a: unknown[]) => mockGetAvalancheCenterMetadata(...a),
-  fetchProductArchive: (...a: unknown[]) => mockFetchProductArchive(...a),
 }))
 
 import { GET } from '@/app/api/[center]/nwac-weather-zone/route'
@@ -38,8 +38,8 @@ beforeEach(() => {
   mockGetDay.mockImplementation(async (date: string) => dayOf(date))
   mockGetAvalancheCenterMetadata.mockReset()
   mockGetAvalancheCenterMetadata.mockResolvedValue({ timezone: 'America/Los_Angeles' })
-  mockFetchProductArchive.mockReset()
-  mockFetchProductArchive.mockResolvedValue([])
+  mockGetForecast.mockReset()
+  mockGetForecast.mockResolvedValue(null)
 })
 
 afterEach(() => {
@@ -128,19 +128,14 @@ describe('nwac-weather-zone route', () => {
     )
   })
 
-  // A holiday forecast published 6 pm PDT the 13th, valid the 14th, expiring 6 pm PDT the 16th.
-  it('follows new issuances for a forecast past its valid date until it expires', async () => {
-    mockFetchProductArchive.mockResolvedValue([
-      {
-        published_time: '2026-09-14T01:00:00+00:00',
-        expires_time: '2026-09-17T01:00:00+00:00',
-        forecast_zone: [{ id: OLYMPICS }],
-      },
-    ])
+  // A holiday forecast published 6 pm PDT the 13th, valid the 14th, read the 15th.
+  it('follows new issuances past its valid date until a newer forecast replaces it', async () => {
+    mockGetForecast.mockResolvedValue({ published_time: '2026-09-14T01:00:00+00:00' })
     const query = `?zone=${OLYMPICS}&published=2026-09-14T01:00:00Z`
 
     const res = await ask(query)
     const body = await res.json()
+    expect(mockGetForecast).toHaveBeenCalledWith('nwac', OLYMPICS)
     expect(body.day.windows[0]).toEqual({
       startsAt: '2026-09-15T13:00:00.000Z',
       issuance: 0,
@@ -149,20 +144,24 @@ describe('nwac-weather-zone route', () => {
     expect(res.headers.get('Cache-Control')).toBe(
       'public, s-maxage=300, stale-while-revalidate=600',
     )
-    expect(mockFetchProductArchive).toHaveBeenCalledWith('nwac', {
-      from: '2026-09-12',
-      to: '2026-09-14',
-    })
 
-    jest.setSystemTime(new Date('2026-09-20T15:00:00Z'))
-    // Expired, it's held to issuances before it, and the fixture has none.
+    // Replaced, it's held to issuances before it, and the fixture has none.
+    mockGetForecast.mockResolvedValue({ published_time: '2026-09-15T01:00:00+00:00' })
     expect(await (await ask(query)).json()).toEqual({ day: null })
   })
 
-  it("doesn't look up the expiry while the forecast is within its valid date", async () => {
+  it("holds the forecast when the zone's current one can't be read", async () => {
+    mockGetForecast.mockRejectedValue(new Error('upstream down'))
+
+    const body = await (await ask(`?zone=${OLYMPICS}&published=2026-09-14T01:00:00Z`)).json()
+
+    expect(body).toEqual({ day: null })
+  })
+
+  it("doesn't look up the current forecast while within its valid date", async () => {
     await ask(`?zone=${OLYMPICS}&published=2026-09-15T01:00:00Z`)
 
-    expect(mockFetchProductArchive).not.toHaveBeenCalled()
+    expect(mockGetForecast).not.toHaveBeenCalled()
   })
 
   it('caches a past day with nothing for the zone briefly, not for a day', async () => {
