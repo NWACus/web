@@ -4,6 +4,7 @@
  *
  * Only production tenants are listed — the ones routed to their custom domain via
  * `PRODUCTION_TENANTS` — so a center that is provisioned but not yet launched stays out of sight.
+ * The dvac template tenant is never listed, even when it is in `PRODUCTION_TENANTS`.
  * Each row pairs the center's identity with its live danger map; the map fetches its zones in the
  * browser on every load, so the ratings stay current even though this page is static.
  *
@@ -22,14 +23,10 @@ import type { DirectoryCenter } from '@/components/landing/types'
 import type { Media, Setting } from '@/payload-types'
 import { getURL } from '@/utilities/getURL'
 import { isValidRelationship, relationshipID } from '@/utilities/relationships'
-import { isValidTenantSlug } from '@/utilities/tenancy/avalancheCenters'
 import { getHostnameFromTenant } from '@/utilities/tenancy/getHostnameFromTenant'
-import { PRODUCTION_TENANTS } from '@/utilities/tenancy/tenants'
+import { isDirectoryCenter } from '@/utilities/tenancy/isDirectoryCenter'
 
 export const dynamic = 'force-static'
-
-/** The template tenant, never a real center; excluded from the local stand-in list. */
-const TEMPLATE_TENANT_SLUG = 'dvac'
 
 async function getDirectoryCenters(): Promise<DirectoryCenter[]> {
   const payload = await getPayload({ config: configPromise })
@@ -37,17 +34,7 @@ async function getDirectoryCenters(): Promise<DirectoryCenter[]> {
     .find({ collection: 'tenants', limit: 1000, sort: 'name' })
     .then((result) => result.docs)
 
-  // Local dev has no PRODUCTION_TENANTS, so it stands in with every seeded center except the
-  // template. Anywhere the env var is set, it is the only source of truth.
-  const productionSlugs: readonly string[] =
-    PRODUCTION_TENANTS.length > 0
-      ? PRODUCTION_TENANTS
-      : tenants
-          .map((tenant) => tenant.slug)
-          .filter(isValidTenantSlug)
-          .filter((slug) => slug !== TEMPLATE_TENANT_SLUG)
-
-  const productionTenants = tenants.filter((tenant) => productionSlugs.includes(tenant.slug))
+  const productionTenants = tenants.filter((tenant) => isDirectoryCenter(tenant.slug))
 
   const settings = await payload
     .find({
