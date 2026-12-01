@@ -95,18 +95,13 @@ async function revalidateRecursive(
   return revalidateFound(await walk.deps.findRefs(reference), walk, collectEmbedded)
 }
 
-/**
- * Pages embedding a post or event show its featured image and authors, so revalidate them too. One
- * query per collection covers every post or event the walk reached, and it goes no further: a page
- * embedding post B doesn't show post B's related posts.
- */
+// A page embedding a post or event shows its card, image and authors included. One query per
+// collection, and no further: a page embedding post B doesn't show B's related posts.
 async function revalidateEmbedders(walk: Walk): Promise<DocumentForRevalidation[]> {
-  const revalidated: DocumentForRevalidation[] = []
-  for (const [collection, ids] of walk.embedded) {
-    const docs = await walk.deps.findRefs({ collection, id: [...ids] })
-    revalidated.push(...(await revalidateFound(docs, walk, false)))
-  }
-  return revalidated
+  const found = await Promise.all(
+    [...walk.embedded].map(([collection, ids]) => walk.deps.findRefs({ collection, id: [...ids] })),
+  )
+  return revalidateFound(found.flat(), walk, false)
 }
 
 /** Revalidate all routable documents that reference a specific document, recursing through intermediate collections. */
@@ -129,9 +124,9 @@ export async function revalidateDocumentReferences(
       revalidatedKeys: new Set(),
       embedded: new Map(),
     }
-    // A saved post or event's own lookup already finds what embeds it. Pages embedding the posts
-    // that list it as related show those posts' cards, not its own.
-    const collectEmbedded = !EMBEDDABLE_COLLECTIONS.has(reference.collection)
+    // No card shows a page or home page, and a saved post or event's own lookup already finds what
+    // embeds it
+    const collectEmbedded = !isRoutableCollection(reference.collection)
     const revalidated = [
       ...(await revalidateRecursive(reference, walk, collectEmbedded)),
       ...(await revalidateEmbedders(walk)),

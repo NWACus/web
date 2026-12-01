@@ -326,6 +326,57 @@ describe('revalidateDocumentReferences', () => {
       ])
     })
 
+    it('looks up what embeds posts and what embeds events at the same time', async () => {
+      const graph: RefGraph = {
+        'media:26': [post(1), event(5)],
+        'posts:1': [page(3)],
+        'events:5': [page(4)],
+      }
+      let inFlight = 0
+      let maxInFlight = 0
+      mockFindRefs.mockImplementation(async (ref) => {
+        inFlight++
+        maxInFlight = Math.max(maxInFlight, inFlight)
+        await new Promise((resolve) => setImmediate(resolve))
+        inFlight--
+        const ids = Array.isArray(ref.id) ? ref.id : [ref.id]
+        return ids.flatMap((id) => graph[`${ref.collection}:${id}`] ?? [])
+      })
+
+      await revalidateDocumentReferences({ collection: 'media', id: 26 }, deps)
+
+      expect(maxInFlight).toBe(2)
+      expect(revalidatedKeys()).toEqual(['events:5', 'pages:3', 'pages:4', 'posts:1'])
+    })
+
+    it('revalidates a page once when both the walk and the embed step find it', async () => {
+      useGraph({
+        'media:26': [post(1), page(3)],
+        'posts:1': [page(3)],
+      })
+
+      await revalidateDocumentReferences({ collection: 'media', id: 26 }, deps)
+
+      expect(mockRevalidateDoc).toHaveBeenCalledTimes(2)
+      expect(revalidatedKeys()).toEqual(['pages:3', 'posts:1'])
+    })
+
+    it.each(['pages', 'homePages'])(
+      'does not look up what embeds the posts that link to a saved %s document',
+      async (collection) => {
+        // No post or event card shows a page or home page
+        useGraph({
+          [`${collection}:7`]: [post(1), page(3)],
+          'posts:1': [page(9)],
+        })
+
+        await revalidateDocumentReferences({ collection, id: 7 }, deps)
+
+        expect(revalidatedKeys()).toEqual(['pages:3', 'posts:1'])
+        expect(lookups()).toEqual([{ collection, id: 7 }])
+      },
+    )
+
     it('still revalidates embedding pages when revalidating the post fails', async () => {
       useGraph({
         'biographies:14': [post(1)],
