@@ -44,9 +44,9 @@ Central function for revalidating routable collections (defined by the `ROUTABLE
 Orchestrates the full reference revalidation flow:
 - Uses `findDocumentsWithReferences()` to locate all documents that reference a given collection/ID
 - Calls `revalidateDocument()` for each routable document it finds, and keeps walking through non-routable ones (a biography on a team on a page)
-- Posts and events also appear inside other documents: the Single Blog Post, Blog List, Single Event, Event List and Event Table blocks (hand-picked items only, since automatic lists load in the browser) and related posts. Their cards show the featured image and authors, so after the walk it looks up the documents embedding every post and event it revalidated, in one query per collection, and revalidates those too. Editing a biography that authors an embedded post refreshes the post and the page embedding it
-- That second step goes no further, because a page embedding post B doesn't show post B's related posts. Saving a post or event skips it: the saved document's own lookup already finds what embeds it, and pages embedding the posts that list it as related show those posts' cards, not its own
-- It runs for any change to a post or event's references, not only its image and authors. Over-refreshing costs at most two extra lookups, while a list of card fields would go stale silently when a card changes
+- Posts and events also appear inside other documents: the Single Blog Post, Blog List, Single Event, Event List and Event Table blocks (hand-picked items only, since automatic lists load in the browser) and related posts. A post's card shows its featured image and authors, and an event's shows its thumbnail, so after the walk it looks up the documents embedding every post and event it revalidated, in one query per collection, and revalidates those too. Editing a biography that authors an embedded post refreshes the post and the page embedding it
+- That second step goes no further, because a page embedding post B doesn't show post B's related posts. Saving a page or home page skips it, because no card shows one. Saving a post or event skips it too: the saved document's own lookup already finds what embeds it, and pages embedding the posts that list it as related show those posts' cards, not its own
+- It runs for any change to a post or event's references, not only its image and authors, so saving a tag, form or gallery also refreshes the pages embedding the posts that use it. Over-refreshing costs up to two extra lookups, run in parallel, plus a re-render of every page they find, while a list of card fields would go stale silently when a card changes
 - Cycles stop at a document already looked up, and each routable document is revalidated once
 - Replaces the old `revalidateBlockReferences` and `revalidateRelationshipReferences` utilities
 
@@ -116,7 +116,7 @@ The unified reference tracking system automatically discovers all relationship a
 1. **`extractDocumentReferences`** (`src/utilities/extractDocumentReferences.ts`) — Config-driven extraction that walks all relationship fields, upload fields, and Lexical block references in a document. Uses the Payload collection config to discover fields automatically.
 2. **`populateDocumentReferences`** (`src/hooks/populateDocumentReferences.ts`) — A `beforeChange` hook that calls `extractDocumentReferences` and stores references in the `documentReferences` array field (one row per referenced document, with `collection`, `docId` and `instances`), but only when the content hash changes.
 3. **`findDocumentsWithReferences`** (`src/utilities/findDocumentsWithReferences.ts`) — Queries the `documentReferences` field across every collection that has it to find documents that reference a given collection/ID pair.
-4. **`revalidateDocumentReferences`** (`src/utilities/revalidateDocumentReferences.ts`) — Orchestrates the full revalidation flow: finds referencing documents, then revalidates their paths and tags.
+4. **`revalidateDocumentReferences`** (`src/utilities/revalidateDocumentReferences.ts`) — Orchestrates the full revalidation flow: clears the `settings-{center}` tag of any center whose settings reference the document, then finds referencing documents and calls `revalidatePath` for each routable one.
 
 ### Adding Reference Tracking to New Collections
 

@@ -78,7 +78,7 @@ sig = "9dcd658f517de266"
 [[bindings]]
 doc = "CLAUDE.md"
 target = "docs/revalidation.md"
-sig = "f01c16a9ecda4efe"
+sig = "342208b0033897bf"
 
 [[bindings]]
 doc = "CLAUDE.md"
@@ -2038,7 +2038,7 @@ sig = "6f8054bf1acd2807"
 [[bindings]]
 doc = "docs/revalidation.md"
 target = "src/utilities/revalidateDocumentReferences.ts"
-sig = "a1a105e8fd90caff"
+sig = "b486cf5a246d42a4"
 
 [[bindings]]
 doc = "docs/shared-content.md"
