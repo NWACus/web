@@ -33,7 +33,7 @@ describe('Overall', () => {
     const [olympics] = within(temps)
       .getAllByRole('rowheader', { name: 'Olympics' })
       .map((label) => label.closest('tr'))
-    expect(olympics).toHaveTextContent('47° / 53°')
+    expect(olympics).toHaveTextContent('53° / 47°')
   })
 
   it('puts the weather summary beside the synopsis, then precipitation and snow, the zone links last, and links each zone to its forecast page', () => {
@@ -257,7 +257,7 @@ describe('Overall table descriptions', () => {
     expect(levels).toHaveLength(2)
     for (const text of [
       ...levels,
-      screen.getByText(/^The low and high temperature at 5000’ over a 12 hr period/),
+      screen.getByText(/^The high and low temperature at 5000’ over a 12 hr period/),
       screen.getByText(/^Ridgeline winds represent the average wind speed/),
       // The 12 and 24 hour tables both carry it.
       ...screen.getAllByText(/^Precipitation: Water Equivalent \(WE\) .* presented in a range\.$/),
@@ -280,7 +280,7 @@ describe('Overall table descriptions', () => {
     expect(wind).toHaveAccessibleName('Less about Ridgeline Winds')
     expect(wind).toHaveAttribute('aria-controls', description.id)
     expect(description).not.toHaveClass('truncate')
-    expect(screen.getByText(/^The low and high temperature/)).toHaveClass('truncate')
+    expect(screen.getByText(/^The high and low temperature/)).toHaveClass('truncate')
 
     fireEvent.click(wind)
     expect(wind).toHaveAttribute('aria-expanded', 'false')
