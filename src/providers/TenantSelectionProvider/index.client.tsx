@@ -89,14 +89,54 @@ const deleteTenantCookie = (args: { cookieName?: string } = {}) => {
   })
 }
 
-const getTenantCookie = (args: { cookieName?: string } = {}): string | undefined => {
-  const { cookieName = DEFAULT_COOKIE_NAME } = args
-  const value = `; ${document.cookie}`
-  const parts = value.split(`; ${cookieName}=`)
-  if (parts.length === 2) {
-    return parts.pop()?.split(';').shift()
+// Copies set with a different Path or Domain each appear in document.cookie.
+const getTenantCookies = (): string[] =>
+  document.cookie
+    .split('; ')
+    .filter((pair) => pair.startsWith(`${DEFAULT_COOKIE_NAME}=`))
+    .map((pair) => pair.slice(DEFAULT_COOKIE_NAME.length + 1))
+
+// Matches the server, which keeps the last copy; the Cookie header lists them in this same order.
+const getTenantCookie = (): string | undefined => getTenantCookies().at(-1)
+
+/**
+ * The browser hides each copy's Path and Domain, so expire every one this page can see: each
+ * prefix of the pathname, host-only, and each parent domain.
+ */
+const expireEveryTenantCookie = () => {
+  const segments = window.location.pathname.split('/').filter(Boolean)
+  const paths = ['/', ...segments.map((_, i) => `/${segments.slice(0, i + 1).join('/')}`)]
+  const labels = window.location.hostname.split('.')
+  // Stops short of the bare top-level domain, which browsers refuse as a cookie Domain.
+  const domains = [undefined, ...labels.slice(0, -1).map((_, i) => labels.slice(i).join('.'))]
+
+  for (const path of paths) {
+    for (const domain of domains) {
+      document.cookie = generateCookie({
+        name: DEFAULT_COOKIE_NAME,
+        domain,
+        maxAge: -1,
+        path,
+        returnCookieAsObject: false,
+        value: '',
+      })
+    }
   }
-  return undefined
+}
+
+/**
+ * Leaves a single copy at Path=/, since a stray one shadows setTenantCookie. Keeps the server's
+ * value; with none to keep, the server filtered by a copy now gone, so `onNoneKept` should refresh.
+ */
+const dedupeTenantCookies = (args: { keep: string | undefined; onNoneKept: () => void }) => {
+  if (getTenantCookies().length < 2) return
+
+  expireEveryTenantCookie()
+  if (args.keep) {
+    setTenantCookie({ value: args.keep })
+  } else {
+    args.onNoneKept()
+  }
 }
 
 export const TenantSelectionProviderClient = ({
@@ -118,7 +158,6 @@ export const TenantSelectionProviderClient = ({
   const router = useRouter()
   const userID = useMemo(() => user?.id, [user?.id])
   const prevUserID = useRef(userID)
-  const userChanged = userID !== prevUserID.current
   const [tenantOptions, setTenantOptions] = useState<OptionObject[]>(() => initialTenantOptions)
   const selectedTenantLabel = useMemo(
     () => tenantOptions.find((option) => option.value === selectedTenantSlug)?.label,
@@ -214,7 +253,12 @@ export const TenantSelectionProviderClient = ({
     [syncTenants],
   )
 
+  // Must not depend on tenantOptions: syncTenants replaces it, so a lasting cookie mismatch would
+  // refetch forever.
   useEffect(() => {
+    dedupeTenantCookies({ keep: initialValue, onNoneKept: router.refresh })
+    const userChanged = userID !== prevUserID.current
+
     if (userChanged || (initialValue && initialValue !== getTenantCookie())) {
       if (userID) {
         // user logging in
@@ -223,14 +267,12 @@ export const TenantSelectionProviderClient = ({
         // user logging out
         setSelectedTenantSlug(undefined)
         deleteTenantCookie()
-        if (tenantOptions.length > 0) {
-          setTenantOptions([])
-        }
+        setTenantOptions((prev) => (prev.length > 0 ? [] : prev))
         router.refresh()
       }
       prevUserID.current = userID
     }
-  }, [userID, userChanged, syncTenants, tenantOptions, initialValue, router])
+  }, [userID, syncTenants, initialValue, router])
 
   /**
    * A cookie with no matching initial value is stale (unknown slug, or one this
