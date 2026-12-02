@@ -110,6 +110,20 @@ describe('getNWACWeatherForForecast', () => {
     ])
   })
 
+  // Published 6 pm PDT the 14th, valid the 15th, read the 20th with nothing issued since the 14th.
+  it('keeps what it was written against when no recent issuance covers the hours on show', async () => {
+    jest.setSystemTime(new Date('2026-09-20T17:00:00Z'))
+
+    const found = await getNWACWeatherForForecast('nwac', OLYMPICS, '2026-09-15T01:00:00Z', TZ, {
+      latestForZone: true,
+    })
+
+    expect(found?.issuances.map((i) => i.type)).toEqual(['afternoon'])
+    expect(found?.windows).toEqual([
+      { startsAt: '2026-09-15T01:00:00.000Z', issuance: 0, periodKeys: ['n1', 'd2'], held: true },
+    ])
+  })
+
   it('reads nothing for any other center', async () => {
     expect(await getNWACWeatherForForecast('sac', OLYMPICS, '2026-09-15T01:00:00Z', TZ)).toBeNull()
     expect(mockGetDay).not.toHaveBeenCalled()

@@ -30,11 +30,12 @@ export async function GET(
 
   const pastValidDate = asked.validDate < todayInTimezone(timezone)
   // A holiday forecast stays on the page past its valid date until a newer one replaces it.
-  const latestForZone = pastValidDate && (await isLatestForZone(asked))
+  const standing = pastValidDate ? await forecastStanding(asked) : 'latest'
   const zoneDay = await getNWACWeatherForForecast('nwac', asked.zone, asked.published, timezone, {
-    latestForZone,
+    latestForZone: standing === 'latest',
   })
-  const historical = pastValidDate && !latestForZone
+  // Unknown is held too, but not for a day: the forecast may still be the zone's current one.
+  const historical = standing === 'replaced'
 
   return NextResponse.json(
     { day: zoneDay },
@@ -52,14 +53,20 @@ export async function GET(
 const CURRENT_CACHE = 'public, s-maxage=300, stale-while-revalidate=600'
 const HISTORICAL_CACHE = 'public, s-maxage=86400, stale-while-revalidate=604800'
 
-/** Whether the zone's current forecast is this one; false when the current one can't be read. */
-async function isLatestForZone({ zone, published }: { zone: number; published: string }) {
-  const latest = await getForecastSource('nwac')
-    .getForecast('nwac', zone)
+/** Whether this is still the zone's current forecast; unknown when the current one can't be read. */
+async function forecastStanding({
+  zone,
+  published,
+}: {
+  zone: number
+  published: string
+}): Promise<'latest' | 'replaced' | 'unknown'> {
+  const lookup = await getForecastSource('nwac')
+    .lookupForecast('nwac', zone)
     .catch(() => null)
-  return (
-    latest !== null && new Date(latest.published_time).getTime() === new Date(published).getTime()
-  )
+  if (lookup?.status !== 'found') return 'unknown'
+  const isThis = new Date(lookup.product.published_time).getTime() === new Date(published).getTime()
+  return isThis ? 'latest' : 'replaced'
 }
 
 /** The avalanche zone id, the forecast's publish time and its valid date, or null. */
