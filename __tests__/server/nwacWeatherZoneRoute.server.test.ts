@@ -172,6 +172,8 @@ describe('nwac-weather-zone route', () => {
 
     for (const lookup of [
       async () => ({ status: 'failed' }),
+      // A stale read of the lookup's cache, answering with the forecast before this one.
+      async () => current('2026-09-14T01:00:00+00:00'),
       async () => Promise.reject(new Error('upstream down')),
     ]) {
       mockLookupForecast.mockImplementation(lookup)

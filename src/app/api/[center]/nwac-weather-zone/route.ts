@@ -53,7 +53,10 @@ export async function GET(
 const CURRENT_CACHE = 'public, s-maxage=300, stale-while-revalidate=600'
 const HISTORICAL_CACHE = 'public, s-maxage=86400, stale-while-revalidate=604800'
 
-/** Whether this is still the zone's current forecast; unknown when the current one can't be read. */
+/**
+ * Whether this is still the zone's current forecast. Only a later one replaces it: the lookup's
+ * cache can answer one stale read with an earlier forecast, which says nothing either way.
+ */
 async function forecastStanding({
   zone,
   published,
@@ -65,8 +68,10 @@ async function forecastStanding({
     .lookupForecast('nwac', zone)
     .catch(() => null)
   if (lookup?.status !== 'found') return 'unknown'
-  const isThis = new Date(lookup.product.published_time).getTime() === new Date(published).getTime()
-  return isThis ? 'latest' : 'replaced'
+  const current = new Date(lookup.product.published_time).getTime()
+  const asked = new Date(published).getTime()
+  if (current === asked) return 'latest'
+  return current > asked ? 'replaced' : 'unknown'
 }
 
 /** The avalanche zone id, the forecast's publish time and its valid date, or null. */
