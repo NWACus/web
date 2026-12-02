@@ -23,7 +23,8 @@ export const colorName = (color: string) => {
 const checkerboard =
   'bg-center bg-[length:10px_10px] bg-[image:repeating-conic-gradient(#ddd_0%_25%,white_0%_50%)]'
 
-const swatchFill = (color: string) => (color === 'transparent' ? checkerboard : `bg-${color}`)
+export const swatchFill = (color: string) =>
+  color === 'transparent' ? checkerboard : `bg-${color}`
 
 export const ColorPicker = (props: TextFieldClientProps) => {
   const { path, field, readOnly } = props
@@ -95,13 +96,21 @@ const ColorTrigger = ({
   </PopoverTrigger>
 )
 
-const useTenantSlug = () => {
+// Every block's picker and Layout header asks, so share one lookup per tenant
+const tenantSlugs = new Map<number, Promise<string | null>>()
+
+// Brand shades are CSS variables scoped to the tenant's class
+export const useTenantSlug = () => {
   const { data } = useDocumentInfo()
+  const tenantId: unknown = data?.tenant
   const [tenantSlug, setTenantSlug] = useState<string | null>(null)
 
   useEffect(() => {
-    getSlugFromTenantId(data?.tenant).then(setTenantSlug)
-  }, [data?.tenant])
+    if (typeof tenantId !== 'number') return
+    const lookup = tenantSlugs.get(tenantId) ?? getSlugFromTenantId(tenantId)
+    tenantSlugs.set(tenantId, lookup)
+    lookup.then(setTenantSlug)
+  }, [tenantId])
 
   return tenantSlug
 }

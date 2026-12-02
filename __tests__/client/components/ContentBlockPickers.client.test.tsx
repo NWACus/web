@@ -282,6 +282,19 @@ describe('LayoutSummaryLabel', () => {
     expect(screen.getByText('· Brand 500 · 2:1 · Middle aligned')).toBeInTheDocument()
   })
 
+  it('shows each setting as a chip with its swatch or icon', async () => {
+    mockFieldValues.set('layout.0.backgroundColor', 'brand-500')
+    mockFieldValues.set('layout.0.layout', '2_21')
+    mockFieldValues.set('layout.0.verticalAlignment', 'center')
+    const { container } = renderLabel(contentFields)
+
+    expect(screen.getByText('Brand 500')).toBeInTheDocument()
+    expect(screen.getByText('2:1')).toBeInTheDocument()
+    expect(screen.getByText('Middle aligned')).toBeInTheDocument()
+    await waitFor(() => expect(container.querySelector('.bg-brand-500')).toBeInTheDocument())
+    expect(container.querySelectorAll('svg')).toHaveLength(3)
+  })
+
   it('leaves out vertical alignment for a single column', () => {
     mockFieldValues.set('layout.0.backgroundColor', 'transparent')
     mockFieldValues.set('layout.0.layout', '1_1')
