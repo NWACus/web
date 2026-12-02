@@ -144,9 +144,9 @@ export const BlogListBlock: Block = {
   interfaceName: 'BlogListBlock',
   imageURL: '/thumbnail/BlogListThumbnail.jpg',
   fields: [
+    layoutField([colorPickerField('Background color')]),
     ...defaultStylingFields,
     ...dynamicPostRelatedFields,
     ...staticPostRelatedFields,
-    layoutField([colorPickerField('Background color')]),
   ],
 }

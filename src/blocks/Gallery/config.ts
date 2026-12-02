@@ -11,22 +11,6 @@ export const GalleryBlock: Block = {
     plural: 'Media Galleries',
   },
   fields: [
-    {
-      name: 'gallery',
-      type: 'relationship',
-      relationTo: 'galleries',
-      hasMany: false,
-      required: true,
-      filterOptions: getTenantFilter,
-    },
-    {
-      name: 'description',
-      type: 'richText',
-      required: false,
-      admin: {
-        description: 'Optional rich text shown above the gallery. Supports links.',
-      },
-    },
     layoutField([
       {
         type: 'row',
@@ -55,5 +39,21 @@ export const GalleryBlock: Block = {
         ],
       },
     ]),
+    {
+      name: 'gallery',
+      type: 'relationship',
+      relationTo: 'galleries',
+      hasMany: false,
+      required: true,
+      filterOptions: getTenantFilter,
+    },
+    {
+      name: 'description',
+      type: 'richText',
+      required: false,
+      admin: {
+        description: 'Optional rich text shown above the gallery. Supports links.',
+      },
+    },
   ],
 }

@@ -12,6 +12,7 @@ export const NACMediaBlock: Block = {
   },
   imageURL: '/thumbnail/NACMediaBlockThumbnail.jpg',
   fields: [
+    layoutField([colorPickerField('Background color')]),
     {
       name: 'mode',
       type: 'radio',
@@ -22,6 +23,5 @@ export const NACMediaBlock: Block = {
       required: true,
       defaultValue: 'carousel',
     },
-    layoutField([colorPickerField('Background color')]),
   ],
 }

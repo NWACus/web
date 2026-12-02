@@ -22,6 +22,7 @@ const colorAndAlignmentRow: RowField = {
 }
 
 const defaultFields: Field[] = [
+  layoutField([colorAndAlignmentRow]),
   ...mediaSourceFields({ name: 'media' }),
   {
     name: 'caption',
@@ -46,7 +47,6 @@ const defaultFields: Field[] = [
     },
   },
   imageSizeField('Image size'),
-  layoutField([colorAndAlignmentRow]),
 ]
 
 export const MediaBlock: Block = {

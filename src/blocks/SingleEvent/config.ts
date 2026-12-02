@@ -20,5 +20,5 @@ export const SingleEventBlock: Block = {
   slug: 'singleEvent',
   interfaceName: 'SingleEventBlock',
   imageURL: '/thumbnail/SingleEventThumbnail.jpg',
-  fields: [...defaultFields, layoutField([colorPickerField('Background color')])],
+  fields: [layoutField([colorPickerField('Background color')]), ...defaultFields],
 }

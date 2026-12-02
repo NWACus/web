@@ -12,9 +12,9 @@ export const EventTableBlock: Block = {
   interfaceName: 'EventTableBlock',
   imageURL: '/thumbnail/EventTableThumbnail.jpg',
   fields: [
+    layoutField([colorPickerField('Background color')]),
     ...defaultStylingFields(),
     ...dynamicEventRelatedFields(),
     ...staticEventRelatedFields,
-    layoutField([colorPickerField('Background color')]),
   ],
 }

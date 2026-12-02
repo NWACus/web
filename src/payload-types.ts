@@ -469,6 +469,7 @@ export interface Page {
  * via the `definition` "BlogListBlock".
  */
 export interface BlogListBlock {
+  backgroundColor: string;
   heading?: string | null;
   /**
    * Optional content to display below the heading and above the blog list.
@@ -509,7 +510,6 @@ export interface BlogListBlock {
      */
     staticPosts?: (number | Post)[] | null;
   };
-  backgroundColor: string;
   id?: string | null;
   blockName?: string | null;
   blockType: 'blogList';
@@ -677,6 +677,9 @@ export interface Biography {
  * via the `definition` "ContentBlock".
  */
 export interface ContentBlock {
+  backgroundColor: string;
+  layout: '1_1' | '2_11' | '3_111' | '2_21' | '2_12' | '4_1111' | '3_211' | '3_121' | '3_112';
+  verticalAlignment: 'top' | 'center' | 'bottom' | 'stretch';
   columns: {
     richText?: {
       root: {
@@ -695,9 +698,6 @@ export interface ContentBlock {
     } | null;
     id?: string | null;
   }[];
-  backgroundColor: string;
-  layout: '1_1' | '2_11' | '3_111' | '2_21' | '2_12' | '4_1111' | '3_211' | '3_121' | '3_112';
-  verticalAlignment: 'top' | 'center' | 'bottom' | 'stretch';
   id?: string | null;
   blockName?: string | null;
   blockType: 'content';
@@ -743,6 +743,7 @@ export interface Document {
  * via the `definition` "EventListBlock".
  */
 export interface EventListBlock {
+  backgroundColor: string;
   heading?: string | null;
   /**
    * Optional content to display below the heading and above the event content.
@@ -790,7 +791,6 @@ export interface EventListBlock {
      */
     staticEvents?: (number | Event)[] | null;
   };
-  backgroundColor: string;
   id?: string | null;
   blockName?: string | null;
   blockType: 'eventList';
@@ -1031,6 +1031,7 @@ export interface EventTag {
  * via the `definition` "EventTableBlock".
  */
 export interface EventTableBlock {
+  backgroundColor: string;
   heading?: string | null;
   /**
    * Optional content to display below the heading and above the event content.
@@ -1078,7 +1079,6 @@ export interface EventTableBlock {
      */
     staticEvents?: (number | Event)[] | null;
   };
-  backgroundColor: string;
   id?: string | null;
   blockName?: string | null;
   blockType: 'eventTable';
@@ -1280,12 +1280,12 @@ export interface Form {
  * via the `definition` "FormEmbedBlock".
  */
 export interface FormEmbedBlock {
+  backgroundColor: string;
+  alignContent?: ('left' | 'center' | 'right') | null;
   /**
    * For donation and form widgets that ship their own scripts (DonorBox, Classy/GoFundMe, Eventbrite, etc.). Paste the provider embed code, including any <script> tags. This code runs in the page itself so that checkout flows and their pop-over payment forms work, so only paste code from a provider you trust. Helpful tip: <iframe> tags should have hardcoded height and width. You can use relative (100%) or pixel values (600px) for width. You must use pixel values for height.
    */
   html: string;
-  backgroundColor: string;
-  alignContent?: ('left' | 'center' | 'right') | null;
   id?: string | null;
   blockName?: string | null;
   blockType: 'formEmbed';
@@ -1295,6 +1295,8 @@ export interface FormEmbedBlock {
  * via the `definition` "GalleryBlock".
  */
 export interface GalleryBlock {
+  layout: 'grid' | 'masonry';
+  columns: '2' | '3' | '4';
   gallery: number | Gallery;
   /**
    * Optional rich text shown above the gallery. Supports links.
@@ -1314,8 +1316,6 @@ export interface GalleryBlock {
     };
     [k: string]: unknown;
   } | null;
-  layout: 'grid' | 'masonry';
-  columns: '2' | '3' | '4';
   id?: string | null;
   blockName?: string | null;
   blockType: 'gallery';
@@ -1378,12 +1378,12 @@ export interface Gallery {
  * via the `definition` "GenericEmbedBlock".
  */
 export interface GenericEmbedBlock {
+  backgroundColor: string;
+  alignContent?: ('left' | 'center' | 'right') | null;
   /**
    * For arbitrary HTML/iframe embeds. For videos use the Video Embed block, and for donation or form widgets (DonorBox, etc.) use the Form Embed block. Helpful tip: <iframe> tags should have hardcoded height and width. You can use relative (100%) or pixel values (600px) for width. You must use pixel values for height.
    */
   html: string;
-  backgroundColor: string;
-  alignContent?: ('left' | 'center' | 'right') | null;
   id?: string | null;
   blockName?: string | null;
   blockType: 'genericEmbed';
@@ -1393,6 +1393,7 @@ export interface GenericEmbedBlock {
  * via the `definition` "HeaderBlock".
  */
 export interface HeaderBlock {
+  backgroundColor: string;
   richText: {
     root: {
       type: string;
@@ -1408,7 +1409,6 @@ export interface HeaderBlock {
     };
     [k: string]: unknown;
   };
-  backgroundColor: string;
   id?: string | null;
   blockName?: string | null;
   blockType: 'headerBlock';
@@ -1512,6 +1512,12 @@ export interface StationPage {
  * via the `definition` "ImageTextBlock".
  */
 export interface ImageTextBlock {
+  backgroundColor: string;
+  imageLayout: 'left' | 'right';
+  /**
+   * Text will flow around the image instead of being in a separate column
+   */
+  textWrap?: boolean | null;
   image: number | Media;
   richText: {
     root: {
@@ -1528,12 +1534,6 @@ export interface ImageTextBlock {
     };
     [k: string]: unknown;
   };
-  backgroundColor: string;
-  imageLayout: 'left' | 'right';
-  /**
-   * Text will flow around the image instead of being in a separate column
-   */
-  textWrap?: boolean | null;
   id?: string | null;
   blockName?: string | null;
   blockType: 'imageText';
@@ -1543,6 +1543,7 @@ export interface ImageTextBlock {
  * via the `definition` "LinkPreviewBlock".
  */
 export interface LinkPreviewBlock {
+  backgroundColor: string;
   /**
    * Leave blank if you do not want a title
    */
@@ -1596,7 +1597,6 @@ export interface LinkPreviewBlock {
         id?: string | null;
       }[]
     | null;
-  backgroundColor: string;
   id?: string | null;
   blockName?: string | null;
   blockType: 'linkPreview';
@@ -1606,6 +1606,8 @@ export interface LinkPreviewBlock {
  * via the `definition` "MediaBlock".
  */
 export interface MediaBlock {
+  backgroundColor: string;
+  alignContent?: ('left' | 'center' | 'right') | null;
   /**
    * The shared library holds photos and videos that every avalanche center can use.
    */
@@ -1634,8 +1636,6 @@ export interface MediaBlock {
    * Controls the maximum width of the image with responsive behavior. Original uses the image's natural size. Sizes automatically adapt for different screen sizes.
    */
   imageSize?: ('original' | 'xsmall' | 'small' | 'medium' | 'large' | 'full') | null;
-  backgroundColor: string;
-  alignContent?: ('left' | 'center' | 'right') | null;
   id?: string | null;
   blockName?: string | null;
   blockType: 'mediaBlock';
@@ -1693,8 +1693,8 @@ export interface SharedMedia {
  * via the `definition` "NACMediaBlock".
  */
 export interface NACMediaBlock {
-  mode: 'carousel' | 'grid';
   backgroundColor: string;
+  mode: 'carousel' | 'grid';
   id?: string | null;
   blockName?: string | null;
   blockType: 'nacMediaBlock';
@@ -1744,11 +1744,11 @@ export interface PrecipTableBlock {
  * via the `definition` "SingleBlogPostBlock".
  */
 export interface SingleBlogPostBlock {
+  backgroundColor: string;
   /**
    * Select a blog post to display
    */
   post: number | Post;
-  backgroundColor: string;
   id?: string | null;
   blockName?: string | null;
   blockType: 'singleBlogPost';
@@ -1758,11 +1758,11 @@ export interface SingleBlogPostBlock {
  * via the `definition` "SingleEventBlock".
  */
 export interface SingleEventBlock {
+  backgroundColor: string;
   /**
    * Select an event to display
    */
   event: number | Event;
-  backgroundColor: string;
   id?: string | null;
   blockName?: string | null;
   blockType: 'singleEvent';
@@ -1772,9 +1772,9 @@ export interface SingleEventBlock {
  * via the `definition` "SponsorsBlock".
  */
 export interface SponsorsBlock {
-  sponsors: (number | Sponsor)[];
   backgroundColor: string;
   sponsorsLayout: 'static' | 'carousel' | 'banner';
+  sponsors: (number | Sponsor)[];
   id?: string | null;
   blockName?: string | null;
   blockType: 'sponsorsBlock';
@@ -1861,12 +1861,12 @@ export interface Team {
  * via the `definition` "VideoEmbedBlock".
  */
 export interface VideoEmbedBlock {
+  backgroundColor: string;
+  alignContent?: ('left' | 'center' | 'right') | null;
   /**
    * Paste the embed code (<iframe>) from a video provider such as YouTube or Vimeo. Scripts are not executed in this block. Helpful tip: <iframe> tags should have hardcoded height and width. You can use relative (100%) or pixel values (600px) for width. You must use pixel values for height.
    */
   html: string;
-  backgroundColor: string;
-  alignContent?: ('left' | 'center' | 'right') | null;
   id?: string | null;
   blockName?: string | null;
   blockType: 'videoEmbed';
@@ -3890,6 +3890,7 @@ export interface HomePagesSelect<T extends boolean = true> {
  * via the `definition` "BlogListBlock_select".
  */
 export interface BlogListBlockSelect<T extends boolean = true> {
+  backgroundColor?: T;
   heading?: T;
   belowHeadingContent?: T;
   postOptions?: T;
@@ -3905,7 +3906,6 @@ export interface BlogListBlockSelect<T extends boolean = true> {
     | {
         staticPosts?: T;
       };
-  backgroundColor?: T;
   id?: T;
   blockName?: T;
 }
@@ -3914,15 +3914,15 @@ export interface BlogListBlockSelect<T extends boolean = true> {
  * via the `definition` "ContentBlock_select".
  */
 export interface ContentBlockSelect<T extends boolean = true> {
+  backgroundColor?: T;
+  layout?: T;
+  verticalAlignment?: T;
   columns?:
     | T
     | {
         richText?: T;
         id?: T;
       };
-  backgroundColor?: T;
-  layout?: T;
-  verticalAlignment?: T;
   id?: T;
   blockName?: T;
 }
@@ -3941,6 +3941,7 @@ export interface DocumentBlockSelect<T extends boolean = true> {
  * via the `definition` "EventListBlock_select".
  */
 export interface EventListBlockSelect<T extends boolean = true> {
+  backgroundColor?: T;
   heading?: T;
   belowHeadingContent?: T;
   eventOptions?: T;
@@ -3957,7 +3958,6 @@ export interface EventListBlockSelect<T extends boolean = true> {
     | {
         staticEvents?: T;
       };
-  backgroundColor?: T;
   id?: T;
   blockName?: T;
 }
@@ -3966,6 +3966,7 @@ export interface EventListBlockSelect<T extends boolean = true> {
  * via the `definition` "EventTableBlock_select".
  */
 export interface EventTableBlockSelect<T extends boolean = true> {
+  backgroundColor?: T;
   heading?: T;
   belowHeadingContent?: T;
   eventOptions?: T;
@@ -3982,7 +3983,6 @@ export interface EventTableBlockSelect<T extends boolean = true> {
     | {
         staticEvents?: T;
       };
-  backgroundColor?: T;
   id?: T;
   blockName?: T;
 }
@@ -4002,9 +4002,9 @@ export interface FormBlockSelect<T extends boolean = true> {
  * via the `definition` "FormEmbedBlock_select".
  */
 export interface FormEmbedBlockSelect<T extends boolean = true> {
-  html?: T;
   backgroundColor?: T;
   alignContent?: T;
+  html?: T;
   id?: T;
   blockName?: T;
 }
@@ -4013,10 +4013,10 @@ export interface FormEmbedBlockSelect<T extends boolean = true> {
  * via the `definition` "GalleryBlock_select".
  */
 export interface GalleryBlockSelect<T extends boolean = true> {
-  gallery?: T;
-  description?: T;
   layout?: T;
   columns?: T;
+  gallery?: T;
+  description?: T;
   id?: T;
   blockName?: T;
 }
@@ -4025,9 +4025,9 @@ export interface GalleryBlockSelect<T extends boolean = true> {
  * via the `definition` "GenericEmbedBlock_select".
  */
 export interface GenericEmbedBlockSelect<T extends boolean = true> {
-  html?: T;
   backgroundColor?: T;
   alignContent?: T;
+  html?: T;
   id?: T;
   blockName?: T;
 }
@@ -4036,9 +4036,9 @@ export interface GenericEmbedBlockSelect<T extends boolean = true> {
  * via the `definition` "HeaderBlock_select".
  */
 export interface HeaderBlockSelect<T extends boolean = true> {
-  richText?: T;
   backgroundColor?: T;
   fullWidthColor?: T;
+  richText?: T;
   id?: T;
   blockName?: T;
 }
@@ -4070,11 +4070,11 @@ export interface ImageLinkGridBlockSelect<T extends boolean = true> {
  * via the `definition` "ImageTextBlock_select".
  */
 export interface ImageTextBlockSelect<T extends boolean = true> {
-  image?: T;
-  richText?: T;
   backgroundColor?: T;
   imageLayout?: T;
   textWrap?: T;
+  image?: T;
+  richText?: T;
   id?: T;
   blockName?: T;
 }
@@ -4083,6 +4083,7 @@ export interface ImageTextBlockSelect<T extends boolean = true> {
  * via the `definition` "LinkPreviewBlock_select".
  */
 export interface LinkPreviewBlockSelect<T extends boolean = true> {
+  backgroundColor?: T;
   header?: T;
   cards?:
     | T
@@ -4102,7 +4103,6 @@ export interface LinkPreviewBlockSelect<T extends boolean = true> {
             };
         id?: T;
       };
-  backgroundColor?: T;
   id?: T;
   blockName?: T;
 }
@@ -4111,13 +4111,13 @@ export interface LinkPreviewBlockSelect<T extends boolean = true> {
  * via the `definition` "MediaBlock_select".
  */
 export interface MediaBlockSelect<T extends boolean = true> {
+  backgroundColor?: T;
+  alignContent?: T;
   source?: T;
   media?: T;
   sharedMedia?: T;
   caption?: T;
   imageSize?: T;
-  backgroundColor?: T;
-  alignContent?: T;
   id?: T;
   blockName?: T;
 }
@@ -4126,8 +4126,8 @@ export interface MediaBlockSelect<T extends boolean = true> {
  * via the `definition` "NACMediaBlock_select".
  */
 export interface NACMediaBlockSelect<T extends boolean = true> {
-  mode?: T;
   backgroundColor?: T;
+  mode?: T;
   id?: T;
   blockName?: T;
 }
@@ -4160,8 +4160,8 @@ export interface PrecipTableBlockSelect<T extends boolean = true> {
  * via the `definition` "SingleBlogPostBlock_select".
  */
 export interface SingleBlogPostBlockSelect<T extends boolean = true> {
-  post?: T;
   backgroundColor?: T;
+  post?: T;
   id?: T;
   blockName?: T;
 }
@@ -4170,8 +4170,8 @@ export interface SingleBlogPostBlockSelect<T extends boolean = true> {
  * via the `definition` "SingleEventBlock_select".
  */
 export interface SingleEventBlockSelect<T extends boolean = true> {
-  event?: T;
   backgroundColor?: T;
+  event?: T;
   id?: T;
   blockName?: T;
 }
@@ -4180,9 +4180,9 @@ export interface SingleEventBlockSelect<T extends boolean = true> {
  * via the `definition` "SponsorsBlock_select".
  */
 export interface SponsorsBlockSelect<T extends boolean = true> {
-  sponsors?: T;
   backgroundColor?: T;
   sponsorsLayout?: T;
+  sponsors?: T;
   id?: T;
   blockName?: T;
 }
@@ -4200,9 +4200,9 @@ export interface TeamBlockSelect<T extends boolean = true> {
  * via the `definition` "VideoEmbedBlock_select".
  */
 export interface VideoEmbedBlockSelect<T extends boolean = true> {
-  html?: T;
   backgroundColor?: T;
   alignContent?: T;
+  html?: T;
   id?: T;
   blockName?: T;
 }
@@ -5878,6 +5878,7 @@ export interface InlineMediaBlock {
  * via the `definition` "calloutBlock".
  */
 export interface CalloutBlock {
+  backgroundColor: string;
   callout?: {
     root: {
       type: string;
@@ -5893,7 +5894,6 @@ export interface CalloutBlock {
     };
     [k: string]: unknown;
   } | null;
-  backgroundColor: string;
   id?: string | null;
   blockName?: string | null;
   blockType: 'calloutBlock';

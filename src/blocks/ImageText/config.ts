@@ -10,25 +10,6 @@ export const ImageTextBlock: Block = {
   interfaceName: 'ImageTextBlock',
   imageURL: '/thumbnail/ImageTextThumbnail.jpg',
   fields: [
-    {
-      name: 'image',
-      type: 'upload',
-      relationTo: 'media',
-      required: true,
-      filterOptions: getImageTypeFilter,
-    },
-
-    {
-      name: 'richText',
-      type: 'richText',
-      editor: lexicalEditor({
-        features: ({ rootFeatures }) => {
-          return [...rootFeatures, InlineToolbarFeature()]
-        },
-      }),
-      label: false,
-      required: true,
-    },
     layoutField([
       colorPickerField('Background color'),
       {
@@ -58,5 +39,24 @@ export const ImageTextBlock: Block = {
         defaultValue: false,
       },
     ]),
+    {
+      name: 'image',
+      type: 'upload',
+      relationTo: 'media',
+      required: true,
+      filterOptions: getImageTypeFilter,
+    },
+
+    {
+      name: 'richText',
+      type: 'richText',
+      editor: lexicalEditor({
+        features: ({ rootFeatures }) => {
+          return [...rootFeatures, InlineToolbarFeature()]
+        },
+      }),
+      label: false,
+      required: true,
+    },
   ],
 }

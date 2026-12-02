@@ -57,15 +57,6 @@ export const SponsorsBlock: Block = {
   interfaceName: 'SponsorsBlock',
   imageURL: '/thumbnail/SponsorsThumbnail.jpg',
   fields: [
-    {
-      name: 'sponsors',
-      type: 'relationship',
-      relationTo: 'sponsors',
-      label: 'Choose a sponsor',
-      hasMany: true,
-      required: true,
-      filterOptions: getTenantFilter,
-    },
     layoutField([
       colorPickerField('Background color'),
       {
@@ -97,5 +88,14 @@ export const SponsorsBlock: Block = {
         validate: validateSponsorsLayout,
       },
     ]),
+    {
+      name: 'sponsors',
+      type: 'relationship',
+      relationTo: 'sponsors',
+      label: 'Choose a sponsor',
+      hasMany: true,
+      required: true,
+      filterOptions: getTenantFilter,
+    },
   ],
 }

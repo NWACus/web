@@ -19,9 +19,9 @@ import { ParagraphFeatureClient as ParagraphFeatureClient_e70f5e05f09f93e00b997e
 import { SponsorsLayoutDescription as SponsorsLayoutDescription_3bd21b612ee21de8be7622c02de7e892 } from '@/blocks/Sponsors/components/SponsorsLayoutDescription'
 import { OrderedListFeatureClient as OrderedListFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { UnorderedListFeatureClient as UnorderedListFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
-import { ColumnLayoutManager as ColumnLayoutManager_3cc264818cd5299275e8a7650139fc96 } from '@/blocks/Content/components/ColumnLayoutManager'
 import { ColumnLayoutPicker as ColumnLayoutPicker_923dc5ccc0b72de4298251644cbfe39e } from '@/components/ColumnLayoutPicker'
 import { VerticalAlignmentPicker as VerticalAlignmentPicker_07a0171a6d4c814ef95b0ef075d36b7d } from '@/components/VerticalAlignmentPicker'
+import { ColumnLayoutManager as ColumnLayoutManager_3cc264818cd5299275e8a7650139fc96 } from '@/blocks/Content/components/ColumnLayoutManager'
 import { DateRangeField as DateRangeField_1d446883378a099477d310d9fe2f0813 } from '@/blocks/ObservationsWidget/DateRangeField'
 import { ZonesField as ZonesField_77b8df4c40d764f3c3941ef759d922e0 } from '@/blocks/ObservationsWidget/ZonesField'
 import { StationsInput as StationsInput_4eba0530c9a8d5d5d04a8e8b7a3aadbd } from '@/fields/stations/StationsInput'
@@ -105,9 +105,9 @@ export const importMap = {
   "@/blocks/Sponsors/components/SponsorsLayoutDescription#SponsorsLayoutDescription": SponsorsLayoutDescription_3bd21b612ee21de8be7622c02de7e892,
   "@payloadcms/richtext-lexical/client#OrderedListFeatureClient": OrderedListFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@payloadcms/richtext-lexical/client#UnorderedListFeatureClient": UnorderedListFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
-  "@/blocks/Content/components/ColumnLayoutManager#ColumnLayoutManager": ColumnLayoutManager_3cc264818cd5299275e8a7650139fc96,
   "@/components/ColumnLayoutPicker#ColumnLayoutPicker": ColumnLayoutPicker_923dc5ccc0b72de4298251644cbfe39e,
   "@/components/VerticalAlignmentPicker#VerticalAlignmentPicker": VerticalAlignmentPicker_07a0171a6d4c814ef95b0ef075d36b7d,
+  "@/blocks/Content/components/ColumnLayoutManager#ColumnLayoutManager": ColumnLayoutManager_3cc264818cd5299275e8a7650139fc96,
   "@/blocks/ObservationsWidget/DateRangeField#DateRangeField": DateRangeField_1d446883378a099477d310d9fe2f0813,
   "@/blocks/ObservationsWidget/ZonesField#ZonesField": ZonesField_77b8df4c40d764f3c3941ef759d922e0,
   "@/fields/stations/StationsInput#StationsInput": StationsInput_4eba0530c9a8d5d5d04a8e8b7a3aadbd,

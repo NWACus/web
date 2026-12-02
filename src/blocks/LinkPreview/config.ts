@@ -34,6 +34,7 @@ export const LinkPreviewBlock: Block = {
   interfaceName: 'LinkPreviewBlock',
   imageURL: '/thumbnail/LinkPreviewThumbnail.jpg',
   fields: [
+    layoutField([colorPickerField('Background color')]),
     {
       name: 'header',
       type: 'richText',
@@ -64,6 +65,5 @@ export const LinkPreviewBlock: Block = {
       minRows: 2,
       maxRows: 3,
     },
-    layoutField([colorPickerField('Background color')]),
   ],
 }

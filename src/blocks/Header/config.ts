@@ -34,8 +34,8 @@ const headerBlockWithFields = (layoutFields?: Field[]): Block => ({
   interfaceName: 'HeaderBlock',
   imageURL: '/thumbnail/HeaderThumbnail.jpg',
   fields: [
-    ...defaultFields,
     layoutField([colorPickerField('Background color'), ...(layoutFields ?? [])]),
+    ...defaultFields,
   ],
 })
 

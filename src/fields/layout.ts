@@ -1,6 +1,6 @@
 import type { Field } from 'payload'
 
-// A block's appearance options, collapsed at the bottom of its fields under a summary header
+// A block's appearance options, collapsed at the top of its fields under a summary header
 export const layoutField = (fields: Field[]): Field => ({
   type: 'collapsible',
   label: 'Layout',

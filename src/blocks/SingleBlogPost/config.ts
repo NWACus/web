@@ -20,5 +20,5 @@ export const SingleBlogPostBlock: Block = {
   slug: 'singleBlogPost',
   interfaceName: 'SingleBlogPostBlock',
   imageURL: '/thumbnail/SingleBlogPostThumbnail.jpg',
-  fields: [...defaultFields, layoutField([colorPickerField('Background color')])],
+  fields: [layoutField([colorPickerField('Background color')]), ...defaultFields],
 }

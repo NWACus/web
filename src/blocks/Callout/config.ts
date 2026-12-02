@@ -17,6 +17,7 @@ export const CalloutBlock: Block = {
   interfaceName: 'calloutBlock',
   imageURL: '/thumbnail/ContentCalloutThumbnail.jpg',
   fields: [
+    layoutField([colorPickerField('Background color')]),
     {
       name: 'callout',
       type: 'richText',
@@ -41,6 +42,5 @@ export const CalloutBlock: Block = {
         },
       }),
     },
-    layoutField([colorPickerField('Background color')]),
   ],
 }
