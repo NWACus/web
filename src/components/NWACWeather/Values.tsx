@@ -286,7 +286,7 @@ export function PhoneKey({ kind }: { kind: PhoneKeyKind }) {
           />
         </>
       )}
-      {kind === 'temp' && <LoHi />}
+      {kind === 'temp' && <HiLo />}
       {kind === 'level' && <SnowLevelKey width="w-full" />}
       {kind === 'wind' && (
         <>
@@ -318,9 +318,9 @@ export function TempValue({ cell }: { cell: NWACWeatherTempCell | undefined }) {
   }
   return (
     <span className="whitespace-nowrap tabular-nums">
-      <span>{cell.low}°</span>
-      <span className="text-muted-foreground"> / </span>
       <span className="font-semibold">{cell.high}°</span>
+      <span className="text-muted-foreground"> / </span>
+      <span>{cell.low}°</span>
     </span>
   )
 }
@@ -369,10 +369,10 @@ export function SnowLevelValue({
 }
 
 /** How a temperature cell reads. */
-function LoHi() {
+function HiLo() {
   return (
     <span>
-      Lo / <span className="font-semibold text-foreground">Hi</span>
+      <span className="font-semibold text-foreground">Hi</span> / Lo
     </span>
   )
 }
@@ -381,7 +381,7 @@ function LoHi() {
 export function TempLegend() {
   return (
     <p className={KEY_LINE}>
-      <LoHi />
+      <HiLo />
     </p>
   )
 }

@@ -136,7 +136,7 @@ const PRECIP_ONLY_DESCRIPTION = `${PRECIP_WE_DESCRIPTION} This forecast doesn’
 const SNOW_LEVEL_DESCRIPTION =
   'The snow level forecast represents the general snow level over a 6 hr time period. Snow level is defined as the elevation that snow begins to accumulate on natural surfaces. Snow may accumulate even when the surface temperature is slightly above freezing. Freezing levels are forecast when precipitation is not expected. Freezing levels often drop rapidly with the onset of precipitation. During periods with temperature inversions, there may be multiple freezing levels. We forecast the freezing level that most users will experience in the mountains.'
 const TEMPS_DESCRIPTION =
-  'The low and high temperature at 5000’ over a 12 hr period. The 6 hr snow level forecast, overall synopsis and zone weather summary may give more detail on temperature trends.'
+  'The high and low temperature at 5000’ over a 12 hr period. The 6 hr snow level forecast, overall synopsis and zone weather summary may give more detail on temperature trends.'
 // The wind cells' arrow stands in for "VECTOR" in the forecasters' text.
 const WIND_DESCRIPTION = (
   <>
