@@ -326,7 +326,7 @@ export const avalancheCenterSchema = z.object({
   center_point: z.null(),
   created_at: z.string(),
   wkb_geometry: z.null(),
-  // Newer centers (e.g. EWYAIX) are registered without a config object.
+  // Some centers (e.g. SOAIX) are registered without a config object.
   config: avalancheCenterConfigurationSchema.nullable(),
   type: avalancheCenterTypeSchema.nullable(),
   widget_config: avalancheCenterWidgetConfigurationSchema,
