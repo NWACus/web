@@ -8,6 +8,7 @@ import { HomeDangerMap } from '@/components/dangerMap/HomeDangerMap'
 import { HomeWarnings } from '@/components/warnings/HomeWarnings'
 import { centerStaticParams } from '@/utilities/centerRoutePage'
 import { getCachedHomePage } from '@/utilities/getCachedHomePage'
+import { rebuildSoon } from '@/utilities/rebuildSoon'
 import { isValidTenantSlug } from '@/utilities/tenancy/avalancheCenters'
 import { draftMode } from 'next/headers'
 import { notFound } from 'next/navigation'
@@ -35,8 +36,9 @@ export default async function Page({ params }: Args) {
     notFound()
   }
   // The miss is never cached, so the next regeneration retries the database and this repairs itself.
-  const homePage = await getCachedHomePage(center, draft)().catch((err) => {
+  const homePage = await getCachedHomePage(center, draft)().catch(async (err) => {
     payload.logger.error({ err }, `Rendering home page for ${center} without CMS content`)
+    await rebuildSoon()
     return undefined
   })
 

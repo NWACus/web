@@ -3,6 +3,7 @@ import { getPayload } from 'payload'
 
 import { getCenterSettings } from '@/utilities/getCenterSettings'
 import { getImageWidthFromMaxHeight } from '@/utilities/getImageWidthFromMaxHeight'
+import { rebuildSoon } from '@/utilities/rebuildSoon'
 import { draftMode } from 'next/headers'
 import Link from 'next/link'
 import invariant from 'tiny-invariant'
@@ -34,10 +35,13 @@ export async function Header({ center }: { center: string }) {
   )
 
   // The miss is never cached, so the next regeneration retries the database and this repairs itself.
-  const { topLevelNavItems } = await getCachedTopLevelNavItems(center, draft)().catch((err) => {
-    payload.logger.error({ err }, `Rendering header for ${center} without navigation`)
-    return { topLevelNavItems: [] }
-  })
+  const { topLevelNavItems } = await getCachedTopLevelNavItems(center, draft)().catch(
+    async (err) => {
+      payload.logger.error({ err }, `Rendering header for ${center} without navigation`)
+      await rebuildSoon()
+      return { topLevelNavItems: [] }
+    },
+  )
 
   return (
     // Below lg this pins to the top of the viewport as the page scrolls, via the sticky wrapper it
