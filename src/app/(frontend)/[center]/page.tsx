@@ -14,7 +14,7 @@ import { draftMode } from 'next/headers'
 import { notFound } from 'next/navigation'
 
 export const dynamic = 'force-static'
-export const revalidate = 3600 // Next.js requires a static literal here
+export const revalidate = 86400 // 24 hours. Next.js requires a static literal here
 export const dynamicParams = true
 
 export const generateStaticParams = centerStaticParams
