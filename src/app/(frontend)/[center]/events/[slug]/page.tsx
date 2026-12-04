@@ -1,3 +1,4 @@
+import { AddToCalendar } from '@/components/AddToCalendar'
 import { Breadcrumbs } from '@/components/Breadcrumbs/Breadcrumbs'
 import { Redirects } from '@/components/Redirects'
 import RichText from '@/components/RichText'
@@ -9,6 +10,7 @@ import { cache } from 'react'
 import { EventInfo } from '@/components/EventInfo'
 import { EventRegistration } from '@/components/EventRegistration'
 import { Media } from '@/components/Media'
+import { eventToCalendarEntry } from '@/utilities/calendar/calendarEntry'
 import { contentPopulate } from '@/utilities/contentPopulate'
 import { formatDateTime } from '@/utilities/formatDateTime'
 import { generateMetaForEvent } from '@/utilities/generateMeta'
@@ -74,6 +76,8 @@ export default async function Event({ params: paramsPromise }: Args) {
     redirect(event.externalEventUrl)
   }
 
+  const isPastEvent = new Date(event.startDate) < new Date()
+
   return (
     <>
       <Breadcrumbs center={center} path={url} title={event.title} />
@@ -104,6 +108,16 @@ export default async function Event({ params: paramsPromise }: Args) {
                 location={event.location}
                 skillLevel={event.skillLevel}
                 showLabels={true}
+                dateAction={
+                  !isPastEvent && (
+                    <AddToCalendar
+                      entry={eventToCalendarEntry(event)}
+                      icsHref={`${url}/event.ics`}
+                      kind="event"
+                      placement="detail"
+                    />
+                  )
+                }
                 className="columns-1 sm:columns-2"
                 itemsClassName="break-inside-avoid mb-4"
               />

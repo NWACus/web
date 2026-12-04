@@ -50,6 +50,7 @@ Main events listing page with:
 Individual event page showing:
 - Event metadata (date, location, cost, capacity, skill level)
 - Registration button with deadline awareness, decided in the browser (`EventRegistration`) because the page is cached for a day
+- "Add to calendar" menu (see [Add to Calendar](#add-to-calendar))
 - Rich text content
 - Redirects to `externalEventUrl` if set
 
@@ -58,6 +59,19 @@ Individual event page showing:
 Event times render in the event's own timezone (`startDate_tz`, defaulted to the center's) with the zone abbreviation, e.g. `Sep 28, 2026, 11:00 AM - 1:00 PM PDT`. They go through `ZonedDateTime` (`src/components/ZonedDateTime.tsx`), which follows the time with the viewer's local equivalent in parentheses when their browser is in a zone that disagrees, e.g. `1:00 PM PDT (2:00 PM MDT)`. A multi-day range gets one parenthetical beside each day's time, e.g. `Oct 19, 5:00 PM (6:00 PM MDT) - Oct 20, 2026, 1:00 PM PDT (2:00 PM MDT)`. A parenthetical adds a date only where the viewer's clock lands on a different day than the reader would assume from the event text. It is added after hydration, so server markup never depends on the viewer's timezone, and it fades in unless the viewer has asked for reduced motion (`prefers-reduced-motion`). Because it is plain text rather than a button or popover, it is safe inside links and clickable rows.
 
 Course listings show **dates only**, e.g. `Jan 6 - Jan 8, 2026` or `Jan 6, 2026` for a single day, because courses usually have several sessions at different times. `CoursePreviewSmallRow` passes `showTime={false}` to `StartAndEndDateDisplay`, which formats with `formatDateRange` (`src/utilities/formatDateTime.ts`). The course's timezone still decides which calendar day each instant lands on; the stored start and end keep their times.
+
+### Add to Calendar
+
+Upcoming events and courses get an "Add to calendar" link (`src/components/AddToCalendar`) right beside their date, which opens a menu with two items: **Google Calendar** and **Apple, Outlook & others**. It appears on the event detail page and event cards (through `EventInfo`'s `dateAction` slot), compact event rows (`EventPreviewSmallRow`) and course rows (`CoursePreviewSmallRow`), and is hidden once the item has started (or, for courses, ended).
+
+- **Google Calendar** opens Google's prefilled event editor (`calendar.google.com/calendar/render?action=TEMPLATE`). Google doesn't document this URL format, but it has been stable for over a decade. Google's mobile apps can't import `.ics` files, so this link is the only route for them.
+- **Apple, Outlook & others** links to a server-generated `.ics` file: `/events/{slug}/event.ics` for events (a `force-static` route that `revalidateEvent` purges on edit) and `/api/courses/{id}/course.ics` for courses. The label names Apple and Outlook because most people don't recognize ".ics". Files are served `inline` because iOS Safari only hands inline calendar files to its Calendar preview sheet.
+- One mapping (`src/utilities/calendar/calendarEntry.ts`) feeds both the Google link and the `.ics` builder (`buildIcs.ts`, using `ical-generator`). Timed items are written in UTC, so no `VTIMEZONE` is needed. An item that lasts 24 hours or more becomes an all-day date range in its own timezone, with an exclusive end, so a 3-day course isn't one 3-day timed block. An end at exactly local midnight closes the previous day. Evening events that end after midnight stay timed.
+- An item with no end time (or an end at or before its start) gets a 2-hour default and a note in the description saying the end time isn't listed. The exception is a start at exactly local midnight, which is a date-only listing: it becomes a one-day all-day entry with no note.
+- Location follows `location.isVirtual` the same way `EventInfo` does, so a stale address on a virtual event, or a stale meeting link on an in-person one, never reaches the calendar.
+- Each pick fires a PostHog `add_to_calendar` event with `calendar` (`google`, `ics`), `kind` (`event`, `course`) and `placement` (`detail`, `card`, `row`).
+- The compact rows used to be one big link. Now the title link stretches over the row (`after:absolute after:inset-0`) and the "Add to calendar" trigger sits above it, because a button can't be nested inside a link.
+- In the course embeds every item opens in a new tab to escape the iframe. Our embed snippet doesn't sandbox the iframe, but a host page that adds `sandbox` without `allow-popups` will make the menu items do nothing.
 
 ## Blocks
 
