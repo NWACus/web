@@ -58,7 +58,7 @@ sig = "592eed5d59dd9856"
 [[bindings]]
 doc = "CLAUDE.md"
 target = "docs/events-and-courses.md"
-sig = "648785ad601430e6"
+sig = "32af2a1b97ba3d53"
 
 [[bindings]]
 doc = "CLAUDE.md"
@@ -1773,7 +1773,7 @@ sig = "c3454867149e8ac8"
 [[bindings]]
 doc = "docs/events-and-courses.md"
 target = "src/components/EventsMap/EventsMapList.tsx"
-sig = "996f2259cc17fb1a"
+sig = "f3cf266a9673cdfd"
 
 [[bindings]]
 doc = "docs/events-and-courses.md"

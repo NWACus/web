@@ -29,7 +29,7 @@ function eventMeta(event: Event): string {
   return [typeLabel, when].filter(Boolean).join(' · ')
 }
 
-/** Clicking a card shows its pin; this keeps that within reach of the keyboard, shown on focus. */
+/** Clicking a card shows its pin; this keeps that within reach of the keyboard, shown on keyboard focus. */
 function ShowOnMapButton({
   placeKey,
   title,
@@ -46,7 +46,7 @@ function ShowOnMapButton({
       // Starts with the visible label, then names the event, since every card repeats the button.
       aria-label={`Show on map: ${title}`}
       onClick={() => selection.showOnMap(placeKey)}
-      className="sr-only inline-flex items-center gap-1 text-sm text-primary hover:underline focus:not-sr-only"
+      className="sr-only inline-flex items-center gap-1 text-sm text-primary hover:underline focus-visible:not-sr-only"
     >
       <MapPin className="h-3.5 w-3.5" /> Show on map
     </button>
