@@ -1,5 +1,5 @@
 diff --git a/dist/elements/FolderView/Cell/index.client.js b/dist/elements/FolderView/Cell/index.client.js
-index fd0178ee095149afb5814211ccc9d2b2907f6d4f..bcb563cd745e398c1a6cded36ec1aa897f73ed2c 100644
+index fd0178ee095149afb5814211ccc9d2b2907f6d4f..e3c7eb7e5888fdc63cc1d1454818892c95bb94ee 100644
 --- a/dist/elements/FolderView/Cell/index.client.js
 +++ b/dist/elements/FolderView/Cell/index.client.js
 @@ -4,7 +4,8 @@ import { jsx as _jsx } from "react/jsx-runtime";
@@ -12,7 +12,7 @@ index fd0178ee095149afb5814211ccc9d2b2907f6d4f..bcb563cd745e398c1a6cded36ec1aa89
  export const FolderTableCellClient = ({
    collectionSlug,
    data,
-@@ -14,16 +15,52 @@ export const FolderTableCellClient = ({
+@@ -14,16 +15,95 @@ export const FolderTableCellClient = ({
    viewType
  }) => {
    const docID = data.id;
@@ -42,16 +42,58 @@ index fd0178ee095149afb5814211ccc9d2b2907f6d4f..bcb563cd745e398c1a6cded36ec1aa89
 +  }
 +  const fromFolderID = moved ? moved.id : folderIDFromData;
 +  const populatedName = !moved && folderValue && typeof folderValue === 'object' ? folderValue.name : undefined;
-+  const loadedFolder = fromFolderID ? documents?.[folderCollectionSlug]?.[fromFolderID] : undefined;
++  // Outside a RelationshipProvider there is no batched loader, so the cell fetches its own folder
++  const hasLoader = typeof getRelationships === 'function';
++  const [fetchedFolder, setFetchedFolder] = React.useState(null);
++  let loadedFolder;
++  if (fromFolderID && hasLoader) {
++    loadedFolder = documents?.[folderCollectionSlug]?.[fromFolderID];
++  } else if (fromFolderID && fetchedFolder?.id === fromFolderID) {
++    loadedFolder = fetchedFolder.doc;
++  }
 +  useEffect(() => {
-+    if (moved || !fromFolderID || populatedName || loadedFolder !== undefined || typeof getRelationships !== 'function') {
++    if (moved || !fromFolderID || populatedName || loadedFolder !== undefined) {
 +      return;
 +    }
-+    getRelationships([{
-+      relationTo: folderCollectionSlug,
-+      value: fromFolderID
-+    }]);
-+  }, [fromFolderID, folderCollectionSlug, getRelationships, loadedFolder, moved, populatedName]);
++    if (hasLoader) {
++      getRelationships([{
++        relationTo: folderCollectionSlug,
++        value: fromFolderID
++      }]);
++      return;
++    }
++    let cancelled = false;
++    const loadFolder = async () => {
++      try {
++        const res = await fetch(formatAdminURL({
++          apiRoute: config.routes.api,
++          path: `/${folderCollectionSlug}/${fromFolderID}`
++        }), {
++          credentials: 'include',
++          headers: {
++            'Content-Type': 'application/json'
++          },
++          method: 'GET'
++        });
++        const doc = res.ok ? await res.json() : false;
++        if (!cancelled) setFetchedFolder({
++          id: fromFolderID,
++          doc
++        });
++      } catch (error) {
++        // eslint-disable-next-line no-console
++        console.error('Error loading folder name', error);
++        if (!cancelled) setFetchedFolder({
++          id: fromFolderID,
++          doc: false
++        });
++      }
++    };
++    void loadFolder();
++    return () => {
++      cancelled = true;
++    };
++  }, [config.routes.api, fromFolderID, folderCollectionSlug, getRelationships, hasLoader, loadedFolder, moved, populatedName]);
 +  let fromFolderName;
 +  if (moved) {
 +    fromFolderName = moved.name || t('folder:noFolder');
@@ -62,14 +104,15 @@ index fd0178ee095149afb5814211ccc9d2b2907f6d4f..bcb563cd745e398c1a6cded36ec1aa89
 +  } else if (loadedFolder) {
 +    fromFolderName = loadedFolder.name || t('folder:noFolder');
 +  } else if (loadedFolder === false) {
-+    fromFolderName = t('folder:noFolder');
++    // The row has a folder but loading it failed, so don't claim it has none
++    fromFolderName = t('general:error');
 +  } else {
 +    fromFolderName = `${t('general:loading')}...`;
 +  }
    const onConfirm = React.useCallback(async ({
      id,
      name
-@@ -42,38 +79,15 @@ export const FolderTableCellClient = ({
+@@ -42,38 +122,15 @@ export const FolderTableCellClient = ({
          },
          method: 'PATCH'
        });
@@ -113,8 +156,9 @@ index fd0178ee095149afb5814211ccc9d2b2907f6d4f..bcb563cd745e398c1a6cded36ec1aa89
    return /*#__PURE__*/_jsx(MoveDocToFolderButton, {
      buttonProps: {
        disabled: viewType === 'trash',
-@@ -92,4 +106,3 @@ export const FolderTableCellClient = ({
+@@ -92,4 +149,3 @@ export const FolderTableCellClient = ({
      skipConfirmModal: false
    });
  };
+\ No newline at end of file
 -//# sourceMappingURL=index.client.js.map

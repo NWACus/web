@@ -1,22 +1,23 @@
 // Guards patches/@payloadcms__ui@3.90.2.patch. Delete with the patch once Payload ships the fix.
 import '@testing-library/jest-dom'
-import { render, screen } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
 import { FolderTableCellClient } from '../../../node_modules/@payloadcms/ui/dist/elements/FolderView/Cell/index.client.js'
 
 type FolderDocs = Record<string, Record<string, { name: string } | false | null>>
 
 const mockGetRelationships = jest.fn()
 let mockDocuments: FolderDocs = {}
+let mockHasRelationshipProvider = true
 
 jest.mock('../../../node_modules/@payloadcms/ui/dist/exports/client/index.js', () => ({
   MoveDocToFolderButton: ({ fromFolderName }: { fromFolderName: string }) => (
     <button>{fromFolderName}</button>
   ),
   useConfig: () => ({ config: { routes: { api: '/api' } } }),
-  useListRelationships: () => ({
-    documents: mockDocuments,
-    getRelationships: mockGetRelationships,
-  }),
+  useListRelationships: () =>
+    mockHasRelationshipProvider
+      ? { documents: mockDocuments, getRelationships: mockGetRelationships }
+      : {},
   useTranslation: () => ({ t: (key: string) => key }),
 }))
 
@@ -27,6 +28,7 @@ beforeEach(() => {
   fetchSpy.mockClear()
   global.fetch = fetchSpy
   mockDocuments = {}
+  mockHasRelationshipProvider = true
 })
 
 function cell(folder: number | null) {
@@ -69,5 +71,30 @@ describe('FolderTableCellClient (patched)', () => {
 
     rerender(cell(null))
     expect(screen.getByRole('button')).toHaveTextContent('folder:noFolder')
+  })
+
+  it('fetches its own folder when rendered outside a RelationshipProvider', async () => {
+    mockHasRelationshipProvider = false
+    fetchSpy.mockResolvedValue({ ok: true, json: async () => ({ id: 5, name: 'Blog Images' }) })
+    render(cell(5))
+
+    await waitFor(() => expect(screen.getByRole('button')).toHaveTextContent('Blog Images'))
+    expect(fetchSpy).toHaveBeenCalledTimes(1)
+    expect(fetchSpy.mock.calls[0][0]).toBe('/api/payload-folders/5')
+  })
+
+  it('shows Error outside a RelationshipProvider when the fetch fails', async () => {
+    mockHasRelationshipProvider = false
+    fetchSpy.mockResolvedValue({ ok: false })
+    render(cell(5))
+
+    await waitFor(() => expect(screen.getByRole('button')).toHaveTextContent('general:error'))
+  })
+
+  it('shows Error when the batched loader could not load the folder', () => {
+    mockDocuments = { 'payload-folders': { 5: false } }
+    render(cell(5))
+
+    expect(screen.getByRole('button')).toHaveTextContent('general:error')
   })
 })
