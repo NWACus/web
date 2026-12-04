@@ -15,7 +15,7 @@ import { isValidTenantSlug } from '@/utilities/tenancy/avalancheCenters'
 import { NextRequest, NextResponse } from 'next/server'
 
 // Reads query params, so it must not be cached at the route level — the upstream fetch is where
-// caching happens (30 minutes live, 24 hours for a past day).
+// caching happens (5 minutes live, 24 hours for a past day).
 export const dynamic = 'force-dynamic'
 
 /** `YYYY-MM-DD`. Anything else is ignored rather than passed upstream. */
@@ -55,7 +55,12 @@ export async function GET(
 ) {
   const { center } = await params
   if (!isValidTenantSlug(center)) return unknownCenterResponse()
-  if (!(await getNativeProductFlag(center, 'dangerMap'))) return productDisabledResponse()
+  // The root landing page lists every production center with a live map, whether or not the
+  // center's own site has switched to the native map yet — so the directory skips the rollout flag.
+  const directory = request.nextUrl.searchParams.get('directory') === 'true'
+  if (!directory && !(await getNativeProductFlag(center, 'dangerMap'))) {
+    return productDisabledResponse()
+  }
 
   const allCenters = request.nextUrl.searchParams.get('allCenters') === 'true'
 

@@ -37,7 +37,9 @@ The code is readable ES modules with source maps. This matches the exact Payload
 
 ## MCP Servers (AvyWeb Payload CMS)
 
-This project configures two MCP servers in `.mcp.json` for querying the Payload CMS database:
+`.mcp.json` commits Sentry's hosted **`avyweb-sentry`** server, scoped to `nwac/avy-web`. Authorize it with `/mcp` (OAuth, no API key).
+
+Two more MCP servers, configured per developer, query the Payload CMS database:
 
 - **`avyweb-payload-local`** — Local dev server at `localhost:3000/api/mcp`. Requires `pnpm dev` running.
 - **`avyweb-payload-prod`** — Production server at `avy-fx.org/api/mcp`.
@@ -136,7 +138,7 @@ Use the MCP server tools (`findPosts`, `findPages`, `findTenants`, etc.) when yo
 ### Tech Stack
 
 - **Framework**: Next.js 15.5.9 (App Router)
-- **CMS**: PayloadCMS 3.90.2
+- **CMS**: PayloadCMS 3.94.2
 - **Database**: SQLite locally (WAL mode), Turso (libSQL) in production
 - **Storage**: Vercel Blob
 - **Styling**: Tailwind CSS with Radix UI components
@@ -207,6 +209,7 @@ Read these docs for detailed guidance on specific topics:
 - **`/docs/onboarding.md`** - Checklist for new tenant setup
 - **`/docs/troubleshooting.md`** - Common local-dev failures and fixes
 - **`/docs/error-tracking.md`** - Sentry + PostHog setup and wiring
+- **`/docs/admin-analytics.md`** - The admin Web Analytics page: PostHog HogQL queries per panel, the shared center filter, time ranges, caching and env vars
 - **`/docs/not-found-report.md`** - Post-launch 404 report: turning a center's production 404s into redirects
 - **`/docs/fallow.md`** - Dead-code/code-health tooling: commands, `audit` vs full scan, baselines
 - **`/docs/doc-drift.md`** - How docs stay bound to code via drift, and how to clear a stale-doc flag

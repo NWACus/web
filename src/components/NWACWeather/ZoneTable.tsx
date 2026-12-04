@@ -1,52 +1,61 @@
 /**
- * One zone's forecast: its sensible weather, then one table by 12h period (6h snow level and wind
- * inside), or on a phone a tab per date of labeled cards.
+ * One zone's weather beside an avalanche forecast, for the 24 hours on show: its sensible weather,
+ * then a short table by 12h period (6h snow level and wind inside), or on a phone a labeled card
+ * per period. Precipitation and snow are each forecast point's, named, as the MWF gives them.
  */
 import type {
   NWACWeatherBlock,
   NWACWeatherIssuance,
   NWACWeatherPeriod,
+  NWACWeatherPoint,
   NWACWeatherWindCell,
   NWACWeatherZone,
 } from '@/services/nac/model/nwacWeather'
 import {
+  DASH,
   deriveSnowLevel,
   fmtCalendarDate,
+  fmtQpf,
   levelKind,
-  periodDateGroups,
   pointSnow,
-  sensibleSlots,
+  sensibleSlotFor,
   snowRange,
   tempPeriods,
   windBlocks,
   zonePoints,
-  zoneSnow,
 } from '@/services/nac/nwacWeatherFormat'
 import { cn } from '@/utilities/ui'
+import { MapPin } from 'lucide-react'
 import type { ReactNode } from 'react'
 
-import { DayTabs } from './DayTabs.client'
+import { CardKeys, KeyButton, KeyRow } from './CardKeys.client'
 import {
   DayNightDate,
-  SnowKeys,
   SnowLevelValue,
   SnowValue,
   TempValue,
   WindValue,
+  ZoneKeys,
+  levelFill,
   snowFill,
+  windFill,
 } from './Values'
 
 const HEAD = 'border-b border-l p-2 text-center font-semibold'
 // The right border is the line between the labels and the cells, whatever the cells draw.
 const ROW_LABEL = 'border-r border-t p-2 pl-3 text-left align-middle font-semibold'
-/** A row's unit, always in parentheses: "Snow (in)", "5000' Temperatures (°F)". */
+/** A row's unit, always in parentheses: "Snow (in)", "Temperatures @ 5000' (°F)". */
 const Unit = ({ children }: { children: string }) => (
   <span className="font-normal text-muted-foreground"> ({children})</span>
 )
 
 interface PeriodView {
   period: NWACWeatherPeriod
+  /** Today, Tonight or Tomorrow, as the MWF names its half-days. */
+  name: string
   label: string
+  /** The zone's weather summary for the period, if the forecaster wrote one. */
+  summary: string | null
   night: boolean
   blocks: BlockView[]
 }
@@ -57,8 +66,13 @@ interface BlockView {
   wind: NWACWeatherWindCell | undefined
 }
 
-/** Periods with their 6h blocks; a period the wire gives no blocks still takes one column. */
-function periodViews(issuance: NWACWeatherIssuance, zone: NWACWeatherZone): PeriodView[] {
+/** The periods shown, with their 6h blocks; one the wire gives no blocks still takes a column. */
+function periodViews(
+  issuance: NWACWeatherIssuance,
+  zone: NWACWeatherZone,
+  periodKeys: string[],
+  held: boolean,
+): PeriodView[] {
   const levels = issuance.blocks.map((b) => {
     const cell = issuance.snowLevel[zone.id]?.[b.key]
     return deriveSnowLevel(cell?.freezing)
@@ -69,71 +83,89 @@ function periodViews(issuance: NWACWeatherIssuance, zone: NWACWeatherZone): Peri
     snow: levelKind(issuance, zone.id, block) === 'snow',
     wind: issuance.wind[zone.id]?.[block.key],
   }))
-  return issuance.periods.map((period) => ({
+  const shown = issuance.periods.filter((p) => periodKeys.includes(p.key))
+  const sensible = issuance.sensible[zone.id] ?? {}
+  const summaryOf = (periodKey: string) => {
+    const slot = sensibleSlotFor(issuance, periodKey)
+    return (slot && sensible[slot]?.trim()) || null
+  }
+  return shown.map((period, i) => ({
     period,
+    name: periodName(period, i, held),
     night: period.kind === 'night',
     label: fmtCalendarDate(period.date),
+    summary: summaryOf(period.key),
     blocks: blocks.filter((b) => b.block.period === period.key),
   }))
 }
 
-/** A snow row's cells and their fills, each period's amount worked out once. */
-function snowCells(periods: PeriodView[], snowOf: (periodKey: string) => number | null) {
-  const snow = new Map(periods.map((p) => [p.period.key, snowOf(p.period.key)]))
-  const of = (p: PeriodView) => snow.get(p.period.key) ?? null
-  return {
-    cell: (p: PeriodView) => <SnowAmount snow={of(p)} />,
-    fill: (p: PeriodView) => snowFill(of(p)),
-  }
-}
-
-/** A snow amount as its public range; `chip` carries the snow fill itself, off a table cell. */
-function SnowAmount({ snow, chip = false }: { snow: number | null; chip?: boolean }) {
-  const value = <SnowValue text={snowRange(snow)} some={snow != null && snow > 0} />
-  const fill = chip ? snowFill(snow) : undefined
-  return fill ? <span className={cn('rounded px-1.5 py-0.5', fill)}>{value}</span> : value
-}
-
 /**
- * The points behind a zone's snow, when there is more than one: the zone row is their mean in a
- * public range, so each point's own amount sits beneath it.
+ * The 24 hours on show are Today and Tonight from 6 am, Tonight and Tomorrow from 6 pm: a night is
+ * always Tonight, a day Today when it leads and Tomorrow when it follows the night. A past
+ * forecast's are plain Day and Night, as its date already says when.
  */
-function snowPoints(issuance: NWACWeatherIssuance, zone: NWACWeatherZone) {
-  const points = zonePoints(issuance, zone.id)
-  return points.length > 1 ? points : []
+function periodName(period: NWACWeatherPeriod, index: number, held: boolean): string {
+  if (held) return period.kind === 'night' ? 'Night' : 'Day'
+  if (period.kind === 'night') return 'Tonight'
+  return index === 0 ? 'Today' : 'Tomorrow'
 }
 
-/** The zone's sensible weather, one card per day it has text for. */
-function SensibleCards({
+/** A point's water equivalent for a period. */
+function PrecipAmount({
   issuance,
-  zone,
+  point,
+  periodKey,
 }: {
   issuance: NWACWeatherIssuance
-  zone: NWACWeatherZone
+  point: NWACWeatherPoint
+  periodKey: string
 }) {
-  const sensible = issuance.sensible[zone.id] ?? {}
-  const cards = sensibleSlots(issuance)
-    .map((slot) => ({ ...slot, text: sensible[slot.key]?.trim() }))
-    .filter((c) => c.text)
-  if (cards.length === 0) return null
   return (
-    <div className="grid gap-3 sm:grid-cols-2">
-      {cards.map((c) => (
-        <section key={c.key} className="space-y-1">
-          <div className="flex items-baseline gap-2">
-            <h4 className="font-semibold">{c.label}</h4>
-            {c.date && (
-              <span className="text-muted-foreground">
-                <span aria-hidden="true">· </span>
-                {fmtCalendarDate(c.date)}
-              </span>
-            )}
-          </div>
-          <p className="whitespace-pre-line">{c.text}</p>
-        </section>
-      ))}
+    <span className="tabular-nums">{fmtQpf(issuance.precip[point.code]?.[periodKey]?.qpf)}</span>
+  )
+}
+
+/** A point's precipitation then its snow, under the Precip and Snow headings over them. */
+function PrecipSnowPair({ precip, snow }: { precip: ReactNode; snow: ReactNode }) {
+  return (
+    <div className="grid grid-cols-2 items-center gap-2">
+      <span>{precip}</span>
+      <span>{snow}</span>
     </div>
   )
+}
+
+/** A sub-head row: muted, its pair of heads per period in the two halves of each cell. */
+const SUB_HEAD_CELL = 'border-l border-t p-1.5 text-center text-xs text-muted-foreground'
+
+/** Heads the stations' rows, as the phone card does: Station, then Precip and Snow by period. */
+function PrecipSnowHead({ periods }: { periods: PeriodView[] }) {
+  return (
+    <tr className="bg-muted">
+      <th scope="rowgroup" className={cn(ROW_LABEL, 'text-sm font-normal text-muted-foreground')}>
+        Station
+      </th>
+      {periods.map((p) => (
+        <td key={p.period.key} className={SUB_HEAD_CELL}>
+          <div className="grid grid-cols-2 gap-2">
+            <span>
+              Precip
+              <span className="block">(in)</span>
+            </span>
+            <span>
+              Snow @ 5000&apos;
+              <span className="block">(in)</span>
+            </span>
+          </div>
+        </td>
+      ))}
+    </tr>
+  )
+}
+
+/** A snow amount as its public range; its cell carries the fill. */
+function SnowAmount({ snow }: { snow: number | null }) {
+  return <SnowValue text={snowRange(snow)} some={snow != null && snow > 0} />
 }
 
 function PeriodHead({ periods }: { periods: PeriodView[] }) {
@@ -143,7 +175,13 @@ function PeriodHead({ periods }: { periods: PeriodView[] }) {
         <td className="border-b border-r" />
         {periods.map((p) => (
           <th key={p.period.key} scope="col" className={cn(HEAD, 'border-b')}>
-            <DayNightDate date={p.label} night={p.night} />
+            <span className="block whitespace-nowrap">
+              {p.name}
+              <span className="font-normal text-muted-foreground">
+                {' · '}
+                <DayNightDate date={p.label} night={p.night} label={false} />
+              </span>
+            </span>
           </th>
         ))}
       </tr>
@@ -202,30 +240,46 @@ function NotCovered({ colSpan }: { colSpan: number }) {
 function PeriodRow({
   label,
   unit,
+  pin = false,
+  divide = false,
+  flush = false,
   periods,
   cell,
   fill,
   covered = periods.length,
-  sub = false,
 }: {
   label: string
   unit?: string
+  /** A station's row: its name plain, after a pin. */
+  pin?: boolean
+  /** A heavier line above, where the stations end and the zone-wide rows begin. */
+  divide?: boolean
+  /** Cells without padding, for values that fill their own halves edge to edge. */
+  flush?: boolean
   periods: PeriodView[]
   cell: (p: PeriodView) => ReactNode
-  /** A cell's background (the snow fills). */
+  /** A cell's background across its whole width (the snow fills). */
   fill?: (p: PeriodView) => string | undefined
   covered?: number
-  /** A point under the zone's row: indented, lighter and not bold. */
-  sub?: boolean
 }) {
   return (
-    <tr className={cn(sub && 'text-muted-foreground')}>
-      <th scope="row" className={cn(ROW_LABEL, sub && 'pl-6 font-normal')}>
-        {label}
+    <tr className={cn(divide && '[&>*]:border-t-2')}>
+      <th scope="row" className={cn(ROW_LABEL, pin && 'font-normal')}>
+        {pin ? (
+          <span className="flex items-start gap-1.5">
+            <MapPin aria-hidden="true" className="mt-1 size-4 shrink-0 text-muted-foreground" />
+            {label}
+          </span>
+        ) : (
+          label
+        )}
         {unit && <Unit>{unit}</Unit>}
       </th>
       {periods.slice(0, covered).map((p) => (
-        <td key={p.period.key} className={cn('border-l border-t p-2 text-center', fill?.(p))}>
+        <td
+          key={p.period.key}
+          className={cn('border-l border-t text-center', flush ? 'h-px p-0' : 'p-2', fill?.(p))}
+        >
           {cell(p)}
         </td>
       ))}
@@ -234,33 +288,52 @@ function PeriodRow({
   )
 }
 
-const PART_SHORT: Record<string, string> = {
-  Evening: 'Eve',
-  Night: 'Night',
-  Morning: 'AM',
-  Afternoon: 'PM',
+/** Heads the 6h rows: each period's parts of day over the two halves of its cell. */
+function BlockHead({ periods }: { periods: PeriodView[] }) {
+  return (
+    <tr className="bg-muted">
+      <td className="border-r border-t" />
+      {periods.map((p) => (
+        <th key={p.period.key} scope="col" className={cn(SUB_HEAD_CELL, 'font-normal')}>
+          <div className="grid grid-cols-2 gap-2">
+            {p.blocks.map((b) => (
+              <span key={b.block.key}>{b.block.part}</span>
+            ))}
+          </div>
+        </th>
+      ))}
+    </tr>
+  )
 }
 
 /**
- * A 12h cell's two 6h values, one per line with its part of day: how snow level and wind sit in
- * a table whose columns are all 12h periods, so no part-of-day header is needed.
+ * A 12h cell's two 6h values side by side, under BlockHead's parts of day, each half filled edge
+ * to edge; its row's cells drop their padding (`flush`) so the fills meet the borders.
  */
-function BlockPair({ blocks, value }: { blocks: BlockView[]; value: (b: BlockView) => ReactNode }) {
+function BlockPair({
+  blocks,
+  value,
+  fill,
+}: {
+  blocks: BlockView[]
+  value: (b: BlockView) => ReactNode
+  fill: (b: BlockView) => string | undefined
+}) {
   return (
-    <div className="space-y-1">
-      {blocks.map((b) => (
-        <div key={b.block.key} className="grid grid-cols-[2.75rem_1fr] items-center gap-2">
-          <span className="text-right text-xs text-muted-foreground">
-            {PART_SHORT[b.block.part] ?? b.block.part}
-          </span>
-          {/* Every line the height of a snow-level pill, so wind lines space the same; a grid cell
-              stretches its value, which centres it as the pills' text is. */}
-          <div className="grid min-h-7 items-center">{value(b)}</div>
+    <div className="grid h-full grid-cols-2">
+      {blocks.map((b, i) => (
+        <div
+          key={b.block.key}
+          className={cn('grid min-h-11 items-center p-2', i > 0 && 'border-l', fill(b))}
+        >
+          {value(b)}
         </div>
       ))}
     </div>
   )
 }
+
+const levelCellFill = (b: BlockView) => (b.level == null ? undefined : levelFill(b.level))
 
 /** The keys of the 6h blocks after the first `count`: the ones a value isn't forecast for. */
 function blocksPast(periods: PeriodView[], count: number) {
@@ -287,62 +360,84 @@ function PeriodTable({
 }) {
   const covered = coverage(issuance, periods)
   const windOut = blocksPast(periods, covered.winds)
+  const points = zonePoints(issuance, zone.id)
   return (
     <div className="hidden overflow-hidden rounded-md border md:block print:block">
-      <table className="w-full table-fixed border-collapse text-sm">
+      <table className="w-full table-fixed border-collapse text-base">
         <colgroup>
-          <col className="w-48" />
+          {/* Narrower below `xl`, its labels wrapping, so the 6h pairs keep their room. */}
+          <col className="w-44 xl:w-60" />
           {periods.map((p) => (
             <col key={p.period.key} />
           ))}
         </colgroup>
         <PeriodHead periods={periods} />
         <tbody>
-          <PeriodRow
-            label="Snow"
-            unit="in"
-            periods={periods}
-            {...snowCells(periods, (key) => zoneSnow(issuance, zone.id, key))}
-          />
-          {snowPoints(issuance, zone).map((point) => (
+          <PrecipSnowHead periods={periods} />
+          {points.map((point) => (
             <PeriodRow
               key={point.code}
               label={point.name}
+              pin
               periods={periods}
-              sub
-              {...snowCells(periods, (key) => pointSnow(issuance, point.code, key))}
+              fill={(p) => snowFill(pointSnow(issuance, point.code, p.period.key))}
+              cell={(p) => (
+                <PrecipSnowPair
+                  precip={
+                    <PrecipAmount issuance={issuance} point={point} periodKey={p.period.key} />
+                  }
+                  snow={<SnowAmount snow={pointSnow(issuance, point.code, p.period.key)} />}
+                />
+              )}
             />
           ))}
+          <PeriodRow
+            label="Temperatures @ 5000'"
+            unit="°F"
+            divide
+            periods={periods}
+            covered={covered.temps}
+            cell={(p) => <TempValue cell={issuance.temp[zone.id]?.[p.period.key]} />}
+          />
+          <BlockHead periods={periods} />
           <PeriodRow
             label="Snow level"
             unit="ft"
             periods={periods}
+            flush
             cell={(p) => (
               <BlockPair
                 blocks={p.blocks}
-                value={(b) => <SnowLevelValue level={b.level} snow={b.snow} />}
+                fill={levelCellFill}
+                value={(b) => (
+                  <SnowLevelValue level={b.level} snow={b.snow} pill={false} tight={false} />
+                )}
               />
             )}
-          />
-          <PeriodRow
-            label="5000' Temperatures"
-            unit="°F"
-            periods={periods}
-            covered={covered.temps}
-            cell={(p) => <TempValue cell={issuance.temp[zone.id]?.[p.period.key]} />}
           />
           <PeriodRow
             label="Ridge wind"
             unit="mph"
             periods={periods}
             covered={covered.windPeriods}
+            flush
             cell={(p) => (
               <BlockPair
                 blocks={p.blocks}
-                value={(b) => (windOut.has(b.block.key) ? null : <WindValue cell={b.wind} />)}
+                fill={(b) => (windOut.has(b.block.key) ? undefined : windFill(b.wind?.speed))}
+                value={(b) =>
+                  windOut.has(b.block.key) ? null : <WindValue cell={b.wind} compact />
+                }
               />
             )}
           />
+          {periods.some((p) => p.summary) && (
+            <PeriodRow
+              label="Summary"
+              periods={periods}
+              cell={(p) => <p className="whitespace-pre-line text-left">{p.summary ?? DASH}</p>}
+            />
+          )}
         </tbody>
       </table>
     </div>
@@ -358,124 +453,34 @@ function NotCoveredChip() {
   )
 }
 
-/** One labeled line of a phone card: the name on the left, the value on the right. */
-function CardLine({
-  label,
-  unit,
-  sub = false,
-  children,
-}: {
-  label: string
-  unit?: string
-  /** A point under the zone's snow: indented and lighter. */
-  sub?: boolean
-  children: ReactNode
-}) {
-  return (
-    <div
-      className={cn(
-        'flex items-center justify-between gap-3 px-3 py-2',
-        sub && 'pl-6 text-muted-foreground',
-      )}
-    >
-      <dt className={cn(!sub && 'font-semibold')}>
-        {label}
-        {unit && <Unit>{unit}</Unit>}
-      </dt>
-      <dd className="text-right">{children}</dd>
-    </div>
-  )
-}
+const CARD_LABEL = 'border-t px-3 py-2 text-left align-middle'
+/** A label that is its key's button, which fills the cell. */
+const CARD_KEY_LABEL = 'h-px border-t p-0 text-left align-middle'
+const CARD_CELL = 'border-t px-2 py-1.5 text-center align-middle'
+const CARD_HEAD =
+  'border-t bg-muted px-2 py-1.5 text-center text-xs font-normal text-muted-foreground'
 
-/** A phone card's labeled lines: the zone's snow, each point's under it, the temps. */
-function CardSummary({
-  issuance,
-  zone,
-  p,
-  tempOut,
-}: {
-  issuance: NWACWeatherIssuance
-  zone: NWACWeatherZone
-  p: PeriodView
-  tempOut: boolean
-}) {
-  const temp = tempOut ? (
-    <NotCoveredChip />
-  ) : (
-    <TempValue cell={issuance.temp[zone.id]?.[p.period.key]} />
-  )
+/** A row of column heads, with a head over the row labels when they need one. */
+function CardHeads({ label, children }: { label?: string; children: ReactNode }) {
   return (
-    <dl className="divide-y border-t">
-      <CardLine label="Snow" unit="in">
-        <SnowAmount snow={zoneSnow(issuance, zone.id, p.period.key)} chip />
-      </CardLine>
-      {snowPoints(issuance, zone).map((point) => (
-        <CardLine key={point.code} label={point.name} sub>
-          <SnowAmount snow={pointSnow(issuance, point.code, p.period.key)} chip />
-        </CardLine>
-      ))}
-      <CardLine label="5000' Temperatures" unit="°F">
-        {temp}
-      </CardLine>
-    </dl>
-  )
-}
-
-const CARD_HEAD = 'whitespace-nowrap px-3 py-2 text-left font-normal'
-
-function CardBlocksHead({ showWind }: { showWind: boolean }) {
-  return (
-    <thead className="bg-muted/50 text-xs text-muted-foreground">
-      <tr>
-        <td className="border-r" />
-        <th scope="col" className={CARD_HEAD}>
-          Snow level <Unit>ft</Unit>
+    <tr>
+      {label ? (
+        <th scope="col" className={cn(CARD_HEAD, 'pl-3 text-left')}>
+          {label}
         </th>
-        {showWind ? (
-          <th scope="col" className={CARD_HEAD}>
-            Ridge wind <Unit>mph</Unit>
-          </th>
-        ) : (
-          <td />
-        )}
-      </tr>
-    </thead>
-  )
-}
-
-function CardBlockRow({ b, wind }: { b: BlockView; wind: boolean }) {
-  return (
-    <tr className="border-t">
-      <th scope="row" className="border-r px-3 py-2 text-left font-normal text-muted-foreground">
-        {b.block.part}
-      </th>
-      <td className="px-3 py-1.5">
-        <SnowLevelValue level={b.level} snow={b.snow} />
-      </td>
-      <td className="px-3 py-2">{wind && <WindValue cell={b.wind} />}</td>
+      ) : (
+        <td className="border-t bg-muted" />
+      )}
+      {children}
     </tr>
   )
 }
 
 /**
- * A phone card's 6h blocks: the snow level and ridgeline wind by part of day, in three equal
- * columns. Wind runs fewer periods than the snow level; past that its column stays empty.
+ * One 12h period on a phone: a single grid with what's measured down the left. The 12h values
+ * (each point's precip and snow, then temps) span the period; snow level and wind sit under its 6h
+ * parts. Each label's key opens under its row.
  */
-function CardBlocks({ p, windOut }: { p: PeriodView; windOut: Set<string> }) {
-  const showWind = p.blocks.some((b) => !windOut.has(b.block.key))
-  return (
-    <table className="w-full table-fixed border-collapse border-t">
-      <CardBlocksHead showWind={showWind} />
-      <tbody>
-        {p.blocks.map((b) => (
-          <CardBlockRow key={b.block.key} b={b} wind={!windOut.has(b.block.key)} />
-        ))}
-      </tbody>
-    </table>
-  )
-}
-
-/** One 12h period on a phone, every value labeled. */
 function PeriodCard({
   issuance,
   zone,
@@ -491,19 +496,133 @@ function PeriodCard({
   /** The block keys past the wind's coverage. */
   windOut: Set<string>
 }) {
+  const points = zonePoints(issuance, zone.id)
+  const showWind = p.blocks.some((b) => !windOut.has(b.block.key))
   return (
     <section className="overflow-hidden rounded-lg border text-sm">
       <h4 className="flex items-center gap-2 bg-muted px-3 py-2 text-base font-semibold">
         <DayNightDate date={null} night={p.night} label={false} />
-        {p.night ? 'Night' : 'Day'}
+        {p.name}
+        <span className="font-normal text-muted-foreground">{p.label}</span>
       </h4>
-      <CardSummary issuance={issuance} zone={zone} p={p} tempOut={tempOut} />
-      <CardBlocks p={p} windOut={windOut} />
+      <CardKeys>
+        <table className="w-full table-fixed border-collapse">
+          <colgroup>
+            <col className="w-[40%]" />
+            <col className="w-[30%]" />
+            <col className="w-[30%]" />
+          </colgroup>
+          <tbody>
+            {points.length > 0 && (
+              <>
+                <CardHeads label="Station">
+                  <th scope="col" className={CARD_HEAD}>
+                    Precip
+                    <span className="block">(in)</span>
+                  </th>
+                  <th scope="col" className={cn(CARD_HEAD, 'h-px p-0')}>
+                    <KeyButton kind="snow" unit="in" unitBelow className="px-1 font-normal">
+                      Snow @ 5000&apos;
+                    </KeyButton>
+                  </th>
+                </CardHeads>
+                <KeyRow kind="snow" colSpan={3} />
+              </>
+            )}
+            {points.map((point) => (
+              <tr key={point.code}>
+                <th scope="row" className={cn(CARD_LABEL, 'font-normal')}>
+                  <span className="flex items-start gap-1">
+                    <MapPin
+                      aria-hidden="true"
+                      className="mt-0.5 size-3.5 shrink-0 text-muted-foreground"
+                    />
+                    {point.name}
+                  </span>
+                </th>
+                <td className={CARD_CELL}>
+                  <PrecipAmount issuance={issuance} point={point} periodKey={p.period.key} />
+                </td>
+                <td
+                  className={cn(CARD_CELL, snowFill(pointSnow(issuance, point.code, p.period.key)))}
+                >
+                  <SnowAmount snow={pointSnow(issuance, point.code, p.period.key)} />
+                </td>
+              </tr>
+            ))}
+            {/* A heavier line where the stations end and the zone-wide rows begin. */}
+            <tr className="[&>*]:border-t-2">
+              <th scope="row" className={CARD_KEY_LABEL}>
+                <KeyButton kind="temp" unit="°F" className="px-3 py-2">
+                  Temperatures @ 5000&apos;
+                </KeyButton>
+              </th>
+              <td colSpan={2} className={CARD_CELL}>
+                {tempOut ? (
+                  <NotCoveredChip />
+                ) : (
+                  <TempValue cell={issuance.temp[zone.id]?.[p.period.key]} />
+                )}
+              </td>
+            </tr>
+            <KeyRow kind="temp" colSpan={3} />
+            {p.blocks.length > 0 && (
+              <>
+                <CardHeads>
+                  {p.blocks.map((b) => (
+                    <th key={b.block.key} scope="col" className={CARD_HEAD}>
+                      {b.block.part}
+                    </th>
+                  ))}
+                </CardHeads>
+                <tr>
+                  <th scope="row" className={CARD_KEY_LABEL}>
+                    <KeyButton kind="level" unit="ft" className="px-3 py-2">
+                      <span className="whitespace-nowrap">Snow level</span>
+                    </KeyButton>
+                  </th>
+                  {p.blocks.map((b) => (
+                    <td key={b.block.key} className={cn(CARD_CELL, 'border-l', levelCellFill(b))}>
+                      <SnowLevelValue level={b.level} snow={b.snow} pill={false} tight={false} />
+                    </td>
+                  ))}
+                </tr>
+                <KeyRow kind="level" colSpan={3} />
+                {showWind && (
+                  <>
+                    <tr>
+                      <th scope="row" className={CARD_KEY_LABEL}>
+                        <KeyButton kind="wind" unit="mph" className="px-3 py-2">
+                          <span className="whitespace-nowrap">Ridge wind</span>
+                        </KeyButton>
+                      </th>
+                      {p.blocks.map((b) => (
+                        <td
+                          key={b.block.key}
+                          className={cn(
+                            CARD_CELL,
+                            'border-l',
+                            !windOut.has(b.block.key) && windFill(b.wind?.speed),
+                          )}
+                        >
+                          {!windOut.has(b.block.key) && <WindValue cell={b.wind} compact />}
+                        </td>
+                      ))}
+                    </tr>
+                    <KeyRow kind="wind" colSpan={3} />
+                  </>
+                )}
+              </>
+            )}
+          </tbody>
+        </table>
+      </CardKeys>
+      {p.summary && <p className="whitespace-pre-line border-t px-3 py-2">{p.summary}</p>}
     </section>
   )
 }
 
-/** The phone layout, in place of the table: a tab per date of that date's period cards. */
+/** The phone layout, in place of the table: a card per period. */
 function PeriodCards({
   issuance,
   zone,
@@ -515,28 +634,18 @@ function PeriodCards({
 }) {
   const covered = coverage(issuance, periods)
   const windOut = blocksPast(periods, covered.winds)
-  const card = (p: PeriodView) => (
-    <PeriodCard
-      key={p.period.key}
-      issuance={issuance}
-      zone={zone}
-      p={p}
-      tempOut={periods.indexOf(p) >= covered.temps}
-      windOut={windOut}
-    />
-  )
-  const days = periodDateGroups(issuance.periods).map(({ date }) => {
-    const [dow, ...rest] = fmtCalendarDate(date).split(' ')
-    return {
-      key: date,
-      dow,
-      date: rest.join(' '),
-      content: periods.filter((p) => p.period.date === date).map(card),
-    }
-  })
   return (
-    <div className="md:hidden print:hidden">
-      <DayTabs days={days} />
+    <div className="space-y-3 md:hidden print:hidden">
+      {periods.map((p, i) => (
+        <PeriodCard
+          key={p.period.key}
+          issuance={issuance}
+          zone={zone}
+          p={p}
+          tempOut={i >= covered.temps}
+          windOut={windOut}
+        />
+      ))}
     </div>
   )
 }
@@ -544,22 +653,29 @@ function PeriodCards({
 export function ZoneTable({
   issuance,
   zone,
+  periodKeys,
+  held = false,
   heading = true,
 }: {
   issuance: NWACWeatherIssuance
   zone: NWACWeatherZone
+  /** The periods to show: the 24 hours on show. */
+  periodKeys: string[]
+  /** A past forecast's 24 hours: Day and Night rather than Today, Tonight and Tomorrow. */
+  held?: boolean
   /** The zone's name as a heading; off when the page already names the zone. */
   heading?: boolean
 }) {
-  const periods = periodViews(issuance, zone)
+  const periods = periodViews(issuance, zone, periodKeys, held)
   return (
     <section aria-label={zone.name} className="space-y-4">
       {heading && <h3 className="text-lg font-semibold">{zone.name}</h3>}
-      <SensibleCards issuance={issuance} zone={zone} />
       <div className="space-y-2">
         <PeriodTable issuance={issuance} zone={zone} periods={periods} />
         <PeriodCards issuance={issuance} zone={zone} periods={periods} />
-        <SnowKeys />
+        <div className="hidden md:block print:block">
+          <ZoneKeys />
+        </div>
       </div>
     </section>
   )

@@ -8,6 +8,7 @@ import { Label } from '@/components/ui/label'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { QUICK_DATE_FILTERS_EVENTS } from '@/constants/quickDateFilters'
 import type { QuickDateFilter } from '@/utilities/createQuickDateFilters'
+import type { StartDateBounds } from '@/utilities/queries/getStartDateBounds'
 import { cn } from '@/utilities/ui'
 import { format, isValid, parse } from 'date-fns'
 import { Check, ChevronDown } from 'lucide-react'
@@ -19,6 +20,7 @@ export type EventsFilterOptions = {
   modesOfTravel: CheckboxOption[]
   groups: CheckboxOption[]
   tags: CheckboxOption[]
+  dateBounds: StartDateBounds
 }
 
 const CHECKBOX_FILTERS = [
@@ -112,7 +114,7 @@ function MenuOption({
 }
 
 /** Picking one date option closes the menu; a custom range keeps it open for both dates. */
-function DateMenu() {
+function DateMenu({ dateBounds }: { dateBounds: StartDateBounds }) {
   const [{ startDate, endDate }, setDates] = useDateParams()
   const current = quickDateFilterId(startDate, endDate)
   const [open, setOpen] = useState(false)
@@ -146,12 +148,14 @@ function DateMenu() {
               label="Start"
               value={startDate}
               id={`${idPrefix}start`}
+              dateBounds={dateBounds}
               onChange={(date) => setRange(date, endDate)}
             />
             <DatePickerField
               label="End"
               value={endDate}
               id={`${idPrefix}end`}
+              dateBounds={dateBounds}
               onChange={(date) => setRange(startDate, date)}
             />
           </div>
@@ -237,7 +241,7 @@ function CheckboxMenu({
 export function EventsFilterMenus({ options }: { options: EventsFilterOptions }) {
   return (
     <div className="flex items-center gap-2">
-      <DateMenu />
+      <DateMenu dateBounds={options.dateBounds} />
       {CHECKBOX_FILTERS.map(({ param, title }) => (
         <CheckboxMenu key={param} param={param} title={title} options={options[param]} />
       ))}

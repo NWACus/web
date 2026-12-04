@@ -5,8 +5,12 @@ import { nwacWeatherForecastsResponseSchema } from '@/services/nac/types/nwacWea
 import fixture from './fixtures/nwac-weather-forecasts.json'
 
 const mockGetDay = jest.fn()
+const mockLookupForecast = jest.fn()
 jest.mock('../../src/services/nac/sources', () => ({
   getNWACWeatherSource: () => ({ getDay: (...a: unknown[]) => mockGetDay(...a) }),
+  getForecastSource: () => ({
+    lookupForecast: (...a: unknown[]) => mockLookupForecast(...a),
+  }),
 }))
 
 // Avoid loading the real nac module (and payload) just for the timezone.
@@ -36,11 +40,18 @@ beforeEach(() => {
   mockGetDay.mockImplementation(async (date: string) => dayOf(date))
   mockGetAvalancheCenterMetadata.mockReset()
   mockGetAvalancheCenterMetadata.mockResolvedValue({ timezone: 'America/Los_Angeles' })
+  mockLookupForecast.mockReset()
+  mockLookupForecast.mockResolvedValue({ status: 'none' })
 })
 
 afterEach(() => {
   jest.useRealTimers()
 })
+
+/** The zone's current forecast, as `lookupForecast` answers it. */
+function current(publishedTime: string) {
+  return { status: 'found', product: { published_time: publishedTime } }
+}
 
 async function issuanceTypes(query: string) {
   const body = await (await ask(query)).json()
@@ -55,33 +66,129 @@ describe('nwac-weather-zone route', () => {
     expect(mockGetDay).toHaveBeenCalledWith('2026-09-13', { historical: true })
   })
 
-  it('picks the newest issuance published before the forecast, as nwac.us did', async () => {
-    // 6 pm PDT: the afternoon issuance, not the next day's morning one.
-    expect(await issuanceTypes(`?zone=${OLYMPICS}&published=2026-09-15T01:00:00Z`)).toEqual([
+  it('reads today too while the forecast is in force, so a later issuance can show', async () => {
+    await ask(`?zone=${OLYMPICS}&published=2026-09-15T01:00:00Z`)
+
+    expect(mockGetDay).toHaveBeenCalledWith('2026-09-15', { historical: false })
+  })
+
+  it('picks the newest issuance published so far for a forecast in force', async () => {
+    // 1 pm PDT the 14th, for the 15th, read on the 15th: the afternoon issuance came after it.
+    expect(await issuanceTypes(`?zone=${OLYMPICS}&published=2026-09-14T20:00:00Z`)).toEqual([
       'afternoon',
     ])
-    // 1 pm PDT: the morning issuance; the afternoon one isn't out yet.
+    // Read at 2 pm PDT on the 14th, the afternoon issuance isn't out yet.
+    jest.setSystemTime(new Date('2026-09-14T21:00:00Z'))
     expect(await issuanceTypes(`?zone=${OLYMPICS}&published=2026-09-14T20:00:00Z`)).toEqual([
       'morning',
     ])
   })
 
-  it('finds nothing before the first issuance or more than a day after the last', async () => {
-    // 6 am PDT on the 14th, before its morning issuance.
-    expect(await issuanceTypes(`?zone=${OLYMPICS}&published=2026-09-14T13:00:00Z`)).toBeNull()
-    // 4 pm PDT on the 15th: the 14th's afternoon issuance is 25 hours old.
-    expect(await issuanceTypes(`?zone=${OLYMPICS}&published=2026-09-15T23:00:00Z`)).toBeNull()
+  it('keeps a past forecast on the issuance it was written against, as nwac.us did', async () => {
+    jest.setSystemTime(new Date('2026-09-20T15:00:00Z'))
+    // 1 pm PDT: the morning issuance, though the afternoon one was out by its valid date.
+    expect(await issuanceTypes(`?zone=${OLYMPICS}&published=2026-09-14T20:00:00Z`)).toEqual([
+      'morning',
+    ])
+    // 6 pm PDT: the afternoon issuance.
+    expect(await issuanceTypes(`?zone=${OLYMPICS}&published=2026-09-15T01:00:00Z`)).toEqual([
+      'afternoon',
+    ])
   })
 
-  it('caches a forecast from today briefly and one from a past day long', async () => {
-    const today = await ask(`?zone=${OLYMPICS}&published=2026-09-15T14:30:00Z`)
-    expect(today.headers.get('Cache-Control')).toBe(
+  it('answers with the 24 hours on show now and the next, from the issuance it picked', async () => {
+    // 8 am PDT on the 15th.
+    const body = await (await ask(`?zone=${OLYMPICS}&published=2026-09-15T01:00:00Z`)).json()
+
+    expect(body.day.windows).toEqual([
+      { startsAt: '2026-09-15T13:00:00.000Z', issuance: 0, periodKeys: ['d2', 'n2'] },
+      { startsAt: '2026-09-16T01:00:00.000Z', issuance: 0, periodKeys: ['n2', 'd3'] },
+    ])
+  })
+
+  it('finds nothing before the first issuance', async () => {
+    // 6 am PDT on the 14th, before its morning issuance.
+    expect(await issuanceTypes(`?zone=${OLYMPICS}&published=2026-09-14T13:00:00Z`)).toBeNull()
+  })
+
+  it('keeps the last issuance past 24 hours for a forecast in force, not for a past one', async () => {
+    // 4 pm PDT on the 15th: the 14th's afternoon issuance is 25 hours old and the 15th's isn't out.
+    const query = `?zone=${OLYMPICS}&published=2026-09-15T23:00:00Z`
+    jest.setSystemTime(new Date('2026-09-15T23:00:00Z'))
+    expect(await issuanceTypes(query)).toEqual(['afternoon'])
+
+    // Read days later, the same forecast is held to the day before it.
+    jest.setSystemTime(new Date('2026-09-20T15:00:00Z'))
+    expect(await issuanceTypes(query)).toBeNull()
+  })
+
+  it('caches a forecast in force briefly and a replaced one long', async () => {
+    // Published yesterday afternoon, valid today: a new issuance can still change it.
+    const inForce = await ask(`?zone=${OLYMPICS}&published=2026-09-15T01:00:00Z`)
+    expect(inForce.headers.get('Cache-Control')).toBe(
       'public, s-maxage=300, stale-while-revalidate=600',
     )
+    jest.setSystemTime(new Date('2026-09-16T15:00:00Z'))
+    mockLookupForecast.mockResolvedValue(current('2026-09-16T01:00:00+00:00'))
     const past = await ask(`?zone=${OLYMPICS}&published=2026-09-15T01:00:00Z`)
     expect(past.headers.get('Cache-Control')).toBe(
       'public, s-maxage=86400, stale-while-revalidate=604800',
     )
+  })
+
+  // A holiday forecast published 6 pm PDT the 13th, valid the 14th, read the 15th.
+  it('follows new issuances past its valid date until a newer forecast replaces it', async () => {
+    mockLookupForecast.mockResolvedValue(current('2026-09-14T01:00:00+00:00'))
+    const query = `?zone=${OLYMPICS}&published=2026-09-14T01:00:00Z`
+
+    const res = await ask(query)
+    const body = await res.json()
+    expect(mockLookupForecast).toHaveBeenCalledWith('nwac', OLYMPICS)
+    expect(body.day.windows[0]).toEqual({
+      startsAt: '2026-09-15T13:00:00.000Z',
+      issuance: 0,
+      periodKeys: ['d2', 'n2'],
+    })
+    expect(res.headers.get('Cache-Control')).toBe(
+      'public, s-maxage=300, stale-while-revalidate=600',
+    )
+
+    // Replaced, it's held to issuances before it, and the fixture has none.
+    mockLookupForecast.mockResolvedValue(current('2026-09-15T01:00:00+00:00'))
+    expect(await (await ask(query)).json()).toEqual({ day: null })
+  })
+
+  // Published 6 pm PDT the 14th, valid the 15th, read the 16th: held, the 14th's afternoon issuance.
+  it('caches a replaced forecast long, but one it could not check only briefly', async () => {
+    jest.setSystemTime(new Date('2026-09-16T15:00:00Z'))
+    const query = `?zone=${OLYMPICS}&published=2026-09-15T01:00:00Z`
+
+    mockLookupForecast.mockResolvedValue(current('2026-09-16T01:00:00+00:00'))
+    const replaced = await ask(query)
+    expect((await replaced.json()).day.windows[0]).toMatchObject({ held: true })
+    expect(replaced.headers.get('Cache-Control')).toBe(
+      'public, s-maxage=86400, stale-while-revalidate=604800',
+    )
+
+    for (const lookup of [
+      async () => ({ status: 'failed' }),
+      // A stale read of the lookup's cache, answering with the forecast before this one.
+      async () => current('2026-09-14T01:00:00+00:00'),
+      async () => Promise.reject(new Error('upstream down')),
+    ]) {
+      mockLookupForecast.mockImplementation(lookup)
+      const unknown = await ask(query)
+      expect((await unknown.json()).day.windows[0]).toMatchObject({ held: true })
+      expect(unknown.headers.get('Cache-Control')).toBe(
+        'public, s-maxage=300, stale-while-revalidate=600',
+      )
+    }
+  })
+
+  it("doesn't look up the current forecast while within its valid date", async () => {
+    await ask(`?zone=${OLYMPICS}&published=2026-09-15T01:00:00Z`)
+
+    expect(mockLookupForecast).not.toHaveBeenCalled()
   })
 
   it('caches a past day with nothing for the zone briefly, not for a day', async () => {

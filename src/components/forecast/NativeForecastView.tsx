@@ -19,7 +19,7 @@ import {
   type WarningProduct,
   type Weather,
 } from '@/services/nac/model/forecast'
-import type { NWACWeatherForecastDay } from '@/services/nac/model/nwacWeather'
+import type { NWACWeatherZoneDay } from '@/services/nac/model/nwacWeather'
 import { productTypeTitle } from '@/services/nac/productTypeTitle'
 import type { ForecastZoneFacts } from '@/services/nac/resolveZone'
 import type { AvalancheCenterType, ElevationBandNames } from '@/services/nac/types/schemas'
@@ -51,7 +51,7 @@ import { ValidityBanner } from './ValidityBanner'
 import { WarningBanner } from './WarningBanner'
 import { WeatherSummary } from './WeatherSummary'
 import { bottomLineDangerLevel } from './zoneCardDanger'
-import { hasMountainWeather } from './zoneWeather'
+import { MOUNTAIN_WEATHER_ID, hasMountainWeather } from './zoneWeather'
 
 interface NativeForecastViewProps {
   center: string
@@ -78,7 +78,7 @@ interface NativeForecastViewProps {
   /** The separately-issued weather product, when one is available (live page only). */
   weather?: Weather | null
   /** NWAC's own Mountain Weather issuance for this forecast, which NWAC has in place of `weather`. */
-  nwacWeather?: NWACWeatherForecastDay | null
+  nwacWeather?: NWACWeatherZoneDay | null
   /** Wraps the bottom line and panel in the zone's tabs (Forecast-9); the live page passes it. */
   zoneTabs?: (parts: { bottomLine: ReactNode; panel: ReactNode }) => ReactNode
 }
@@ -343,7 +343,7 @@ function ForecastMasthead({
 interface ForecastPanelProps {
   forecastResult: ForecastResult
   weather: Weather | null | undefined
-  nwacWeather: NWACWeatherForecastDay | null | undefined
+  nwacWeather: NWACWeatherZoneDay | null | undefined
   elevationBandNames: ElevationBandNames
   /** The zone's short `zone_id` string, which picks its Mountain Weather table. */
   zoneId: string
@@ -462,7 +462,7 @@ function WeatherPanelSection(props: ForecastPanelProps) {
   if (!hasMountainWeather(props.weather, props.zoneId, props.nwacWeather)) return null
 
   return (
-    <PanelSection printSection="weather">
+    <PanelSection printSection="weather" id={MOUNTAIN_WEATHER_ID}>
       <ForecastErrorBoundary fallbackMessage="Unable to display the weather summary">
         <MountainWeather {...props} />
       </ForecastErrorBoundary>
@@ -497,16 +497,19 @@ function MountainWeather({
  * renders nothing (a weather product with nothing tabulable, say).
  */
 function PanelSection({
+  id,
   printSection,
   printHide,
   children,
 }: {
+  id?: string
   printSection?: PrintSection
   printHide?: boolean
   children: ReactNode
 }) {
   return (
     <div
+      id={id}
       data-print-section={printSection}
       data-print-hide={printHide || undefined}
       className="py-12 empty:hidden first:pt-0 last:pb-0"

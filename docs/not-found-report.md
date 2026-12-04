@@ -57,7 +57,7 @@ A 30-day run takes a few minutes. The script never overwrites an existing `redir
 
 Paths are set aside, not listed in the CSV, when a redirect can't or shouldn't fix them:
 
-- `dead-legacy-path`: known-dead WordPress-era paths (`isDeadLegacyPath`, shared with #1280 — Short-circuit dead legacy URLs (old WordPress paths, RSS feeds, icons) before they reach the page pipeline).
+- `dead-legacy-path`: known-dead WordPress-era paths (`isDeadLegacyPath`, shared with #1280 — Short-circuit dead legacy URLs (old WordPress paths, RSS feeds, icons) before they reach the page pipeline). Middleware answers these with `410 Gone` before the Redirects lookup, so a Redirects row can't catch them until the pattern is removed.
 - `not-redirectable`: paths the middleware matcher skips, such as `/api/...` and root-level files like `/favicon.ico`.
 - `probe`: dotfile paths such as `/.well-known/...`, which come from browsers and scanners.
 - `live-path`: paths that exist now, so the 404 was temporary.
@@ -74,4 +74,4 @@ Paths are set aside, not listed in the CSV, when a redirect can't or shouldn't f
 
 ## PostHog `page_not_found` event
 
-Center 404 pages also send a `page_not_found` PostHog event with `tenant`, `path` and `referrer`. It's groundwork for #280 — Create dashboard widget that allows embedding a PostHog widget, and the fallback data source if Observability Plus is dropped in January 2027, since without Plus this script has no data. It's sent from the browser because the not-found render is ISR-cached: a server-side capture would fire once per revalidation, not once per visitor.
+Center 404 pages also send a `page_not_found` PostHog event with `path` and `referrer` (`center` comes from the super properties). It's groundwork for #280 — Create dashboard widget that allows embedding a PostHog widget, and the fallback data source if Observability Plus is dropped in January 2027, since without Plus this script has no data. It's sent from the browser because the not-found render is ISR-cached: a server-side capture would fire once per revalidation, not once per visitor.

@@ -12,6 +12,7 @@ const OPTIONS = {
   modesOfTravel: [{ label: 'Ski', value: 'ski' }],
   groups: [],
   tags: [],
+  dateBounds: { earliest: null, latest: null },
 }
 
 function quickDates(id: string) {
