@@ -3,7 +3,7 @@
 import { EventActions } from '@/components/EventPreview/EventActions'
 import { Button } from '@/components/ui/button'
 import type { Event } from '@/payload-types'
-import type { BoundingBox, LatLng } from '@/utilities/geo/distance'
+import type { BoundingBox } from '@/utilities/geo/distance'
 import { cn } from '@/utilities/ui'
 import { Filter, FilterX, List, Loader2, Map as MapIcon, X } from 'lucide-react'
 import dynamic from 'next/dynamic'
@@ -21,7 +21,7 @@ import {
 import { EventsSort, FLOATING_BUTTON } from './EventsSort'
 import type { EventPlace } from './eventPlaces'
 import { setFiltersDrawerOpen } from './filtersDrawerOpen'
-import { distanceOrigin, type EventsState } from './useAllFilteredEvents'
+import type { EventsState } from './useAllFilteredEvents'
 import type { NearOrigin } from './useNearOrigin'
 
 // mapbox-gl touches `window` when imported, so the map only loads in the browser.
@@ -232,7 +232,6 @@ function ListSheet({
   searchedBox,
   onClearArea,
   selection,
-  distanceFrom,
 }: {
   scrollerRef: RefObject<HTMLDivElement | null>
   restingTop: number
@@ -242,7 +241,6 @@ function ListSheet({
   searchedBox: BoundingBox | null
   onClearArea: () => void
   selection: CardSelection
-  distanceFrom: LatLng | null
 }) {
   return (
     <div
@@ -260,12 +258,7 @@ function ListSheet({
         <ListHeader state={state} searchingArea={searchedBox !== null} onClearArea={onClearArea} />
         <ResultsStatus state={state} searchingArea={searchedBox !== null} />
         <div className={cn('transition-opacity', state.loading && 'opacity-60')}>
-          <EventsMapList
-            state={state}
-            searchingArea={searchedBox !== null}
-            selection={selection}
-            distanceFrom={distanceFrom}
-          />
+          <EventsMapList state={state} searchingArea={searchedBox !== null} selection={selection} />
         </div>
       </section>
     </div>
@@ -288,12 +281,12 @@ function CoveredMapControls({ shown, onShowMap }: { shown: boolean; onShowMap: (
   )
 }
 
-function PlaceEvent({ event, distanceFrom }: { event: Event; distanceFrom: LatLng | null }) {
+function PlaceEvent({ event }: { event: Event }) {
   return (
     <li className="flex gap-3">
       <EventThumbnail event={event} />
       <div className="min-w-0 flex-1">
-        <EventSummary event={event} distanceFrom={distanceFrom} />
+        <EventSummary event={event} />
         <EventActions event={event} size="compact" className="mt-2 flex flex-wrap gap-2" />
       </div>
     </li>
@@ -303,13 +296,11 @@ function PlaceEvent({ event, distanceFrom }: { event: Event; distanceFrom: LatLn
 /** The selected place's events, docked over the map in place of a popup. */
 function PlaceCard({
   place,
-  distanceFrom,
   cardRef,
   takeFocus,
   onClose,
 }: {
   place: EventPlace
-  distanceFrom: LatLng | null
   cardRef: RefObject<HTMLElement | null>
   takeFocus: boolean
   onClose: () => void
@@ -345,7 +336,7 @@ function PlaceCard({
       </div>
       <ul className="flex flex-col gap-4 overflow-y-auto overscroll-contain px-4 pb-4">
         {place.events.map((event) => (
-          <PlaceEvent key={event.id} event={event} distanceFrom={distanceFrom} />
+          <PlaceEvent key={event.id} event={event} />
         ))}
       </ul>
     </section>
@@ -399,7 +390,6 @@ export function PhoneMapView({
   const { restingTop, insets } = useLayout(frameRef, cardRef, place !== null)
   const listCoversMap = useListCoversMap(scrollerRef, restingTop - BAR_HEIGHT)
   const returnFocusRef = useReturnFocus(selection.selectedKey)
-  const distanceFrom = distanceOrigin(state, origin)
 
   const scrollToMap = () => scrollerRef.current?.scrollTo({ top: 0, behavior: scrollBehavior() })
   const cardSelection: CardSelection = {
@@ -441,12 +431,10 @@ export function PhoneMapView({
         searchedBox={searchedBox}
         onClearArea={onClearArea}
         selection={cardSelection}
-        distanceFrom={distanceFrom}
       />
       {place && (
         <PlaceCard
           place={place}
-          distanceFrom={distanceFrom}
           cardRef={cardRef}
           takeFocus={returnFocusRef.current === place.key}
           onClose={selection.close}

@@ -37,6 +37,9 @@ export function saveDeviceLocation({ latitude, longitude }: LatLng): void {
   window.dispatchEvent(new Event(CHANGE_EVENT))
 }
 
+/** Read directly, since `useDeviceLocation` is still null during hydration. */
+export const hasSavedDeviceLocation = () => read() !== null
+
 function subscribe(onChange: () => void) {
   window.addEventListener(CHANGE_EVENT, onChange)
   return () => window.removeEventListener(CHANGE_EVENT, onChange)

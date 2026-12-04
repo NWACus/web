@@ -11,7 +11,7 @@ import { groupEventsByPlace } from './eventPlaces'
 import type { FocusRequest } from './EventsMap.client'
 import { EventsMapList, ResultsStatus, SearchedAreaBar, type CardsProps } from './EventsMapList'
 import { PhoneMapView } from './PhoneMapView'
-import { distanceOrigin, useAllFilteredEvents, type EventsState } from './useAllFilteredEvents'
+import { useAllFilteredEvents, type EventsState } from './useAllFilteredEvents'
 import { useIsPhone } from './useIsPhone'
 import { useNearOrigin } from './useNearOrigin'
 
@@ -181,7 +181,6 @@ export function EventsMapView({
         searchedBox={searchedBox}
         listRef={listRef}
         selection={selection}
-        distanceFrom={distanceOrigin(state, origin)}
         onClearArea={() => setBboxParam(null)}
       />
     </div>

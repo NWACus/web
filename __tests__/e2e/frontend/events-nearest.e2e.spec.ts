@@ -4,21 +4,56 @@ import { tenantBaseUrl } from '../helpers/tenant-url'
 const TENANT_BASE_URL = tenantBaseUrl('nwac')
 
 const SEATTLE = { latitude: 47.6062, longitude: -122.3321 }
+const LEAVENWORTH = { latitude: 47.5951, longitude: -120.6624 }
 
-/** The "~35 mi away" figures on the list's cards, in order. */
-async function listedMiles(page: Page): Promise<number[]> {
-  const labels = await page
-    .locator('main article')
-    .getByText(/mi away$/)
-    .allTextContents()
-  // "Under 1 mi away" reads as 0; "~35 mi away" as 35.
-  return labels.map((label) => Number(label.match(/~(\d+)/)?.[1] ?? 0))
+type Point = { latitude: number; longitude: number }
+
+/** The listed events' slugs, in order, from their title links. */
+async function listedSlugs(page: Page): Promise<string[]> {
+  const hrefs = await page
+    .locator('main article a[href^="/events/"]')
+    .evaluateAll((links) => links.map((link) => link.getAttribute('href') ?? ''))
+  return [...new Set(hrefs.map((href) => href.replace('/events/', '')))]
+}
+
+/** Each placed event's point, by slug, from the same API the page reads. */
+async function pointsBySlug(page: Page, types?: string): Promise<Map<string, Point>> {
+  const query = new URLSearchParams({ limit: '200', ...(types ? { types } : {}) })
+  const response = await page.request.get(`${TENANT_BASE_URL}/api/nwac/events?${query}`)
+  const { events } = await response.json()
+  const points = new Map<string, Point>()
+  for (const event of events) {
+    const { latitude, longitude } = event.location?.coordinates ?? {}
+    if (!event.location?.isVirtual && typeof latitude === 'number' && typeof longitude === 'number')
+      points.set(event.slug, { latitude, longitude })
+  }
+  return points
+}
+
+/** Haversine; only the order matters here. */
+function distance(a: Point, b: Point): number {
+  const rad = (deg: number) => (deg * Math.PI) / 180
+  const dLat = rad(b.latitude - a.latitude)
+  const dLng = rad(b.longitude - a.longitude)
+  const h =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(rad(a.latitude)) * Math.cos(rad(b.latitude)) * Math.sin(dLng / 2) ** 2
+  return 2 * Math.asin(Math.sqrt(h))
+}
+
+/** The listed placed events' distances from `origin`, in list order. */
+async function listedDistances(page: Page, origin: Point, types?: string): Promise<number[]> {
+  const points = await pointsBySlug(page, types)
+  return (await listedSlugs(page)).flatMap((slug) => {
+    const point = points.get(slug)
+    return point ? [distance(origin, point)] : []
+  })
 }
 
 /** At least two distances, nearest first. */
-const isAscending = (miles: number[]) =>
-  miles.length > 1 &&
-  miles.every((value, index) => index === 0 || (miles[index - 1] ?? -Infinity) <= value)
+const isAscending = (distances: number[]) =>
+  distances.length > 1 &&
+  distances.every((value, index) => index === 0 || (distances[index - 1] ?? -Infinity) <= value)
 
 test.describe('Events sorted by distance', () => {
   test.describe.configure({ timeout: 60000 })
@@ -45,8 +80,20 @@ test.describe('Events sorted by distance', () => {
     )
     await page.keyboard.press('Escape')
 
-    // Distances only show once the list sorted from that point arrives from the server.
-    await expect.poll(async () => isAscending(await listedMiles(page))).toBe(true)
+    // The list refetches sorted from that point once the location is read.
+    await expect.poll(async () => isAscending(await listedDistances(page, SEATTLE))).toBe(true)
+  })
+
+  test('a "near=me" link opened without a saved location asks for it', async ({ page }) => {
+    await page.goto(`${TENANT_BASE_URL}/events?near=me`)
+
+    await expect(page.getByText('This link sorts events nearest to you.')).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Use my location' })).toBeVisible()
+
+    // Dismissed without an answer, the link falls back to soonest first.
+    await page.keyboard.press('Escape')
+    await expect(page).not.toHaveURL(/near=/)
+    await expect(page.getByRole('button', { name: 'Soonest first' })).toBeVisible()
   })
 
   test('a typed place in the URL sorts on the server, with online events last', async ({
@@ -59,7 +106,7 @@ test.describe('Events sorted by distance', () => {
     )
 
     await expect(page.getByRole('button', { name: 'Nearest to Leavenworth' })).toBeVisible()
-    expect(isAscending(await listedMiles(page))).toBe(true)
+    expect(isAscending(await listedDistances(page, LEAVENWORTH, 'event'))).toBe(true)
 
     await page.getByRole('button', { name: 'Nearest to Leavenworth' }).click()
     await expect(page.getByRole('combobox', { name: 'Town, trailhead or ZIP' })).toHaveValue(
@@ -79,7 +126,6 @@ test.describe('Events sorted by distance', () => {
     }).toPass()
     const afterHeading = page.locator('h3:has-text("Online & no location") ~ div')
     await expect(afterHeading.filter({ hasText: 'Hydration Test Event' })).toHaveCount(1)
-    await expect(afterHeading.getByText(/mi away$/)).toHaveCount(0)
 
     await page.getByRole('button', { name: 'Sort soonest first instead' }).click()
     await expect(page).not.toHaveURL(/near=/)

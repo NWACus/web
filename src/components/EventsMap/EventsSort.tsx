@@ -6,8 +6,8 @@ import { formatNearParam } from '@/utilities/geo/nearParam'
 import { cn } from '@/utilities/ui'
 import { ArrowUpDown, Calendar, Check, Loader2, LocateFixed, MapPin, X } from 'lucide-react'
 import { useQueryStates } from 'nuqs'
-import { useId, useRef, useState, type RefObject } from 'react'
-import { requestDeviceLocation, saveDeviceLocation } from './deviceLocation'
+import { useEffect, useId, useRef, useState, type RefObject } from 'react'
+import { hasSavedDeviceLocation, requestDeviceLocation, saveDeviceLocation } from './deviceLocation'
 import { placeSearchAvailable } from './mapboxPlaces'
 import { PlaceSearch, type PickedPlace } from './PlaceSearch'
 import { DEVICE_NEAR, nearParams, useNearOrigin, type NearOrigin } from './useNearOrigin'
@@ -50,6 +50,29 @@ function useLocateMe(onLocated: () => void, onFailed: () => void) {
     setState({ busy: false, error: null })
   }
   return { ...state, locate, cancel }
+}
+
+/**
+ * A `near=me` link opened without a saved location (shared, or a new session) opens the sort
+ * menu to ask for it; closing the menu without an answer drops the param.
+ */
+function useLocationPrompt(near: string | null, setOpen: (open: boolean) => void) {
+  const [prompting, setPrompting] = useState(false)
+  useEffect(() => {
+    if (near !== DEVICE_NEAR || hasSavedDeviceLocation()) return
+    setPrompting(true)
+    setOpen(true)
+  }, [near, setOpen])
+  return { prompting, done: () => setPrompting(false) }
+}
+
+function LocationPromptNote({ shown }: { shown: boolean }) {
+  if (!shown) return null
+  return (
+    <p className="px-2 pb-2 text-sm text-muted-foreground">
+      This link sorts events nearest to you. Share your location to see them that way.
+    </p>
+  )
 }
 
 /** Marks the sort in effect, at the end of its row. */
@@ -214,14 +237,13 @@ function NearestOptions({
   )
 }
 
-/** Soonest first, or nearest to a typed place or the device location. */
-export function EventsSort({ floating = false }: { floating?: boolean }) {
-  const [, setNear] = useQueryStates(nearParams)
-  const origin = useNearOrigin()
+/** The menu's open state and each way to pick a sort from it. */
+function useSortMenu(placeInputRef: RefObject<HTMLInputElement | null>) {
+  const [{ near: nearParam }, setNear] = useQueryStates(nearParams)
   const [open, setOpen] = useState(false)
-  const placeInputRef = useRef<HTMLInputElement>(null)
-  const titleId = useId()
+  const prompt = useLocationPrompt(nearParam, setOpen)
   const sortBy = (near: string | null, nearLabel: string | null) => {
+    prompt.done()
     setNear({ near, nearLabel })
     setOpen(false)
   }
@@ -237,10 +259,24 @@ export function EventsSort({ floating = false }: { floating?: boolean }) {
   const sortSoonest = () => sortInstead(null, null)
   const sortNearPlace = ({ label, point }: PickedPlace) =>
     sortInstead(formatNearParam(point), label)
+  const onOpenChange = (next: boolean) => {
+    if (!next && prompt.prompting) sortSoonest()
+    setOpen(next)
+  }
+  return { open, onOpenChange, prompting: prompt.prompting, locating, sortSoonest, sortNearPlace }
+}
+
+/** Soonest first, or nearest to a typed place or the device location. */
+export function EventsSort({ floating = false }: { floating?: boolean }) {
+  const origin = useNearOrigin()
+  const placeInputRef = useRef<HTMLInputElement>(null)
+  const titleId = useId()
+  const { open, onOpenChange, prompting, locating, sortSoonest, sortNearPlace } =
+    useSortMenu(placeInputRef)
 
   return (
     <div className="flex min-w-0 items-center gap-1">
-      <Popover open={open} onOpenChange={setOpen}>
+      <Popover open={open} onOpenChange={onOpenChange}>
         <SortTrigger origin={origin} floating={floating} />
         {/* Full width on phones, where the place box needs the room. */}
         <PopoverContent
@@ -252,6 +288,7 @@ export function EventsSort({ floating = false }: { floating?: boolean }) {
           <h2 id={titleId} className="px-2 pt-1 pb-2 font-semibold">
             Sort events
           </h2>
+          <LocationPromptNote shown={prompting} />
           <SortOption checked={!origin} onClick={sortSoonest}>
             Soonest first
           </SortOption>

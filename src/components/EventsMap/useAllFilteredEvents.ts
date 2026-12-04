@@ -1,7 +1,6 @@
 'use client'
 
 import type { Event } from '@/payload-types'
-import type { LatLng } from '@/utilities/geo/distance'
 import type { GetEventsResult } from '@/utilities/queries/getEvents'
 import { useSearchParams } from 'next/navigation'
 import { useEffect, useState } from 'react'
@@ -18,14 +17,8 @@ const FILTER_KEYS = ['types', 'startDate', 'endDate', 'groups', 'tags', 'modesOf
 
 type Loaded = { events: Event[]; total: number; error: null } | { events: null; error: string }
 
-/**
- * The last events loaded stay up while the next set loads, so pins and cards don't flash away.
- * `near` is the origin they were sorted from.
- */
-export type EventsState = (Loaded | { events: null; error: null }) & {
-  loading: boolean
-  near: string
-}
+/** The last events loaded stay up while the next set loads, so pins and cards don't flash away. */
+export type EventsState = (Loaded | { events: null; error: null }) & { loading: boolean }
 
 async function loadEvents(url: string, signal: AbortSignal): Promise<Loaded | null> {
   try {
@@ -59,21 +52,15 @@ export function useAllFilteredEvents(center: string, origin: NearOrigin | null):
     events: null,
     error: null,
     loading: true,
-    near: '',
   })
   useEffect(() => {
     const controller = new AbortController()
     setState((previous) => ({ ...previous, loading: true }))
     loadEvents(`/api/${center}/events?${queryString}`, controller.signal).then((next) => {
-      if (next) setState({ ...next, loading: false, near })
+      if (next) setState({ ...next, loading: false })
     })
     return () => controller.abort()
-  }, [center, queryString, near])
+  }, [center, queryString])
 
   return state
-}
-
-/** Where the cards measure distance from: only once the events on screen were sorted from there. */
-export function distanceOrigin(state: EventsState, origin: NearOrigin | null): LatLng | null {
-  return origin && state.near === origin.query ? origin.point : null
 }

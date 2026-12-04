@@ -434,7 +434,7 @@ function EventPin({ map, place, selected, active, onSelect }: EventPinProps) {
           className={cn(
             'flex h-8 min-w-8 px-1 items-center justify-center rounded-full border-2 border-white shadow-md text-xs font-semibold cursor-pointer transition-transform',
             active
-              ? 'bg-foreground text-background scale-125'
+              ? 'bg-callout text-callout-foreground scale-125'
               : 'bg-primary text-primary-foreground',
           )}
         >
@@ -464,7 +464,9 @@ function ClusterPin({ map, cluster, active }: ClusterPinProps) {
         onClick={() => map.easeTo({ center: lngLat, zoom: cluster.expansionZoom })}
         className={cn(
           'flex h-10 min-w-10 px-1.5 items-center justify-center rounded-full border-2 border-white text-sm font-semibold cursor-pointer transition-transform shadow-[0_0_0_4px_var(--primary),0_4px_6px_rgb(0_0_0_/_0.2)]',
-          active ? 'bg-foreground text-background scale-110' : 'bg-primary text-primary-foreground',
+          active
+            ? 'bg-callout text-callout-foreground scale-110'
+            : 'bg-primary text-primary-foreground',
         )}
       >
         {cluster.eventCount}

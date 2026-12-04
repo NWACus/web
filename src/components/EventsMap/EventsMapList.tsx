@@ -8,13 +8,12 @@ import { Badge } from '@/components/ui/badge'
 import { eventTypesData } from '@/constants/eventTypes'
 import type { Event } from '@/payload-types'
 import { formatDateTime } from '@/utilities/formatDateTime'
-import type { LatLng } from '@/utilities/geo/distance'
 import { isValidRelationship } from '@/utilities/relationships'
 import { cn } from '@/utilities/ui'
 import { ChevronDown, Loader2, MapPin, X } from 'lucide-react'
 import Link from 'next/link'
 import { useId, useState } from 'react'
-import { describeWhere, distanceLabel, placeKeyFor, pointOf } from './eventPlaces'
+import { describeWhere, placeKeyFor, pointOf } from './eventPlaces'
 import type { EventsState } from './useAllFilteredEvents'
 
 /** What a card needs from the map's selection: its highlight, and a way to show its pin. */
@@ -24,11 +23,10 @@ export type CardSelection = {
   showOnMap: (key: string) => void
 }
 
-function eventMeta(event: Event, from: LatLng | null): string {
+function eventMeta(event: Event): string {
   const typeLabel = eventTypesData.find((type) => type.value === event.type)?.label
   const when = formatDateTime(event.startDate, event.startDate_tz, 'EEE, MMM d · h:mm a')
-  const distance = distanceLabel(event, from)
-  return [typeLabel, when, distance].filter(Boolean).join(' · ')
+  return [typeLabel, when].filter(Boolean).join(' · ')
 }
 
 function ShowOnMapButton({
@@ -127,20 +125,14 @@ function DetailsToggle({
   )
 }
 
-/** An event's type, date and distance, its linked title, and where it is. */
-export function EventSummary({
-  event,
-  distanceFrom,
-}: {
-  event: Event
-  distanceFrom: LatLng | null
-}) {
+/** An event's type and date, its linked title, and where it is. */
+export function EventSummary({ event }: { event: Event }) {
   // Badged as in the list view, which a past dates filter fills with them.
   const isPast = new Date(event.startDate) < new Date()
   return (
     <>
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-        <span className="text-xs text-muted-foreground">{eventMeta(event, distanceFrom)}</span>
+        <span className="text-xs text-muted-foreground">{eventMeta(event)}</span>
         {isPast && (
           <Badge variant="secondary" className="whitespace-nowrap">
             Past Event
@@ -161,9 +153,9 @@ export function EventSummary({
   )
 }
 
-export type CardsProps = { selection: CardSelection; distanceFrom: LatLng | null }
+export type CardsProps = { selection: CardSelection }
 
-function EventMapCard({ event, selection, distanceFrom }: CardsProps & { event: Event }) {
+function EventMapCard({ event, selection }: CardsProps & { event: Event }) {
   const key = placeKeyFor(event)
   const detailsId = useId()
   const [expanded, setExpanded] = useState(false)
@@ -182,7 +174,7 @@ function EventMapCard({ event, selection, distanceFrom }: CardsProps & { event: 
     >
       <EventThumbnail event={event} />
       <div className="min-w-0 flex-1">
-        <EventSummary event={event} distanceFrom={distanceFrom} />
+        <EventSummary event={event} />
         <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
           <ShowOnMapButton placeKey={key} title={event.title} selection={selection} />
           <DetailsToggle

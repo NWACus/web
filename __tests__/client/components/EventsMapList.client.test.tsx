@@ -34,10 +34,9 @@ const selection = { hover: () => {}, isSelected: () => false, showOnMap: () => {
 function renderCards(events: Event[]) {
   render(
     <EventsMapList
-      state={{ events, total: events.length, error: null, loading: false, near: '' }}
+      state={{ events, total: events.length, error: null, loading: false }}
       searchingArea={false}
       selection={selection}
-      distanceFrom={null}
     />,
   )
 }

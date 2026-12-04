@@ -5,7 +5,7 @@ import type { GetEventsResult } from '@/utilities/queries/getEvents'
 import { useSearchParams } from 'next/navigation'
 import { Fragment } from 'react'
 import { EventPreview } from './EventPreview'
-import { distanceLabel, pointOf } from './EventsMap/eventPlaces'
+import { pointOf } from './EventsMap/eventPlaces'
 import { serverNearQuery, useNearOrigin, type NearOrigin } from './EventsMap/useNearOrigin'
 import { InfiniteList } from './InfiniteList'
 
@@ -60,11 +60,7 @@ export const EventsList = ({
               </h3>
             )}
             <div className="mb-8">
-              <EventPreview
-                className="h-full"
-                event={event}
-                distance={distanceLabel(event, from)}
-              />
+              <EventPreview className="h-full" event={event} />
             </div>
           </Fragment>
         )
