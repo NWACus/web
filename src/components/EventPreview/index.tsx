@@ -1,8 +1,11 @@
+'use client'
+
 import { eventTypesData } from '@/constants/eventTypes'
 import { cssVariables } from '@/cssVariables'
 import type { Event } from '@/payload-types'
 import { formatDateTime } from '@/utilities/formatDateTime'
 import { cn } from '@/utilities/ui'
+import { useEventTiming } from '@/utilities/useEventTiming'
 import { ExternalLink } from 'lucide-react'
 import Link from 'next/link'
 import { ButtonLink } from '../ButtonLink'
@@ -33,6 +36,7 @@ export const EventPreview = (props: {
   event?: Event
 }) => {
   const { className, event } = props
+  const { isPastEvent, isRegistrationClosed } = useEventTiming(event ?? {})
 
   if (!event) return null
 
@@ -46,14 +50,10 @@ export const EventPreview = (props: {
     startDate_tz,
     endDate,
     skillLevel,
-    registrationDeadline,
     registrationUrl,
     type,
     location,
   } = event
-
-  const isPastEvent = startDate && new Date(startDate) < new Date()
-  const isRegistrationClosed = registrationDeadline && new Date(registrationDeadline) < new Date()
 
   const eventUrl = `/events/${slug}`
 

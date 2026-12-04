@@ -1,7 +1,7 @@
-export const getRelativeTime = (dateString: string): string => {
+/** `now` is a parameter so a client component can pass `useNow()` and not read the clock in render. */
+export const getRelativeTime = (dateString: string, now: number): string => {
   const date = new Date(dateString)
-  const now = new Date()
-  const diffInDays = Math.floor((now.getTime() - date.getTime()) / (1000 * 60 * 60 * 24))
+  const diffInDays = Math.floor((now - date.getTime()) / (1000 * 60 * 60 * 24))
 
   if (diffInDays === 0) return 'today'
   if (diffInDays === 1) return 'yesterday'
