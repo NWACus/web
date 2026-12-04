@@ -112,6 +112,25 @@ describe('findDocumentsWithReferences', () => {
     }
   })
 
+  it('matches references to any of several ids in one query per collection', async () => {
+    await findDocumentsWithReferences({ collection: 'posts', id: [1, 2] })
+
+    expect(mockFind).toHaveBeenCalledWith(
+      expect.objectContaining({
+        collection: 'pages',
+        where: {
+          and: [
+            { _status: { equals: 'published' } },
+            { 'documentReferences.collection': { equals: 'posts' } },
+            { 'documentReferences.docId': { in: [1, 2] } },
+          ],
+        },
+      }),
+    )
+    const pageQueries = mockFind.mock.calls.filter(([args]) => args.collection === 'pages')
+    expect(pageQueries).toHaveLength(1)
+  })
+
   it('drops the _status filter everywhere when includeDrafts is set', async () => {
     await findDocumentsWithReferences({ collection: 'media', id: 42 }, { includeDrafts: true })
 
