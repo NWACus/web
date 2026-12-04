@@ -1813,7 +1813,7 @@ sig = "747446da3a07baa4"
 [[bindings]]
 doc = "docs/not-found-report.md"
 target = "src/utilities/notFoundReport.ts"
-sig = "78d9d241adb59d38"
+sig = "5a5360d60c01c7e3"
 
 [[bindings]]
 doc = "docs/not-found-report.md"

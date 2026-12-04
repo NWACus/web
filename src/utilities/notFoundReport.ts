@@ -69,6 +69,7 @@ export const ROUTES_WITHOUT_REDIRECTS = [
   '/weather/stations/:station',
   '/weather/stations/map',
   '/weather/stations/station/:source/:stid',
+  '/weather/stations/summary-prototype',
 ]
 
 // Each :param matches one path segment, so '/observations/:id' matches /observations/123
