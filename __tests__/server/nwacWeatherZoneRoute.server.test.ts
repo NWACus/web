@@ -5,8 +5,12 @@ import { nwacWeatherForecastsResponseSchema } from '@/services/nac/types/nwacWea
 import fixture from './fixtures/nwac-weather-forecasts.json'
 
 const mockGetDay = jest.fn()
+const mockLookupForecast = jest.fn()
 jest.mock('../../src/services/nac/sources', () => ({
   getNWACWeatherSource: () => ({ getDay: (...a: unknown[]) => mockGetDay(...a) }),
+  getForecastSource: () => ({
+    lookupForecast: (...a: unknown[]) => mockLookupForecast(...a),
+  }),
 }))
 
 // Avoid loading the real nac module (and payload) just for the timezone.
@@ -36,11 +40,18 @@ beforeEach(() => {
   mockGetDay.mockImplementation(async (date: string) => dayOf(date))
   mockGetAvalancheCenterMetadata.mockReset()
   mockGetAvalancheCenterMetadata.mockResolvedValue({ timezone: 'America/Los_Angeles' })
+  mockLookupForecast.mockReset()
+  mockLookupForecast.mockResolvedValue({ status: 'none' })
 })
 
 afterEach(() => {
   jest.useRealTimers()
 })
+
+/** The zone's current forecast, as `lookupForecast` answers it. */
+function current(publishedTime: string) {
+  return { status: 'found', product: { published_time: publishedTime } }
+}
 
 async function issuanceTypes(query: string) {
   const body = await (await ask(query)).json()
@@ -111,17 +122,73 @@ describe('nwac-weather-zone route', () => {
     expect(await issuanceTypes(query)).toBeNull()
   })
 
-  it('caches a forecast in force briefly and one past its valid date long', async () => {
+  it('caches a forecast in force briefly and a replaced one long', async () => {
     // Published yesterday afternoon, valid today: a new issuance can still change it.
     const inForce = await ask(`?zone=${OLYMPICS}&published=2026-09-15T01:00:00Z`)
     expect(inForce.headers.get('Cache-Control')).toBe(
       'public, s-maxage=300, stale-while-revalidate=600',
     )
     jest.setSystemTime(new Date('2026-09-16T15:00:00Z'))
+    mockLookupForecast.mockResolvedValue(current('2026-09-16T01:00:00+00:00'))
     const past = await ask(`?zone=${OLYMPICS}&published=2026-09-15T01:00:00Z`)
     expect(past.headers.get('Cache-Control')).toBe(
       'public, s-maxage=86400, stale-while-revalidate=604800',
     )
+  })
+
+  // A holiday forecast published 6 pm PDT the 13th, valid the 14th, read the 15th.
+  it('follows new issuances past its valid date until a newer forecast replaces it', async () => {
+    mockLookupForecast.mockResolvedValue(current('2026-09-14T01:00:00+00:00'))
+    const query = `?zone=${OLYMPICS}&published=2026-09-14T01:00:00Z`
+
+    const res = await ask(query)
+    const body = await res.json()
+    expect(mockLookupForecast).toHaveBeenCalledWith('nwac', OLYMPICS)
+    expect(body.day.windows[0]).toEqual({
+      startsAt: '2026-09-15T13:00:00.000Z',
+      issuance: 0,
+      periodKeys: ['d2', 'n2'],
+    })
+    expect(res.headers.get('Cache-Control')).toBe(
+      'public, s-maxage=300, stale-while-revalidate=600',
+    )
+
+    // Replaced, it's held to issuances before it, and the fixture has none.
+    mockLookupForecast.mockResolvedValue(current('2026-09-15T01:00:00+00:00'))
+    expect(await (await ask(query)).json()).toEqual({ day: null })
+  })
+
+  // Published 6 pm PDT the 14th, valid the 15th, read the 16th: held, the 14th's afternoon issuance.
+  it('caches a replaced forecast long, but one it could not check only briefly', async () => {
+    jest.setSystemTime(new Date('2026-09-16T15:00:00Z'))
+    const query = `?zone=${OLYMPICS}&published=2026-09-15T01:00:00Z`
+
+    mockLookupForecast.mockResolvedValue(current('2026-09-16T01:00:00+00:00'))
+    const replaced = await ask(query)
+    expect((await replaced.json()).day.windows[0]).toMatchObject({ held: true })
+    expect(replaced.headers.get('Cache-Control')).toBe(
+      'public, s-maxage=86400, stale-while-revalidate=604800',
+    )
+
+    for (const lookup of [
+      async () => ({ status: 'failed' }),
+      // A stale read of the lookup's cache, answering with the forecast before this one.
+      async () => current('2026-09-14T01:00:00+00:00'),
+      async () => Promise.reject(new Error('upstream down')),
+    ]) {
+      mockLookupForecast.mockImplementation(lookup)
+      const unknown = await ask(query)
+      expect((await unknown.json()).day.windows[0]).toMatchObject({ held: true })
+      expect(unknown.headers.get('Cache-Control')).toBe(
+        'public, s-maxage=300, stale-while-revalidate=600',
+      )
+    }
+  })
+
+  it("doesn't look up the current forecast while within its valid date", async () => {
+    await ask(`?zone=${OLYMPICS}&published=2026-09-15T01:00:00Z`)
+
+    expect(mockLookupForecast).not.toHaveBeenCalled()
   })
 
   it('caches a past day with nothing for the zone briefly, not for a day', async () => {

@@ -173,6 +173,14 @@
           "notNull": true,
           "autoincrement": false
         },
+        "background_color": {
+          "name": "background_color",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false,
+          "default": "'transparent'"
+        },
         "heading": {
           "name": "heading",
           "type": "text",
@@ -186,14 +194,6 @@
           "primaryKey": false,
           "notNull": false,
           "autoincrement": false
-        },
-        "background_color": {
-          "name": "background_color",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false,
-          "default": "'transparent'"
         },
         "post_options": {
           "name": "post_options",
@@ -987,13 +987,6 @@
           "notNull": true,
           "autoincrement": false
         },
-        "html": {
-          "name": "html",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
         "background_color": {
           "name": "background_color",
           "type": "text",
@@ -1009,6 +1002,13 @@
           "notNull": false,
           "autoincrement": false,
           "default": "'left'"
+        },
+        "html": {
+          "name": "html",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
         },
         "block_name": {
           "name": "block_name",
@@ -1081,13 +1081,6 @@
           "notNull": true,
           "autoincrement": false
         },
-        "gallery_id": {
-          "name": "gallery_id",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
         "layout": {
           "name": "layout",
           "type": "text",
@@ -1103,6 +1096,13 @@
           "notNull": false,
           "autoincrement": false,
           "default": "'4'"
+        },
+        "gallery_id": {
+          "name": "gallery_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
         },
         "description": {
           "name": "description",
@@ -1196,13 +1196,6 @@
           "notNull": true,
           "autoincrement": false
         },
-        "html": {
-          "name": "html",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
         "background_color": {
           "name": "background_color",
           "type": "text",
@@ -1218,6 +1211,13 @@
           "notNull": false,
           "autoincrement": false,
           "default": "'left'"
+        },
+        "html": {
+          "name": "html",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
         },
         "block_name": {
           "name": "block_name",
@@ -1290,13 +1290,6 @@
           "notNull": true,
           "autoincrement": false
         },
-        "rich_text": {
-          "name": "rich_text",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
         "background_color": {
           "name": "background_color",
           "type": "text",
@@ -1312,6 +1305,13 @@
           "notNull": false,
           "autoincrement": false,
           "default": true
+        },
+        "rich_text": {
+          "name": "rich_text",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
         },
         "block_name": {
           "name": "block_name",
@@ -1573,13 +1573,6 @@
           "autoincrement": false,
           "default": "'left'"
         },
-        "image_id": {
-          "name": "image_id",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
         "text_wrap": {
           "name": "text_wrap",
           "type": "integer",
@@ -1587,6 +1580,13 @@
           "notNull": false,
           "autoincrement": false,
           "default": false
+        },
+        "image_id": {
+          "name": "image_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
         },
         "rich_text": {
           "name": "rich_text",
@@ -1804,13 +1804,6 @@
           "notNull": true,
           "autoincrement": false
         },
-        "header": {
-          "name": "header",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
         "background_color": {
           "name": "background_color",
           "type": "text",
@@ -1818,6 +1811,13 @@
           "notNull": false,
           "autoincrement": false,
           "default": "'transparent'"
+        },
+        "header": {
+          "name": "header",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
         },
         "block_name": {
           "name": "block_name",
@@ -1890,6 +1890,22 @@
           "notNull": true,
           "autoincrement": false
         },
+        "background_color": {
+          "name": "background_color",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false,
+          "default": "'transparent'"
+        },
+        "align_content": {
+          "name": "align_content",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false,
+          "default": "'left'"
+        },
         "source": {
           "name": "source",
           "type": "text",
@@ -1918,22 +1934,6 @@
           "primaryKey": false,
           "notNull": false,
           "autoincrement": false
-        },
-        "background_color": {
-          "name": "background_color",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false,
-          "default": "'transparent'"
-        },
-        "align_content": {
-          "name": "align_content",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false,
-          "default": "'left'"
         },
         "image_size": {
           "name": "image_size",
@@ -2756,13 +2756,6 @@
           "notNull": true,
           "autoincrement": false
         },
-        "html": {
-          "name": "html",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
         "background_color": {
           "name": "background_color",
           "type": "text",
@@ -2778,6 +2771,13 @@
           "notNull": false,
           "autoincrement": false,
           "default": "'left'"
+        },
+        "html": {
+          "name": "html",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
         },
         "block_name": {
           "name": "block_name",
@@ -3507,6 +3507,14 @@
           "notNull": true,
           "autoincrement": false
         },
+        "background_color": {
+          "name": "background_color",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false,
+          "default": "'transparent'"
+        },
         "heading": {
           "name": "heading",
           "type": "text",
@@ -3520,14 +3528,6 @@
           "primaryKey": false,
           "notNull": false,
           "autoincrement": false
-        },
-        "background_color": {
-          "name": "background_color",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false,
-          "default": "'transparent'"
         },
         "post_options": {
           "name": "post_options",
@@ -4370,13 +4370,6 @@
           "notNull": true,
           "autoincrement": false
         },
-        "html": {
-          "name": "html",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
         "background_color": {
           "name": "background_color",
           "type": "text",
@@ -4392,6 +4385,13 @@
           "notNull": false,
           "autoincrement": false,
           "default": "'left'"
+        },
+        "html": {
+          "name": "html",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
         },
         "_uuid": {
           "name": "_uuid",
@@ -4471,13 +4471,6 @@
           "notNull": true,
           "autoincrement": false
         },
-        "gallery_id": {
-          "name": "gallery_id",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
         "layout": {
           "name": "layout",
           "type": "text",
@@ -4493,6 +4486,13 @@
           "notNull": false,
           "autoincrement": false,
           "default": "'4'"
+        },
+        "gallery_id": {
+          "name": "gallery_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
         },
         "description": {
           "name": "description",
@@ -4593,13 +4593,6 @@
           "notNull": true,
           "autoincrement": false
         },
-        "html": {
-          "name": "html",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
         "background_color": {
           "name": "background_color",
           "type": "text",
@@ -4615,6 +4608,13 @@
           "notNull": false,
           "autoincrement": false,
           "default": "'left'"
+        },
+        "html": {
+          "name": "html",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
         },
         "_uuid": {
           "name": "_uuid",
@@ -4694,13 +4694,6 @@
           "notNull": true,
           "autoincrement": false
         },
-        "rich_text": {
-          "name": "rich_text",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
         "background_color": {
           "name": "background_color",
           "type": "text",
@@ -4716,6 +4709,13 @@
           "notNull": false,
           "autoincrement": false,
           "default": true
+        },
+        "rich_text": {
+          "name": "rich_text",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
         },
         "_uuid": {
           "name": "_uuid",
@@ -4998,13 +4998,6 @@
           "autoincrement": false,
           "default": "'left'"
         },
-        "image_id": {
-          "name": "image_id",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
         "text_wrap": {
           "name": "text_wrap",
           "type": "integer",
@@ -5012,6 +5005,13 @@
           "notNull": false,
           "autoincrement": false,
           "default": false
+        },
+        "image_id": {
+          "name": "image_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
         },
         "rich_text": {
           "name": "rich_text",
@@ -5243,13 +5243,6 @@
           "notNull": true,
           "autoincrement": false
         },
-        "header": {
-          "name": "header",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
         "background_color": {
           "name": "background_color",
           "type": "text",
@@ -5257,6 +5250,13 @@
           "notNull": false,
           "autoincrement": false,
           "default": "'transparent'"
+        },
+        "header": {
+          "name": "header",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
         },
         "_uuid": {
           "name": "_uuid",
@@ -5336,6 +5336,22 @@
           "notNull": true,
           "autoincrement": false
         },
+        "background_color": {
+          "name": "background_color",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false,
+          "default": "'transparent'"
+        },
+        "align_content": {
+          "name": "align_content",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false,
+          "default": "'left'"
+        },
         "source": {
           "name": "source",
           "type": "text",
@@ -5364,22 +5380,6 @@
           "primaryKey": false,
           "notNull": false,
           "autoincrement": false
-        },
-        "background_color": {
-          "name": "background_color",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false,
-          "default": "'transparent'"
-        },
-        "align_content": {
-          "name": "align_content",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false,
-          "default": "'left'"
         },
         "image_size": {
           "name": "image_size",
@@ -6258,13 +6258,6 @@
           "notNull": true,
           "autoincrement": false
         },
-        "html": {
-          "name": "html",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
         "background_color": {
           "name": "background_color",
           "type": "text",
@@ -6280,6 +6273,13 @@
           "notNull": false,
           "autoincrement": false,
           "default": "'left'"
+        },
+        "html": {
+          "name": "html",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
         },
         "_uuid": {
           "name": "_uuid",
@@ -7013,6 +7013,14 @@
           "notNull": true,
           "autoincrement": false
         },
+        "background_color": {
+          "name": "background_color",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false,
+          "default": "'transparent'"
+        },
         "heading": {
           "name": "heading",
           "type": "text",
@@ -7026,14 +7034,6 @@
           "primaryKey": false,
           "notNull": false,
           "autoincrement": false
-        },
-        "background_color": {
-          "name": "background_color",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false,
-          "default": "'transparent'"
         },
         "post_options": {
           "name": "post_options",
@@ -7827,13 +7827,6 @@
           "notNull": true,
           "autoincrement": false
         },
-        "html": {
-          "name": "html",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
         "background_color": {
           "name": "background_color",
           "type": "text",
@@ -7849,6 +7842,13 @@
           "notNull": false,
           "autoincrement": false,
           "default": "'left'"
+        },
+        "html": {
+          "name": "html",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
         },
         "block_name": {
           "name": "block_name",
@@ -7921,13 +7921,6 @@
           "notNull": true,
           "autoincrement": false
         },
-        "gallery_id": {
-          "name": "gallery_id",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
         "layout": {
           "name": "layout",
           "type": "text",
@@ -7943,6 +7936,13 @@
           "notNull": false,
           "autoincrement": false,
           "default": "'4'"
+        },
+        "gallery_id": {
+          "name": "gallery_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
         },
         "description": {
           "name": "description",
@@ -8036,13 +8036,6 @@
           "notNull": true,
           "autoincrement": false
         },
-        "html": {
-          "name": "html",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
         "background_color": {
           "name": "background_color",
           "type": "text",
@@ -8058,6 +8051,13 @@
           "notNull": false,
           "autoincrement": false,
           "default": "'left'"
+        },
+        "html": {
+          "name": "html",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
         },
         "block_name": {
           "name": "block_name",
@@ -8130,13 +8130,6 @@
           "notNull": true,
           "autoincrement": false
         },
-        "rich_text": {
-          "name": "rich_text",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
         "background_color": {
           "name": "background_color",
           "type": "text",
@@ -8152,6 +8145,13 @@
           "notNull": false,
           "autoincrement": false,
           "default": true
+        },
+        "rich_text": {
+          "name": "rich_text",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
         },
         "block_name": {
           "name": "block_name",
@@ -8413,13 +8413,6 @@
           "autoincrement": false,
           "default": "'left'"
         },
-        "image_id": {
-          "name": "image_id",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
         "text_wrap": {
           "name": "text_wrap",
           "type": "integer",
@@ -8427,6 +8420,13 @@
           "notNull": false,
           "autoincrement": false,
           "default": false
+        },
+        "image_id": {
+          "name": "image_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
         },
         "rich_text": {
           "name": "rich_text",
@@ -8644,13 +8644,6 @@
           "notNull": true,
           "autoincrement": false
         },
-        "header": {
-          "name": "header",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
         "background_color": {
           "name": "background_color",
           "type": "text",
@@ -8658,6 +8651,13 @@
           "notNull": false,
           "autoincrement": false,
           "default": "'transparent'"
+        },
+        "header": {
+          "name": "header",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
         },
         "block_name": {
           "name": "block_name",
@@ -8730,6 +8730,22 @@
           "notNull": true,
           "autoincrement": false
         },
+        "background_color": {
+          "name": "background_color",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false,
+          "default": "'transparent'"
+        },
+        "align_content": {
+          "name": "align_content",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false,
+          "default": "'left'"
+        },
         "source": {
           "name": "source",
           "type": "text",
@@ -8758,22 +8774,6 @@
           "primaryKey": false,
           "notNull": false,
           "autoincrement": false
-        },
-        "background_color": {
-          "name": "background_color",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false,
-          "default": "'transparent'"
-        },
-        "align_content": {
-          "name": "align_content",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false,
-          "default": "'left'"
         },
         "image_size": {
           "name": "image_size",
@@ -9596,13 +9596,6 @@
           "notNull": true,
           "autoincrement": false
         },
-        "html": {
-          "name": "html",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
         "background_color": {
           "name": "background_color",
           "type": "text",
@@ -9618,6 +9611,13 @@
           "notNull": false,
           "autoincrement": false,
           "default": "'left'"
+        },
+        "html": {
+          "name": "html",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
         },
         "block_name": {
           "name": "block_name",
@@ -10217,6 +10217,14 @@
           "notNull": true,
           "autoincrement": false
         },
+        "background_color": {
+          "name": "background_color",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false,
+          "default": "'transparent'"
+        },
         "heading": {
           "name": "heading",
           "type": "text",
@@ -10230,14 +10238,6 @@
           "primaryKey": false,
           "notNull": false,
           "autoincrement": false
-        },
-        "background_color": {
-          "name": "background_color",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false,
-          "default": "'transparent'"
         },
         "post_options": {
           "name": "post_options",
@@ -11080,13 +11080,6 @@
           "notNull": true,
           "autoincrement": false
         },
-        "html": {
-          "name": "html",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
         "background_color": {
           "name": "background_color",
           "type": "text",
@@ -11102,6 +11095,13 @@
           "notNull": false,
           "autoincrement": false,
           "default": "'left'"
+        },
+        "html": {
+          "name": "html",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
         },
         "_uuid": {
           "name": "_uuid",
@@ -11181,13 +11181,6 @@
           "notNull": true,
           "autoincrement": false
         },
-        "gallery_id": {
-          "name": "gallery_id",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
         "layout": {
           "name": "layout",
           "type": "text",
@@ -11203,6 +11196,13 @@
           "notNull": false,
           "autoincrement": false,
           "default": "'4'"
+        },
+        "gallery_id": {
+          "name": "gallery_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
         },
         "description": {
           "name": "description",
@@ -11303,13 +11303,6 @@
           "notNull": true,
           "autoincrement": false
         },
-        "html": {
-          "name": "html",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
         "background_color": {
           "name": "background_color",
           "type": "text",
@@ -11325,6 +11318,13 @@
           "notNull": false,
           "autoincrement": false,
           "default": "'left'"
+        },
+        "html": {
+          "name": "html",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
         },
         "_uuid": {
           "name": "_uuid",
@@ -11404,13 +11404,6 @@
           "notNull": true,
           "autoincrement": false
         },
-        "rich_text": {
-          "name": "rich_text",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
         "background_color": {
           "name": "background_color",
           "type": "text",
@@ -11426,6 +11419,13 @@
           "notNull": false,
           "autoincrement": false,
           "default": true
+        },
+        "rich_text": {
+          "name": "rich_text",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
         },
         "_uuid": {
           "name": "_uuid",
@@ -11708,13 +11708,6 @@
           "autoincrement": false,
           "default": "'left'"
         },
-        "image_id": {
-          "name": "image_id",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
         "text_wrap": {
           "name": "text_wrap",
           "type": "integer",
@@ -11722,6 +11715,13 @@
           "notNull": false,
           "autoincrement": false,
           "default": false
+        },
+        "image_id": {
+          "name": "image_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
         },
         "rich_text": {
           "name": "rich_text",
@@ -11953,13 +11953,6 @@
           "notNull": true,
           "autoincrement": false
         },
-        "header": {
-          "name": "header",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
         "background_color": {
           "name": "background_color",
           "type": "text",
@@ -11967,6 +11960,13 @@
           "notNull": false,
           "autoincrement": false,
           "default": "'transparent'"
+        },
+        "header": {
+          "name": "header",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
         },
         "_uuid": {
           "name": "_uuid",
@@ -12046,6 +12046,22 @@
           "notNull": true,
           "autoincrement": false
         },
+        "background_color": {
+          "name": "background_color",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false,
+          "default": "'transparent'"
+        },
+        "align_content": {
+          "name": "align_content",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false,
+          "default": "'left'"
+        },
         "source": {
           "name": "source",
           "type": "text",
@@ -12074,22 +12090,6 @@
           "primaryKey": false,
           "notNull": false,
           "autoincrement": false
-        },
-        "background_color": {
-          "name": "background_color",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false,
-          "default": "'transparent'"
-        },
-        "align_content": {
-          "name": "align_content",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false,
-          "default": "'left'"
         },
         "image_size": {
           "name": "image_size",
@@ -12968,13 +12968,6 @@
           "notNull": true,
           "autoincrement": false
         },
-        "html": {
-          "name": "html",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
         "background_color": {
           "name": "background_color",
           "type": "text",
@@ -12990,6 +12983,13 @@
           "notNull": false,
           "autoincrement": false,
           "default": "'left'"
+        },
+        "html": {
+          "name": "html",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
         },
         "_uuid": {
           "name": "_uuid",
@@ -14737,6 +14737,13 @@
           "notNull": false,
           "autoincrement": false
         },
+        "folder_id": {
+          "name": "folder_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
         "updated_at": {
           "name": "updated_at",
           "type": "text",
@@ -14865,6 +14872,11 @@
           "columns": ["tenant_id"],
           "isUnique": false
         },
+        "media_folder_idx": {
+          "name": "media_folder_idx",
+          "columns": ["folder_id"],
+          "isUnique": false
+        },
         "media_updated_at_idx": {
           "name": "media_updated_at_idx",
           "columns": ["updated_at"],
@@ -14892,6 +14904,15 @@
           "tableFrom": "media",
           "tableTo": "tenants",
           "columnsFrom": ["tenant_id"],
+          "columnsTo": ["id"],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        },
+        "media_folder_id_payload_folders_id_fk": {
+          "name": "media_folder_id_payload_folders_id_fk",
+          "tableFrom": "media",
+          "tableTo": "payload_folders",
+          "columnsFrom": ["folder_id"],
           "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
@@ -20443,177 +20464,6 @@
       "uniqueConstraints": {},
       "checkConstraints": {}
     },
-    "navigations_observations_items_items": {
-      "name": "navigations_observations_items_items",
-      "columns": {
-        "_order": {
-          "name": "_order",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "_parent_id": {
-          "name": "_parent_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "id": {
-          "name": "id",
-          "type": "text",
-          "primaryKey": true,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "link_type": {
-          "name": "link_type",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false,
-          "default": "'internal'"
-        },
-        "link_url": {
-          "name": "link_url",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "link_label": {
-          "name": "link_label",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "link_new_tab": {
-          "name": "link_new_tab",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false,
-          "default": true
-        }
-      },
-      "indexes": {
-        "navigations_observations_items_items_order_idx": {
-          "name": "navigations_observations_items_items_order_idx",
-          "columns": ["_order"],
-          "isUnique": false
-        },
-        "navigations_observations_items_items_parent_id_idx": {
-          "name": "navigations_observations_items_items_parent_id_idx",
-          "columns": ["_parent_id"],
-          "isUnique": false
-        }
-      },
-      "foreignKeys": {
-        "navigations_observations_items_items_parent_id_fk": {
-          "name": "navigations_observations_items_items_parent_id_fk",
-          "tableFrom": "navigations_observations_items_items",
-          "tableTo": "navigations_observations_items",
-          "columnsFrom": ["_parent_id"],
-          "columnsTo": ["id"],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "checkConstraints": {}
-    },
-    "navigations_observations_items": {
-      "name": "navigations_observations_items",
-      "columns": {
-        "_order": {
-          "name": "_order",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "_parent_id": {
-          "name": "_parent_id",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "id": {
-          "name": "id",
-          "type": "text",
-          "primaryKey": true,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "label": {
-          "name": "label",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "link_type": {
-          "name": "link_type",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false,
-          "default": "'internal'"
-        },
-        "link_url": {
-          "name": "link_url",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "link_label": {
-          "name": "link_label",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "link_new_tab": {
-          "name": "link_new_tab",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false,
-          "default": true
-        }
-      },
-      "indexes": {
-        "navigations_observations_items_order_idx": {
-          "name": "navigations_observations_items_order_idx",
-          "columns": ["_order"],
-          "isUnique": false
-        },
-        "navigations_observations_items_parent_id_idx": {
-          "name": "navigations_observations_items_parent_id_idx",
-          "columns": ["_parent_id"],
-          "isUnique": false
-        }
-      },
-      "foreignKeys": {
-        "navigations_observations_items_parent_id_fk": {
-          "name": "navigations_observations_items_parent_id_fk",
-          "tableFrom": "navigations_observations_items",
-          "tableTo": "navigations",
-          "columnsFrom": ["_parent_id"],
-          "columnsTo": ["id"],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "checkConstraints": {}
-    },
     "navigations_weather_items_items": {
       "name": "navigations_weather_items_items",
       "columns": {
@@ -20774,6 +20624,177 @@
         "navigations_weather_items_parent_id_fk": {
           "name": "navigations_weather_items_parent_id_fk",
           "tableFrom": "navigations_weather_items",
+          "tableTo": "navigations",
+          "columnsFrom": ["_parent_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "navigations_observations_items_items": {
+      "name": "navigations_observations_items_items",
+      "columns": {
+        "_order": {
+          "name": "_order",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "_parent_id": {
+          "name": "_parent_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "link_type": {
+          "name": "link_type",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false,
+          "default": "'internal'"
+        },
+        "link_url": {
+          "name": "link_url",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "link_label": {
+          "name": "link_label",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "link_new_tab": {
+          "name": "link_new_tab",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false,
+          "default": true
+        }
+      },
+      "indexes": {
+        "navigations_observations_items_items_order_idx": {
+          "name": "navigations_observations_items_items_order_idx",
+          "columns": ["_order"],
+          "isUnique": false
+        },
+        "navigations_observations_items_items_parent_id_idx": {
+          "name": "navigations_observations_items_items_parent_id_idx",
+          "columns": ["_parent_id"],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "navigations_observations_items_items_parent_id_fk": {
+          "name": "navigations_observations_items_items_parent_id_fk",
+          "tableFrom": "navigations_observations_items_items",
+          "tableTo": "navigations_observations_items",
+          "columnsFrom": ["_parent_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "navigations_observations_items": {
+      "name": "navigations_observations_items",
+      "columns": {
+        "_order": {
+          "name": "_order",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "_parent_id": {
+          "name": "_parent_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "label": {
+          "name": "label",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "link_type": {
+          "name": "link_type",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false,
+          "default": "'internal'"
+        },
+        "link_url": {
+          "name": "link_url",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "link_label": {
+          "name": "link_label",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "link_new_tab": {
+          "name": "link_new_tab",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false,
+          "default": true
+        }
+      },
+      "indexes": {
+        "navigations_observations_items_order_idx": {
+          "name": "navigations_observations_items_order_idx",
+          "columns": ["_order"],
+          "isUnique": false
+        },
+        "navigations_observations_items_parent_id_idx": {
+          "name": "navigations_observations_items_parent_id_idx",
+          "columns": ["_parent_id"],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "navigations_observations_items_parent_id_fk": {
+          "name": "navigations_observations_items_parent_id_fk",
+          "tableFrom": "navigations_observations_items",
           "tableTo": "navigations",
           "columnsFrom": ["_parent_id"],
           "columnsTo": ["id"],
@@ -22037,6 +22058,52 @@
           "autoincrement": false,
           "default": true
         },
+        "weather_options_enabled": {
+          "name": "weather_options_enabled",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false,
+          "default": true
+        },
+        "weather_options_display_mode": {
+          "name": "weather_options_display_mode",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false,
+          "default": "'dropdown'"
+        },
+        "weather_link_type": {
+          "name": "weather_link_type",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false,
+          "default": "'internal'"
+        },
+        "weather_link_url": {
+          "name": "weather_link_url",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "weather_link_label": {
+          "name": "weather_link_label",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "weather_link_new_tab": {
+          "name": "weather_link_new_tab",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false,
+          "default": true
+        },
         "observations_options_display_mode": {
           "name": "observations_options_display_mode",
           "type": "text",
@@ -22075,46 +22142,8 @@
           "autoincrement": false,
           "default": true
         },
-        "weather_options_display_mode": {
-          "name": "weather_options_display_mode",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false,
-          "default": "'dropdown'"
-        },
-        "weather_options_enabled": {
-          "name": "weather_options_enabled",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false,
-          "default": true
-        },
-        "weather_link_type": {
-          "name": "weather_link_type",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false,
-          "default": "'internal'"
-        },
-        "weather_link_url": {
-          "name": "weather_link_url",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "weather_link_label": {
-          "name": "weather_link_label",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "weather_link_new_tab": {
-          "name": "weather_link_new_tab",
+        "education_options_enabled": {
+          "name": "education_options_enabled",
           "type": "integer",
           "primaryKey": false,
           "notNull": false,
@@ -22128,14 +22157,6 @@
           "notNull": false,
           "autoincrement": false,
           "default": "'dropdown'"
-        },
-        "education_options_enabled": {
-          "name": "education_options_enabled",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false,
-          "default": true
         },
         "education_link_type": {
           "name": "education_link_type",
@@ -22167,14 +22188,6 @@
           "autoincrement": false,
           "default": true
         },
-        "accidents_options_display_mode": {
-          "name": "accidents_options_display_mode",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false,
-          "default": "'dropdown'"
-        },
         "accidents_options_enabled": {
           "name": "accidents_options_enabled",
           "type": "integer",
@@ -22182,6 +22195,14 @@
           "notNull": false,
           "autoincrement": false,
           "default": true
+        },
+        "accidents_options_display_mode": {
+          "name": "accidents_options_display_mode",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false,
+          "default": "'dropdown'"
         },
         "accidents_link_type": {
           "name": "accidents_link_type",
@@ -22213,14 +22234,6 @@
           "autoincrement": false,
           "default": true
         },
-        "blog_options_display_mode": {
-          "name": "blog_options_display_mode",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false,
-          "default": "'link'"
-        },
         "blog_options_enabled": {
           "name": "blog_options_enabled",
           "type": "integer",
@@ -22228,6 +22241,14 @@
           "notNull": false,
           "autoincrement": false,
           "default": true
+        },
+        "blog_options_display_mode": {
+          "name": "blog_options_display_mode",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false,
+          "default": "'link'"
         },
         "blog_link_type": {
           "name": "blog_link_type",
@@ -22259,14 +22280,6 @@
           "autoincrement": false,
           "default": true
         },
-        "events_options_display_mode": {
-          "name": "events_options_display_mode",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false,
-          "default": "'link'"
-        },
         "events_options_enabled": {
           "name": "events_options_enabled",
           "type": "integer",
@@ -22274,6 +22287,14 @@
           "notNull": false,
           "autoincrement": false,
           "default": true
+        },
+        "events_options_display_mode": {
+          "name": "events_options_display_mode",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false,
+          "default": "'link'"
         },
         "events_link_type": {
           "name": "events_link_type",
@@ -22305,14 +22326,6 @@
           "autoincrement": false,
           "default": true
         },
-        "about_options_display_mode": {
-          "name": "about_options_display_mode",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false,
-          "default": "'dropdown'"
-        },
         "about_options_enabled": {
           "name": "about_options_enabled",
           "type": "integer",
@@ -22320,6 +22333,14 @@
           "notNull": false,
           "autoincrement": false,
           "default": true
+        },
+        "about_options_display_mode": {
+          "name": "about_options_display_mode",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false,
+          "default": "'dropdown'"
         },
         "about_link_type": {
           "name": "about_link_type",
@@ -22351,14 +22372,6 @@
           "autoincrement": false,
           "default": true
         },
-        "support_options_display_mode": {
-          "name": "support_options_display_mode",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false,
-          "default": "'dropdown'"
-        },
         "support_options_enabled": {
           "name": "support_options_enabled",
           "type": "integer",
@@ -22366,6 +22379,14 @@
           "notNull": false,
           "autoincrement": false,
           "default": true
+        },
+        "support_options_display_mode": {
+          "name": "support_options_display_mode",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false,
+          "default": "'dropdown'"
         },
         "support_link_type": {
           "name": "support_link_type",
@@ -22397,14 +22418,6 @@
           "autoincrement": false,
           "default": true
         },
-        "donate_options_display_mode": {
-          "name": "donate_options_display_mode",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false,
-          "default": "'button'"
-        },
         "donate_options_enabled": {
           "name": "donate_options_enabled",
           "type": "integer",
@@ -22412,6 +22425,14 @@
           "notNull": false,
           "autoincrement": false,
           "default": true
+        },
+        "donate_options_display_mode": {
+          "name": "donate_options_display_mode",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false,
+          "default": "'button'"
         },
         "donate_link_type": {
           "name": "donate_link_type",
@@ -22845,191 +22866,6 @@
       "uniqueConstraints": {},
       "checkConstraints": {}
     },
-    "_navigations_v_version_observations_items_items": {
-      "name": "_navigations_v_version_observations_items_items",
-      "columns": {
-        "_order": {
-          "name": "_order",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "_parent_id": {
-          "name": "_parent_id",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "id": {
-          "name": "id",
-          "type": "integer",
-          "primaryKey": true,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "link_type": {
-          "name": "link_type",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false,
-          "default": "'internal'"
-        },
-        "link_url": {
-          "name": "link_url",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "link_label": {
-          "name": "link_label",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "link_new_tab": {
-          "name": "link_new_tab",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false,
-          "default": true
-        },
-        "_uuid": {
-          "name": "_uuid",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        }
-      },
-      "indexes": {
-        "_navigations_v_version_observations_items_items_order_idx": {
-          "name": "_navigations_v_version_observations_items_items_order_idx",
-          "columns": ["_order"],
-          "isUnique": false
-        },
-        "_navigations_v_version_observations_items_items_parent_id_idx": {
-          "name": "_navigations_v_version_observations_items_items_parent_id_idx",
-          "columns": ["_parent_id"],
-          "isUnique": false
-        }
-      },
-      "foreignKeys": {
-        "_navigations_v_version_observations_items_items_parent_id_fk": {
-          "name": "_navigations_v_version_observations_items_items_parent_id_fk",
-          "tableFrom": "_navigations_v_version_observations_items_items",
-          "tableTo": "_navigations_v_version_observations_items",
-          "columnsFrom": ["_parent_id"],
-          "columnsTo": ["id"],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "checkConstraints": {}
-    },
-    "_navigations_v_version_observations_items": {
-      "name": "_navigations_v_version_observations_items",
-      "columns": {
-        "_order": {
-          "name": "_order",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "_parent_id": {
-          "name": "_parent_id",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "id": {
-          "name": "id",
-          "type": "integer",
-          "primaryKey": true,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "label": {
-          "name": "label",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "link_type": {
-          "name": "link_type",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false,
-          "default": "'internal'"
-        },
-        "link_url": {
-          "name": "link_url",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "link_label": {
-          "name": "link_label",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "link_new_tab": {
-          "name": "link_new_tab",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false,
-          "default": true
-        },
-        "_uuid": {
-          "name": "_uuid",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        }
-      },
-      "indexes": {
-        "_navigations_v_version_observations_items_order_idx": {
-          "name": "_navigations_v_version_observations_items_order_idx",
-          "columns": ["_order"],
-          "isUnique": false
-        },
-        "_navigations_v_version_observations_items_parent_id_idx": {
-          "name": "_navigations_v_version_observations_items_parent_id_idx",
-          "columns": ["_parent_id"],
-          "isUnique": false
-        }
-      },
-      "foreignKeys": {
-        "_navigations_v_version_observations_items_parent_id_fk": {
-          "name": "_navigations_v_version_observations_items_parent_id_fk",
-          "tableFrom": "_navigations_v_version_observations_items",
-          "tableTo": "_navigations_v",
-          "columnsFrom": ["_parent_id"],
-          "columnsTo": ["id"],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "checkConstraints": {}
-    },
     "_navigations_v_version_weather_items_items": {
       "name": "_navigations_v_version_weather_items_items",
       "columns": {
@@ -23204,6 +23040,191 @@
         "_navigations_v_version_weather_items_parent_id_fk": {
           "name": "_navigations_v_version_weather_items_parent_id_fk",
           "tableFrom": "_navigations_v_version_weather_items",
+          "tableTo": "_navigations_v",
+          "columnsFrom": ["_parent_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "_navigations_v_version_observations_items_items": {
+      "name": "_navigations_v_version_observations_items_items",
+      "columns": {
+        "_order": {
+          "name": "_order",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "_parent_id": {
+          "name": "_parent_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "link_type": {
+          "name": "link_type",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false,
+          "default": "'internal'"
+        },
+        "link_url": {
+          "name": "link_url",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "link_label": {
+          "name": "link_label",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "link_new_tab": {
+          "name": "link_new_tab",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false,
+          "default": true
+        },
+        "_uuid": {
+          "name": "_uuid",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "_navigations_v_version_observations_items_items_order_idx": {
+          "name": "_navigations_v_version_observations_items_items_order_idx",
+          "columns": ["_order"],
+          "isUnique": false
+        },
+        "_navigations_v_version_observations_items_items_parent_id_idx": {
+          "name": "_navigations_v_version_observations_items_items_parent_id_idx",
+          "columns": ["_parent_id"],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "_navigations_v_version_observations_items_items_parent_id_fk": {
+          "name": "_navigations_v_version_observations_items_items_parent_id_fk",
+          "tableFrom": "_navigations_v_version_observations_items_items",
+          "tableTo": "_navigations_v_version_observations_items",
+          "columnsFrom": ["_parent_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "_navigations_v_version_observations_items": {
+      "name": "_navigations_v_version_observations_items",
+      "columns": {
+        "_order": {
+          "name": "_order",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "_parent_id": {
+          "name": "_parent_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "label": {
+          "name": "label",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "link_type": {
+          "name": "link_type",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false,
+          "default": "'internal'"
+        },
+        "link_url": {
+          "name": "link_url",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "link_label": {
+          "name": "link_label",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "link_new_tab": {
+          "name": "link_new_tab",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false,
+          "default": true
+        },
+        "_uuid": {
+          "name": "_uuid",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "_navigations_v_version_observations_items_order_idx": {
+          "name": "_navigations_v_version_observations_items_order_idx",
+          "columns": ["_order"],
+          "isUnique": false
+        },
+        "_navigations_v_version_observations_items_parent_id_idx": {
+          "name": "_navigations_v_version_observations_items_parent_id_idx",
+          "columns": ["_parent_id"],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "_navigations_v_version_observations_items_parent_id_fk": {
+          "name": "_navigations_v_version_observations_items_parent_id_fk",
+          "tableFrom": "_navigations_v_version_observations_items",
           "tableTo": "_navigations_v",
           "columnsFrom": ["_parent_id"],
           "columnsTo": ["id"],
@@ -24572,6 +24593,52 @@
           "autoincrement": false,
           "default": true
         },
+        "version_weather_options_enabled": {
+          "name": "version_weather_options_enabled",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false,
+          "default": true
+        },
+        "version_weather_options_display_mode": {
+          "name": "version_weather_options_display_mode",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false,
+          "default": "'dropdown'"
+        },
+        "version_weather_link_type": {
+          "name": "version_weather_link_type",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false,
+          "default": "'internal'"
+        },
+        "version_weather_link_url": {
+          "name": "version_weather_link_url",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "version_weather_link_label": {
+          "name": "version_weather_link_label",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "version_weather_link_new_tab": {
+          "name": "version_weather_link_new_tab",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false,
+          "default": true
+        },
         "version_observations_options_display_mode": {
           "name": "version_observations_options_display_mode",
           "type": "text",
@@ -24610,46 +24677,8 @@
           "autoincrement": false,
           "default": true
         },
-        "version_weather_options_display_mode": {
-          "name": "version_weather_options_display_mode",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false,
-          "default": "'dropdown'"
-        },
-        "version_weather_options_enabled": {
-          "name": "version_weather_options_enabled",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false,
-          "default": true
-        },
-        "version_weather_link_type": {
-          "name": "version_weather_link_type",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false,
-          "default": "'internal'"
-        },
-        "version_weather_link_url": {
-          "name": "version_weather_link_url",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "version_weather_link_label": {
-          "name": "version_weather_link_label",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "version_weather_link_new_tab": {
-          "name": "version_weather_link_new_tab",
+        "version_education_options_enabled": {
+          "name": "version_education_options_enabled",
           "type": "integer",
           "primaryKey": false,
           "notNull": false,
@@ -24663,14 +24692,6 @@
           "notNull": false,
           "autoincrement": false,
           "default": "'dropdown'"
-        },
-        "version_education_options_enabled": {
-          "name": "version_education_options_enabled",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false,
-          "default": true
         },
         "version_education_link_type": {
           "name": "version_education_link_type",
@@ -24702,14 +24723,6 @@
           "autoincrement": false,
           "default": true
         },
-        "version_accidents_options_display_mode": {
-          "name": "version_accidents_options_display_mode",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false,
-          "default": "'dropdown'"
-        },
         "version_accidents_options_enabled": {
           "name": "version_accidents_options_enabled",
           "type": "integer",
@@ -24717,6 +24730,14 @@
           "notNull": false,
           "autoincrement": false,
           "default": true
+        },
+        "version_accidents_options_display_mode": {
+          "name": "version_accidents_options_display_mode",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false,
+          "default": "'dropdown'"
         },
         "version_accidents_link_type": {
           "name": "version_accidents_link_type",
@@ -24748,14 +24769,6 @@
           "autoincrement": false,
           "default": true
         },
-        "version_blog_options_display_mode": {
-          "name": "version_blog_options_display_mode",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false,
-          "default": "'link'"
-        },
         "version_blog_options_enabled": {
           "name": "version_blog_options_enabled",
           "type": "integer",
@@ -24763,6 +24776,14 @@
           "notNull": false,
           "autoincrement": false,
           "default": true
+        },
+        "version_blog_options_display_mode": {
+          "name": "version_blog_options_display_mode",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false,
+          "default": "'link'"
         },
         "version_blog_link_type": {
           "name": "version_blog_link_type",
@@ -24794,14 +24815,6 @@
           "autoincrement": false,
           "default": true
         },
-        "version_events_options_display_mode": {
-          "name": "version_events_options_display_mode",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false,
-          "default": "'link'"
-        },
         "version_events_options_enabled": {
           "name": "version_events_options_enabled",
           "type": "integer",
@@ -24809,6 +24822,14 @@
           "notNull": false,
           "autoincrement": false,
           "default": true
+        },
+        "version_events_options_display_mode": {
+          "name": "version_events_options_display_mode",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false,
+          "default": "'link'"
         },
         "version_events_link_type": {
           "name": "version_events_link_type",
@@ -24840,14 +24861,6 @@
           "autoincrement": false,
           "default": true
         },
-        "version_about_options_display_mode": {
-          "name": "version_about_options_display_mode",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false,
-          "default": "'dropdown'"
-        },
         "version_about_options_enabled": {
           "name": "version_about_options_enabled",
           "type": "integer",
@@ -24855,6 +24868,14 @@
           "notNull": false,
           "autoincrement": false,
           "default": true
+        },
+        "version_about_options_display_mode": {
+          "name": "version_about_options_display_mode",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false,
+          "default": "'dropdown'"
         },
         "version_about_link_type": {
           "name": "version_about_link_type",
@@ -24886,14 +24907,6 @@
           "autoincrement": false,
           "default": true
         },
-        "version_support_options_display_mode": {
-          "name": "version_support_options_display_mode",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false,
-          "default": "'dropdown'"
-        },
         "version_support_options_enabled": {
           "name": "version_support_options_enabled",
           "type": "integer",
@@ -24901,6 +24914,14 @@
           "notNull": false,
           "autoincrement": false,
           "default": true
+        },
+        "version_support_options_display_mode": {
+          "name": "version_support_options_display_mode",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false,
+          "default": "'dropdown'"
         },
         "version_support_link_type": {
           "name": "version_support_link_type",
@@ -24932,14 +24953,6 @@
           "autoincrement": false,
           "default": true
         },
-        "version_donate_options_display_mode": {
-          "name": "version_donate_options_display_mode",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false,
-          "default": "'button'"
-        },
         "version_donate_options_enabled": {
           "name": "version_donate_options_enabled",
           "type": "integer",
@@ -24947,6 +24960,14 @@
           "notNull": false,
           "autoincrement": false,
           "default": true
+        },
+        "version_donate_options_display_mode": {
+          "name": "version_donate_options_display_mode",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false,
+          "default": "'button'"
         },
         "version_donate_link_type": {
           "name": "version_donate_link_type",
@@ -27973,6 +27994,171 @@
       "uniqueConstraints": {},
       "checkConstraints": {}
     },
+    "payload_folders_folder_type": {
+      "name": "payload_folders_folder_type",
+      "columns": {
+        "order": {
+          "name": "order",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "parent_id": {
+          "name": "parent_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "value": {
+          "name": "value",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "payload_folders_folder_type_order_idx": {
+          "name": "payload_folders_folder_type_order_idx",
+          "columns": ["order"],
+          "isUnique": false
+        },
+        "payload_folders_folder_type_parent_idx": {
+          "name": "payload_folders_folder_type_parent_idx",
+          "columns": ["parent_id"],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "payload_folders_folder_type_parent_fk": {
+          "name": "payload_folders_folder_type_parent_fk",
+          "tableFrom": "payload_folders_folder_type",
+          "tableTo": "payload_folders",
+          "columnsFrom": ["parent_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "payload_folders": {
+      "name": "payload_folders",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "tenant_id": {
+          "name": "tenant_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "folder_id": {
+          "name": "folder_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "content_hash": {
+          "name": "content_hash",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))"
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))"
+        }
+      },
+      "indexes": {
+        "payload_folders_tenant_idx": {
+          "name": "payload_folders_tenant_idx",
+          "columns": ["tenant_id"],
+          "isUnique": false
+        },
+        "payload_folders_name_idx": {
+          "name": "payload_folders_name_idx",
+          "columns": ["name"],
+          "isUnique": false
+        },
+        "payload_folders_folder_idx": {
+          "name": "payload_folders_folder_idx",
+          "columns": ["folder_id"],
+          "isUnique": false
+        },
+        "payload_folders_updated_at_idx": {
+          "name": "payload_folders_updated_at_idx",
+          "columns": ["updated_at"],
+          "isUnique": false
+        },
+        "payload_folders_created_at_idx": {
+          "name": "payload_folders_created_at_idx",
+          "columns": ["created_at"],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "payload_folders_tenant_id_tenants_id_fk": {
+          "name": "payload_folders_tenant_id_tenants_id_fk",
+          "tableFrom": "payload_folders",
+          "tableTo": "tenants",
+          "columnsFrom": ["tenant_id"],
+          "columnsTo": ["id"],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        },
+        "payload_folders_folder_id_payload_folders_id_fk": {
+          "name": "payload_folders_folder_id_payload_folders_id_fk",
+          "tableFrom": "payload_folders",
+          "tableTo": "payload_folders",
+          "columnsFrom": ["folder_id"],
+          "columnsTo": ["id"],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
     "payload_locked_documents": {
       "name": "payload_locked_documents",
       "columns": {
@@ -28283,6 +28469,13 @@
           "primaryKey": false,
           "notNull": false,
           "autoincrement": false
+        },
+        "payload_folders_id": {
+          "name": "payload_folders_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
         }
       },
       "indexes": {
@@ -28459,6 +28652,11 @@
         "payload_locked_documents_rels_payload_mcp_api_keys_id_idx": {
           "name": "payload_locked_documents_rels_payload_mcp_api_keys_id_idx",
           "columns": ["payload_mcp_api_keys_id"],
+          "isUnique": false
+        },
+        "payload_locked_documents_rels_payload_folders_id_idx": {
+          "name": "payload_locked_documents_rels_payload_folders_id_idx",
+          "columns": ["payload_folders_id"],
           "isUnique": false
         }
       },
@@ -28756,6 +28954,15 @@
           "tableFrom": "payload_locked_documents_rels",
           "tableTo": "payload_mcp_api_keys",
           "columnsFrom": ["payload_mcp_api_keys_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "payload_locked_documents_rels_payload_folders_fk": {
+          "name": "payload_locked_documents_rels_payload_folders_fk",
+          "tableFrom": "payload_locked_documents_rels",
+          "tableTo": "payload_folders",
+          "columnsFrom": ["payload_folders_id"],
           "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
@@ -29141,6 +29348,6 @@
   "internal": {
     "indexes": {}
   },
-  "id": "31035aff-6d74-413f-bd9a-4476fad4d06a",
+  "id": "f3d68e07-55ea-44f3-b6fe-6d100c10617c",
   "prevId": "00000000-0000-0000-0000-000000000000"
 }

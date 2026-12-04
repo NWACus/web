@@ -139,6 +139,8 @@ export async function NativeForecastPage({ centerSlug, zoneSlug }: NativeForecas
       zone.zone.id,
       forecastResult.published_time,
       metadata.timezone,
+      // This page shows the zone's current forecast, so it follows new issuances until replaced.
+      { latestForZone: true },
     ).catch(() => null),
     nwacWeatherFreshness(centerSlug, metadata.timezone),
   ])

@@ -63,7 +63,7 @@ export const AVALANCHE_CENTERS = {
     timezone: US_TIMEZONES.PACIFIC,
   },
   ewyaix: {
-    name: 'Eastern Wyoming Avalanche Info Exchange',
+    name: 'Eastern Wyoming Avalanche Information Center',
     customDomain: 'ewyoavalanche.org',
     timezone: US_TIMEZONES.MOUNTAIN,
   },
