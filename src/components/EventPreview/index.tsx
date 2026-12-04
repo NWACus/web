@@ -1,8 +1,11 @@
+'use client'
+
 import { eventTypesData } from '@/constants/eventTypes'
 import { cssVariables } from '@/cssVariables'
 import type { Event } from '@/payload-types'
 import { formatDateTime } from '@/utilities/formatDateTime'
 import { cn } from '@/utilities/ui'
+import { useEventTiming } from '@/utilities/useEventTiming'
 import Link from 'next/link'
 import { EventInfo } from '../EventInfo'
 import { ImageMedia } from '../Media/ImageMedia'
@@ -26,8 +29,8 @@ const { breakpoints } = cssVariables
 const imageSizes = `(max-width: ${breakpoints.lg}px) 100vw, 256px`
 
 function EventDate({ startDate, startDate_tz }: Pick<Event, 'startDate' | 'startDate_tz'>) {
+  const { isPastEvent } = useEventTiming({ startDate })
   if (!startDate) return null
-  const isPastEvent = new Date(startDate) < new Date()
   return (
     <div className="hidden @xl:flex flex-col min-w-[80px] gap-1 items-center text-center">
       <div
