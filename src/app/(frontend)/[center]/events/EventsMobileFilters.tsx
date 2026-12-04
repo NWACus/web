@@ -1,5 +1,9 @@
 'use client'
 
+import {
+  setFiltersDrawerOpen,
+  useFiltersDrawerOpen,
+} from '@/components/EventsMap/filtersDrawerOpen'
 import { MobileFiltersDrawer } from '@/components/filters/MobileFiltersDrawer'
 import { EventType } from '@/constants/eventTypes'
 import { useFiltersTotalContext } from '@/contexts/FiltersTotalContext'
@@ -26,9 +30,17 @@ export const EventsMobileFilters = ({
   dateBounds,
 }: Props) => {
   const { total } = useFiltersTotalContext()
+  // Shared so the phone map view's floating Filters button opens this same drawer.
+  const open = useFiltersDrawerOpen()
 
   return (
-    <MobileFiltersDrawer docLabel="events" docCount={total} hasActiveFilters={hasActiveFilters}>
+    <MobileFiltersDrawer
+      docLabel="events"
+      docCount={total}
+      hasActiveFilters={hasActiveFilters}
+      open={open}
+      onOpenChange={setFiltersDrawerOpen}
+    >
       <EventsFilters
         startDate={startDate}
         endDate={endDate}
