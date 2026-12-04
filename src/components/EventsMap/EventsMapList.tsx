@@ -29,6 +29,7 @@ function eventMeta(event: Event): string {
   return [typeLabel, when].filter(Boolean).join(' · ')
 }
 
+/** Clicking a card shows its pin; this keeps that within reach of the keyboard, shown on focus. */
 function ShowOnMapButton({
   placeKey,
   title,
@@ -45,11 +46,19 @@ function ShowOnMapButton({
       // Starts with the visible label, then names the event, since every card repeats the button.
       aria-label={`Show on map: ${title}`}
       onClick={() => selection.showOnMap(placeKey)}
-      className="inline-flex items-center gap-1 text-sm text-primary hover:underline"
+      className="sr-only inline-flex items-center gap-1 text-sm text-primary hover:underline focus:not-sr-only"
     >
       <MapPin className="h-3.5 w-3.5" /> Show on map
     </button>
   )
+}
+
+const INTERACTIVE = 'a, button, input, select, textarea, [role="button"]'
+
+/** A click on the card itself, not on one of its links or buttons, and not ending a text selection. */
+function isCardClick(event: React.MouseEvent) {
+  if (event.target instanceof Element && event.target.closest(INTERACTIVE)) return false
+  return !window.getSelection()?.toString()
 }
 
 export function EventThumbnail({ event }: { event: Event }) {
@@ -165,9 +174,13 @@ function EventMapCard({ event, selection }: CardsProps & { event: Event }) {
       data-place={key}
       onMouseEnter={() => selection.hover(key)}
       onMouseLeave={() => selection.hover(null)}
+      onClick={(event) => {
+        if (key && isCardClick(event)) selection.showOnMap(key)
+      }}
       className={cn(
+        key && 'cursor-pointer',
         // Scrolled into view from the map, a card stops clear of the sticky List/Map bar.
-        'flex gap-3 rounded-lg border bg-card text-card-foreground p-3 transition-colors scroll-mb-4 xl:scroll-mt-[calc(var(--view-bar)+0.5rem)]',
+        'flex gap-3 rounded-lg border bg-card text-card-foreground p-3 transition-colors scroll-mb-4 md:scroll-mt-[calc(var(--view-bar)+0.5rem)]',
         // Drawn inside the border: a ring outside it hides under the sticky List/Map bar.
         selection.isSelected(key) && 'border-primary shadow-[inset_0_0_0_1px_var(--primary)]',
       )}
@@ -262,7 +275,7 @@ export function EventsMapList({
 /** The searched map area, with a way back to every event the filters match. */
 export function SearchedAreaBar({ loading, onClear }: { loading: boolean; onClear: () => void }) {
   return (
-    <div className="flex items-center justify-between gap-2 pb-2 xl:px-1 text-sm">
+    <div className="flex items-center justify-between gap-2 pb-2 md:px-1 text-sm">
       <span className="flex items-center gap-2 text-muted-foreground">
         Showing events in the map area
         {loading && <Loader2 className="h-3.5 w-3.5 animate-spin" />}

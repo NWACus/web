@@ -30,6 +30,13 @@ interface EventsResultsProps {
 
 type View = 'list' | 'map'
 
+// The selected view matches the filters' selected date button rather than the center's accent
+// color, which some centers set to a loud orange.
+const VIEW_BUTTON = cn(
+  'hover:bg-card',
+  'data-[state=on]:border-primary data-[state=on]:bg-primary data-[state=on]:text-primary-foreground data-[state=on]:hover:bg-primary-hover',
+)
+
 function ViewButtons({ view, onChange }: { view: View; onChange: (view: View) => void }) {
   return (
     <ToggleGroup
@@ -43,11 +50,11 @@ function ViewButtons({ view, onChange }: { view: View; onChange: (view: View) =>
       }}
     >
       {/* Icons alone on phones, leaving the sort button room for its place name. */}
-      <ToggleGroupItem value="list" aria-label="List">
+      <ToggleGroupItem value="list" aria-label="List" className={VIEW_BUTTON}>
         <List />
         <span className="max-sm:hidden">List</span>
       </ToggleGroupItem>
-      <ToggleGroupItem value="map" aria-label="Map">
+      <ToggleGroupItem value="map" aria-label="Map" className={VIEW_BUTTON}>
         <MapIcon />
         <span className="max-sm:hidden">Map</span>
       </ToggleGroupItem>
@@ -63,9 +70,9 @@ const BAR_CLASSES = {
   // than the map sliding up under the bar.
   map: {
     track:
-      'xl:absolute xl:inset-x-0 xl:top-0 xl:bottom-[calc(100dvh-var(--view-bar)-1rem)] xl:pointer-events-none',
-    bar: 'xl:sticky xl:top-0 xl:z-10 xl:bg-background xl:pointer-events-auto',
-    wideMapOnly: 'hidden xl:flex',
+      'md:absolute md:inset-x-0 md:top-0 md:bottom-[calc(100dvh-var(--view-bar)-1rem)] md:pointer-events-none',
+    bar: 'md:sticky md:top-0 md:z-10 md:bg-background md:pointer-events-auto',
+    wideMapOnly: 'hidden md:flex',
   },
 } satisfies Record<View, { track: string; bar: string; wideMapOnly: string }>
 
@@ -104,10 +111,12 @@ function SortAndFilters({
   return (
     <div className="flex min-w-0 items-center gap-2">
       <EventsSort />
+      {/* Narrow tablets can't fit every menu: the row scrolls sideways rather than wrap and
+          change the bar's height. The padding keeps focus rings inside the scroller. */}
       <div
         className={cn(
           wideMapOnly,
-          "items-center gap-2 before:h-6 before:w-px before:bg-border before:content-['']",
+          "min-w-0 items-center gap-2 overflow-x-auto px-1 py-1 [scrollbar-width:none] before:h-6 before:w-px before:shrink-0 before:bg-border before:content-['']",
         )}
       >
         {filterMenus}

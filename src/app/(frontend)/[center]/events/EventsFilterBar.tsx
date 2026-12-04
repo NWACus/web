@@ -79,10 +79,11 @@ function MenuButton({
   ...props
 }: React.ComponentProps<typeof Button> & { active: boolean }) {
   return (
+    // Active, it matches the sidebar's selected date button rather than the center's accent color.
     <Button
-      variant="outline"
+      variant={active ? 'default' : 'outline'}
       size="sm"
-      className={cn('gap-1.5 [&_svg]:size-4', active && 'border-foreground bg-accent')}
+      className={cn('gap-1.5 [&_svg]:size-4', active && 'border border-primary')}
       {...props}
     >
       {children}

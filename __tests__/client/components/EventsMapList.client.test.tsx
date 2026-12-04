@@ -1,6 +1,7 @@
 /**
  * The map view's cards stand in for the list view's, so they carry the same flags: a past event's
  * badge, a virtual event's badge, and (under Details) the address with Copy and Open in Maps.
+ * Clicking a card shows its pin.
  */
 import { EventsMapList } from '@/components/EventsMap/EventsMapList'
 import type { Event } from '@/payload-types'
@@ -31,12 +32,12 @@ const taproom = {
 
 const selection = { hover: () => {}, isSelected: () => false, showOnMap: () => {} }
 
-function renderCards(events: Event[]) {
+function renderCards(events: Event[], cardSelection = selection) {
   render(
     <EventsMapList
       state={{ events, total: events.length, error: null, loading: false }}
       searchingArea={false}
-      selection={selection}
+      selection={cardSelection}
     />,
   )
 }
@@ -74,5 +75,37 @@ describe('EventsMapList cards', () => {
       'href',
       expect.stringContaining('101%20Main%20St'),
     )
+  })
+
+  it('shows the pin when the card itself is clicked, but not its links or buttons', () => {
+    const showOnMap = jest.fn()
+    renderCards([event(1, '2099-01-01T18:00:00.000Z', taproom)], { ...selection, showOnMap })
+
+    fireEvent.click(screen.getByRole('button', { name: 'Details: Event 1' }))
+    fireEvent.click(screen.getByRole('link', { name: 'Event 1' }))
+    expect(showOnMap).not.toHaveBeenCalled()
+
+    fireEvent.click(card('Event 1').getByText('Taproom · North Bend, WA'))
+    expect(showOnMap).toHaveBeenCalledTimes(1)
+  })
+
+  it('keeps "Show on map" for keyboard users', () => {
+    const showOnMap = jest.fn()
+    renderCards([event(1, '2099-01-01T18:00:00.000Z', taproom)], { ...selection, showOnMap })
+
+    fireEvent.click(screen.getByRole('button', { name: 'Show on map: Event 1' }))
+    expect(showOnMap).toHaveBeenCalledTimes(1)
+  })
+
+  it("doesn't offer the map for a virtual event", () => {
+    const showOnMap = jest.fn()
+    renderCards([event(1, '2099-01-01T18:00:00.000Z', { isVirtual: true })], {
+      ...selection,
+      showOnMap,
+    })
+
+    fireEvent.click(card('Event 1').getByText('Virtual Event'))
+    expect(showOnMap).not.toHaveBeenCalled()
+    expect(screen.queryByRole('button', { name: /Show on map/ })).not.toBeInTheDocument()
   })
 })

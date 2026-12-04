@@ -21,10 +21,8 @@ const EventsMap = dynamic(() => import('./EventsMap.client').then((mod) => mod.E
   loading: () => <div className="h-full w-full bg-muted" />,
 })
 
-// The list and map sit side by side from Tailwind's `xl` up.
-const SIDE_BY_SIDE = '(min-width: 1280px)'
-
-export const LIST_COLUMN_WIDTH = 'xl:w-[400px]'
+// Beside the map from `md` up; below it, the phone's full-screen map takes over.
+export const LIST_COLUMN_WIDTH = 'md:w-[320px] lg:w-[360px] xl:w-[400px]'
 
 const NO_EVENTS: Event[] = []
 
@@ -40,10 +38,7 @@ type Selection = {
 }
 
 /** Which pin is selected or hovered, shared by the map and the list. */
-function useSelection(
-  listRef: RefObject<HTMLDivElement | null>,
-  mapRef: RefObject<HTMLDivElement | null>,
-): Selection {
+function useSelection(listRef: RefObject<HTMLDivElement | null>): Selection {
   const [selectedKey, setSelectedKey] = useState<string | null>(null)
   const [hoveredKey, setHoveredKey] = useState<string | null>(null)
   const [focus, setFocus] = useState<FocusRequest | null>(null)
@@ -57,31 +52,19 @@ function useSelection(
     clear: () => setSelectedKey(null),
     selectFromMap: (key) => {
       setSelectedKey(key)
-      if (!window.matchMedia(SIDE_BY_SIDE).matches) return
       const item = listRef.current?.querySelector(`[data-place="${key}"]`)
       item?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
     },
     showOnMap: (key) => {
       setSelectedKey(key)
       setFocus({ key, requestedAt: Date.now() })
-      // Stacked layout: the map sits above the list and may be scrolled away.
-      if (!window.matchMedia(SIDE_BY_SIDE).matches) {
-        mapRef.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
-      }
     },
   }
 }
 
-/**
- * Scrolls the whole map into view. Side by side, that's where it pins under the List/Map bar: its
- * sticky `top`. Stacked, the map isn't sticky (`top` is `auto`), so just enough to show all of it.
- */
+/** Scrolls the map to where it pins under the List/Map bar: its sticky `top`. */
 function revealMap(map: HTMLElement) {
   const stickyTop = parseFloat(getComputedStyle(map).top)
-  if (Number.isNaN(stickyTop)) {
-    map.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
-    return
-  }
   window.scrollBy({ top: map.getBoundingClientRect().top - stickyTop, behavior: 'smooth' })
 }
 
@@ -106,7 +89,7 @@ function ListPane({
   onClearArea: () => void
 }) {
   return (
-    <div ref={listRef} className={cn('xl:order-1 shrink-0', LIST_COLUMN_WIDTH)}>
+    <div ref={listRef} className={cn('order-1 shrink-0', LIST_COLUMN_WIDTH)}>
       <ResultsStatus state={state} searchingArea={searchedBox !== null} />
       {searchedBox && <SearchedAreaBar loading={state.loading} onClear={onClearArea} />}
       {/* Dimmed while the next set loads; the last set stays up until it arrives. */}
@@ -138,7 +121,7 @@ export function EventsMapView({
   const searchedBox = useMemo(() => parseBoxParam(bboxParam), [bboxParam])
   const listRef = useRef<HTMLDivElement>(null)
   const mapRef = useRef<HTMLDivElement>(null)
-  const selection = useSelection(listRef, mapRef)
+  const selection = useSelection(listRef)
   useRevealOnMount(mapRef, revealOnMount)
   const isPhone = useIsPhone()
 
@@ -157,12 +140,12 @@ export function EventsMapView({
   }
 
   return (
-    <div className="flex flex-col xl:flex-row xl:items-start gap-4">
+    <div className="flex flex-row items-start gap-4">
       {/* Side by side, the map pins under the sticky List/Map bar (--view-bar tall, set in
           EventsResults) and fills the rest of the window while the page scrolls the list. */}
       <div
         ref={mapRef}
-        className="h-[360px] xl:sticky xl:top-[var(--view-bar)] xl:h-[calc(100dvh-var(--view-bar)-1rem)] xl:min-h-[400px] xl:order-2 grow rounded-lg border overflow-hidden scroll-mt-4"
+        className="sticky top-[var(--view-bar)] h-[calc(100dvh-var(--view-bar)-1rem)] min-h-[400px] order-2 grow rounded-lg border overflow-hidden scroll-mt-4"
       >
         <EventsMap
           places={places}

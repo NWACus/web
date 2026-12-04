@@ -58,7 +58,7 @@ sig = "592eed5d59dd9856"
 [[bindings]]
 doc = "CLAUDE.md"
 target = "docs/events-and-courses.md"
-sig = "e9922a5f7e5ee2b1"
+sig = "648785ad601430e6"
 
 [[bindings]]
 doc = "CLAUDE.md"
@@ -1678,7 +1678,7 @@ sig = "8ab37552aa596073"
 [[bindings]]
 doc = "docs/events-and-courses.md"
 target = "src/app/(frontend)/[center]/events/EventsFilterBar.tsx"
-sig = "2c6771f38b379dfc"
+sig = "62368a74a35440f0"
 
 [[bindings]]
 doc = "docs/events-and-courses.md"
@@ -1688,7 +1688,7 @@ sig = "6d6e22edcc6e6ac7"
 [[bindings]]
 doc = "docs/events-and-courses.md"
 target = "src/app/(frontend)/[center]/events/EventsFiltersColumn.tsx"
-sig = "1ca00f8a87f072d7"
+sig = "0d020dacb9c763f8"
 
 [[bindings]]
 doc = "docs/events-and-courses.md"
@@ -1768,27 +1768,27 @@ sig = "6e79e08bd7f3deb4"
 [[bindings]]
 doc = "docs/events-and-courses.md"
 target = "src/components/EventsMap/EventsMap.client.tsx"
-sig = "2cf57e046493a1a2"
+sig = "c3454867149e8ac8"
 
 [[bindings]]
 doc = "docs/events-and-courses.md"
 target = "src/components/EventsMap/EventsMapList.tsx"
-sig = "651c8b1c0c884b10"
+sig = "996f2259cc17fb1a"
 
 [[bindings]]
 doc = "docs/events-and-courses.md"
 target = "src/components/EventsMap/EventsMapView.tsx"
-sig = "07cdb06458f347dd"
+sig = "ed788c5a53a7268d"
 
 [[bindings]]
 doc = "docs/events-and-courses.md"
 target = "src/components/EventsMap/EventsResults.tsx"
-sig = "c60b8c874577ca6b"
+sig = "718d7f4713803735"
 
 [[bindings]]
 doc = "docs/events-and-courses.md"
 target = "src/components/EventsMap/EventsSort.tsx"
-sig = "97491436aac996d6"
+sig = "0077fd4311faa69b"
 
 [[bindings]]
 doc = "docs/events-and-courses.md"
@@ -1808,7 +1808,7 @@ sig = "5b3c327342b4346c"
 [[bindings]]
 doc = "docs/events-and-courses.md"
 target = "src/components/EventsMap/deviceLocation.ts"
-sig = "0fa470dd5a2953de"
+sig = "b97f4984ba0c4564"
 
 [[bindings]]
 doc = "docs/events-and-courses.md"
