@@ -1,6 +1,7 @@
 import alignContentField from '@/fields/alignContent'
 import colorPickerField from '@/fields/color'
 import imageSizeField from '@/fields/imageSize'
+import { layoutField } from '@/fields/layout'
 import { mediaSourceFields } from '@/fields/mediaSource'
 import {
   AlignFeature,
@@ -21,6 +22,7 @@ const colorAndAlignmentRow: RowField = {
 }
 
 const defaultFields: Field[] = [
+  layoutField([colorAndAlignmentRow]),
   ...mediaSourceFields({ name: 'media' }),
   {
     name: 'caption',
@@ -44,7 +46,6 @@ const defaultFields: Field[] = [
         'Optional text that appears below the image to provide additional context or information about the image content.',
     },
   },
-  colorAndAlignmentRow,
   imageSizeField('Image size'),
 ]
 
