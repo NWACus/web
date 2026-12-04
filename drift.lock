@@ -2168,7 +2168,7 @@ sig = "24e2ad259d683245"
 [[bindings]]
 doc = "docs/tenant-selector.md"
 target = "src/utilities/tenancy/getTenantFromCookie.ts"
-sig = "becfbfc6751629f2"
+sig = "857f945ccb91521e"
 
 [[bindings]]
 doc = "docs/testing.md"

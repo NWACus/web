@@ -81,3 +81,31 @@ describe('filterByTenantID', () => {
     expect(await filter()).toBeNull()
   })
 })
+
+describe('selected tenant ID lookup', () => {
+  it("shares one tenants query across a request's parallel access checks and filters", async () => {
+    const req = buildReq('sac')
+    const results = await Promise.all([
+      // @ts-expect-error -- a partial request: access only reads payload.find and headers
+      folderAccess?.read?.({ req }),
+      // @ts-expect-error -- a partial request: access only reads payload.find and headers
+      folderAccess?.update?.({ req }),
+      // @ts-expect-error -- a partial request: the filter only reads payload.find and headers
+      filterByTenantID({ req, limit: 0, page: 1, sort: 'id' }),
+    ])
+
+    expect(results).toEqual(Array(3).fill({ tenant: { equals: 3 } }))
+    expect(req.payload.find).toHaveBeenCalledTimes(1)
+  })
+
+  it('queries again after a failed lookup instead of keeping the failure', async () => {
+    const req = buildReq('sac')
+    req.payload.find.mockRejectedValueOnce(new Error('connection reset'))
+
+    // @ts-expect-error -- a partial request: access only reads payload.find and headers
+    await expect(folderAccess?.read?.({ req })).rejects.toThrow('connection reset')
+    // @ts-expect-error -- a partial request: access only reads payload.find and headers
+    expect(await folderAccess?.read?.({ req })).toEqual({ tenant: { equals: 3 } })
+    expect(req.payload.find).toHaveBeenCalledTimes(2)
+  })
+})
