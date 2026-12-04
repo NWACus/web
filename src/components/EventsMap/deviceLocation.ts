@@ -58,6 +58,17 @@ const LOCATE_ERRORS: Record<number, string> = {
   3: 'Finding your location took too long. Try again, or type a town instead.',
 }
 
+/** Whether the site may already read the location, so asking shows no browser prompt. */
+export async function geolocationGranted(): Promise<boolean> {
+  try {
+    const status = await navigator.permissions.query({ name: 'geolocation' })
+    return status.state === 'granted'
+  } catch {
+    // No Permissions API (older Safari): treat it as a prompt.
+    return false
+  }
+}
+
 /** Asks the browser for the device location. Rejects with a message to show the reader. */
 export function requestDeviceLocation(): Promise<LatLng> {
   return new Promise((resolve, reject) => {

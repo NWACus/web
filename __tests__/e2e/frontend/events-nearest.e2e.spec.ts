@@ -84,11 +84,24 @@ test.describe('Events sorted by distance', () => {
     await expect.poll(async () => isAscending(await listedDistances(page, SEATTLE))).toBe(true)
   })
 
-  test('a "near=me" link opened without a saved location asks for it', async ({ page }) => {
+  test('a "near=me" link reads an allowed location without asking', async ({ page, context }) => {
+    await context.grantPermissions(['geolocation'])
+    await context.setGeolocation(SEATTLE)
     await page.goto(`${TENANT_BASE_URL}/events?near=me`)
 
-    await expect(page.getByText('This link sorts events nearest to you.')).toBeVisible()
-    await expect(page.getByRole('button', { name: 'Use my location' })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Nearest to you' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Sort events' })).toBeHidden()
+    await expect.poll(async () => isAscending(await listedDistances(page, SEATTLE))).toBe(true)
+  })
+
+  test('a "near=me" link without permission asks, and falls back when refused', async ({
+    page,
+  }) => {
+    // No permission granted: the browser refuses, and the open menu says why.
+    await page.goto(`${TENANT_BASE_URL}/events?near=me`)
+
+    await expect(page.getByRole('heading', { name: 'Sort events' })).toBeVisible()
+    await expect(page.getByText('Location access is blocked')).toBeVisible()
 
     // Dismissed without an answer, the link falls back to soonest first.
     await page.keyboard.press('Escape')
@@ -127,7 +140,8 @@ test.describe('Events sorted by distance', () => {
     const afterHeading = page.locator('h3:has-text("Online & no location") ~ div')
     await expect(afterHeading.filter({ hasText: 'Hydration Test Event' })).toHaveCount(1)
 
-    await page.getByRole('button', { name: 'Sort soonest first instead' }).click()
+    await page.getByRole('button', { name: 'Nearest to Leavenworth' }).click()
+    await page.getByRole('button', { name: 'Soonest first' }).click()
     await expect(page).not.toHaveURL(/near=/)
     await expect(page.getByRole('button', { name: 'Soonest first' })).toBeVisible()
   })

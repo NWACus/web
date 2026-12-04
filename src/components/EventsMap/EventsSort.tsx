@@ -4,10 +4,15 @@ import { Button } from '@/components/ui/button'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { formatNearParam } from '@/utilities/geo/nearParam'
 import { cn } from '@/utilities/ui'
-import { ArrowUpDown, Calendar, Check, Loader2, LocateFixed, MapPin, X } from 'lucide-react'
+import { ArrowUpDown, Calendar, Check, Loader2, LocateFixed, MapPin } from 'lucide-react'
 import { useQueryStates } from 'nuqs'
 import { useEffect, useId, useRef, useState, type RefObject } from 'react'
-import { hasSavedDeviceLocation, requestDeviceLocation, saveDeviceLocation } from './deviceLocation'
+import {
+  geolocationGranted,
+  hasSavedDeviceLocation,
+  requestDeviceLocation,
+  saveDeviceLocation,
+} from './deviceLocation'
 import { placeSearchAvailable } from './mapboxPlaces'
 import { PlaceSearch, type PickedPlace } from './PlaceSearch'
 import { DEVICE_NEAR, nearParams, useNearOrigin, type NearOrigin } from './useNearOrigin'
@@ -53,26 +58,23 @@ function useLocateMe(onLocated: () => void, onFailed: () => void) {
 }
 
 /**
- * A `near=me` link opened without a saved location (shared, or a new session) opens the sort
- * menu to ask for it; closing the menu without an answer drops the param.
+ * A `near=me` link opened without a saved location (shared, or a new session) asks for it as
+ * "Use my location" would. Already allowed, that's silent; otherwise the sort menu opens to show
+ * the request. Closing the menu without an answer sorts soonest first.
  */
-function useLocationPrompt(near: string | null, setOpen: (open: boolean) => void) {
-  const [prompting, setPrompting] = useState(false)
+function useNearMeLink(near: string | null, ask: (showMenu: boolean) => void) {
+  const askRef = useRef(ask)
+  askRef.current = ask
   useEffect(() => {
     if (near !== DEVICE_NEAR || hasSavedDeviceLocation()) return
-    setPrompting(true)
-    setOpen(true)
-  }, [near, setOpen])
-  return { prompting, done: () => setPrompting(false) }
-}
-
-function LocationPromptNote({ shown }: { shown: boolean }) {
-  if (!shown) return null
-  return (
-    <p className="px-2 pb-2 text-sm text-muted-foreground">
-      This link sorts events nearest to you. Share your location to see them that way.
-    </p>
-  )
+    let cancelled = false
+    void geolocationGranted().then((granted) => {
+      if (!cancelled) askRef.current(!granted)
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [near])
 }
 
 /** Marks the sort in effect, at the end of its row. */
@@ -156,29 +158,6 @@ function UseMyLocationButton({
   )
 }
 
-function ClearSortButton({
-  shown,
-  floating,
-  onClick,
-}: {
-  shown: boolean
-  floating: boolean
-  onClick: () => void
-}) {
-  if (!shown) return null
-  return (
-    <Button
-      variant="ghost"
-      size="sm"
-      className={cn(ICON_SIZE, floating && cn(FLOATING_BUTTON, 'w-10 hover:bg-background'))}
-      aria-label="Sort soonest first instead"
-      onClick={onClick}
-    >
-      <X />
-    </Button>
-  )
-}
-
 const TRIGGER_ICONS = { device: LocateFixed, place: MapPin }
 
 function SortTrigger({ origin, floating }: { origin: NearOrigin | null; floating: boolean }) {
@@ -241,16 +220,26 @@ function NearestOptions({
 function useSortMenu(placeInputRef: RefObject<HTMLInputElement | null>) {
   const [{ near: nearParam }, setNear] = useQueryStates(nearParams)
   const [open, setOpen] = useState(false)
-  const prompt = useLocationPrompt(nearParam, setOpen)
+  // Asking for a near=me link's location: closing the menu without an answer drops the param.
+  const [prompting, setPrompting] = useState(false)
   const sortBy = (near: string | null, nearLabel: string | null) => {
-    prompt.done()
+    setPrompting(false)
     setNear({ near, nearLabel })
     setOpen(false)
   }
   const locating = useLocateMe(
     () => sortBy(DEVICE_NEAR, null),
-    () => placeInputRef.current?.focus(),
+    () => {
+      // Shows why a near=me link's silent request didn't sort the events.
+      setOpen(true)
+      placeInputRef.current?.focus()
+    },
   )
+  useNearMeLink(nearParam, (showMenu) => {
+    setPrompting(true)
+    if (showMenu) setOpen(true)
+    locating.locate()
+  })
   // Picked while the location request is pending, a sort wins over its late answer.
   const sortInstead = (near: string | null, nearLabel: string | null) => {
     locating.cancel()
@@ -260,10 +249,10 @@ function useSortMenu(placeInputRef: RefObject<HTMLInputElement | null>) {
   const sortNearPlace = ({ label, point }: PickedPlace) =>
     sortInstead(formatNearParam(point), label)
   const onOpenChange = (next: boolean) => {
-    if (!next && prompt.prompting) sortSoonest()
+    if (!next && prompting) sortSoonest()
     setOpen(next)
   }
-  return { open, onOpenChange, prompting: prompt.prompting, locating, sortSoonest, sortNearPlace }
+  return { open, onOpenChange, locating, sortSoonest, sortNearPlace }
 }
 
 /** Soonest first, or nearest to a typed place or the device location. */
@@ -271,8 +260,7 @@ export function EventsSort({ floating = false }: { floating?: boolean }) {
   const origin = useNearOrigin()
   const placeInputRef = useRef<HTMLInputElement>(null)
   const titleId = useId()
-  const { open, onOpenChange, prompting, locating, sortSoonest, sortNearPlace } =
-    useSortMenu(placeInputRef)
+  const { open, onOpenChange, locating, sortSoonest, sortNearPlace } = useSortMenu(placeInputRef)
 
   return (
     <div className="flex min-w-0 items-center gap-1">
@@ -288,7 +276,6 @@ export function EventsSort({ floating = false }: { floating?: boolean }) {
           <h2 id={titleId} className="px-2 pt-1 pb-2 font-semibold">
             Sort events
           </h2>
-          <LocationPromptNote shown={prompting} />
           <SortOption checked={!origin} onClick={sortSoonest}>
             Soonest first
           </SortOption>
@@ -300,7 +287,6 @@ export function EventsSort({ floating = false }: { floating?: boolean }) {
           />
         </PopoverContent>
       </Popover>
-      <ClearSortButton shown={origin !== null} floating={floating} onClick={sortSoonest} />
     </div>
   )
 }
