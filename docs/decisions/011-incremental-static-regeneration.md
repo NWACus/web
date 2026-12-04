@@ -2,7 +2,7 @@
 
 Date: 2025-10-09
 
-Status: accepted
+Status: accepted (amended 2026-12-01 — content routes rebuild every 24 hours, not hourly)
 
 ## Context
 
@@ -51,7 +51,7 @@ Challenges:
 - [x] Add special handling for home page `richText` field (highlightedContent)
 - [x] Document how to handle specific `richText` fields like posts and home page
 - [x] Document limitations of revalidations - in public docs too
-- [x] Keep our time-based revalidations relatively low
+- [x] Keep our time-based revalidations relatively low (superseded 2026-12-01, see [the amendment](#amendment-2026-12-01-24-hour-window))
 
 ## Consequences
 
@@ -62,3 +62,30 @@ The major downsides here are:
 This means that we have more load on our serverless functions instead of on the Vercel CDN and will be less performant.
 
 It would be great to resolve this issue in the future but we'd need https://github.com/payloadcms/payload/issues/14156 to be resolved.
+
+## Amendment (2026-12-01): 24-hour window
+
+_[#1281 — Lengthen time-based ISR revalidation now that reference-tracked revalidation is live](https://github.com/NWACus/web/issues/1281)._
+
+### Decision
+
+Content routes (pages, single-segment pages, home pages, blog posts and events) export `revalidate = 86400`, up from 3600. Forecast, weather and station routes keep their windows, which follow upstream data and not CMS edits.
+
+- **The limitation above is closed.** Unified reference tracking ([#1026 — Unified Revalidation](https://github.com/NWACus/web/pull/1026), [#1037 — Recursive revalidation through intermediate collections](https://github.com/NWACus/web/pull/1037), v1.13.0) stores every relationship, upload and Lexical block reference in a `documentReferences` field at save time, at any `richText` nesting depth. It runs from a collection-level hook, so it never needed the `FieldHook` that payloadcms/payload#14156 blocks. See `/docs/revalidation.md`.
+- **The cost figures predate the hourly window.** In the 30 days to 2026-09-10, rebuilds started by the clock served 365K requests against 53K started by an edit, and ISR writes were the largest infrastructure line. Announcements held every `/[center]` route to a 60 second window until v1.29.0 on 2026-11-24 ([#1292 — Announcements pins every /[center] route to a 60-second ISR window](https://github.com/NWACus/web/issues/1292)), so those figures measure 60 seconds. The saving from one hour to 24 has not been measured.
+- **Not on-demand only.** `revalidate = false` would leave a save as the only thing that rebuilds a page, and the cases below have no save.
+
+### Consequences
+
+A save still shows on the next request. Everything below waits for the window. Rebuilds are stale-while-revalidate, so the first request after 24 hours still gets the old copy, and a rarely visited page can be older than a day.
+
+- **Clock-driven state.** No hook fires when the clock passes a date, so the rebuild is what notices. Re-saving the document rebuilds its pages at once.
+  - A page or post published with a future `publishedAt` returns a cached 404 until the next rebuild, and a home page in that state renders without its CMS content. [#1125 — Scheduled publishing breaks on-demand revalidation](https://github.com/NWACus/web/issues/1125) is the fix.
+  - A Sponsors block keeps showing a sponsor past its end date, and holds back one whose start date has arrived.
+  - Dates a reader acts on do not wait. Whether an event has started or its registration has closed, and a blog list's "2 days ago", are read through `useNow`: the server's clock for the cached HTML, the reader's once mounted.
+- **References the tracking misses.** The walk back to a page stops at a referencing document with no tenant, so Shared Content referencing Shared Content is not followed (see `/docs/revalidation.md`). It also stops at a collection that embeds other documents without a `documentReferences` field. Links in rich text are not recorded as references either. A link to a page or post still follows a slug change, because every page and post save purges `navigation-{center}`, which every page in the center carries.
+- **Saves that skip revalidation.** A script that sets `disableRevalidate` leaves its changes to the window. The Diagnostics page's revalidate action clears everything at once.
+- **NAC center data.** The layout reads a center's metadata and platforms through a 24-hour data cache. Under a 24-hour page that can stack to about two days before a change there reaches a content page.
+- **Fallback renders are kept short.** A render that caught a failed read (no navigation, no home page content, a nested page it could not find in the navigation) calls `rebuildSoon`, which lowers that render's window to 60 seconds. Without it a moment's database trouble would be served for a day.
+
+Anything clock-driven that looked prompt before v1.29.0 was riding the 60 second window.

@@ -140,7 +140,7 @@ The key includes the deployment, so a migration that changes settings takes effe
 
 **🧑‍💻 Code to update**: a new relationship on Settings needs an entry in `SETTINGS_REFERENCE_FIELDS` in `revalidateCenterSettings.ts`.
 
-Page, post and event bodies are deliberately not cached this way. Their hourly regeneration is the fallback for references the tracking misses, and a tag-only entry would remove it.
+Page, post and event bodies are deliberately not cached this way. Their daily regeneration is the fallback for references the tracking misses, and a tag-only entry would remove it.
 
 ### Never cache a miss
 
@@ -148,9 +148,9 @@ Most of our `unstable_cache` callers pass `tags` but no `revalidate`. Next store
 
 If a cached lookup returns `undefined` because the database was momentarily unreachable or mid-restore, that miss is pinned for a year. Nothing clears it, because the corresponding `revalidateTag` only fires when an editor saves the document. The page keeps regenerating on its ISR interval and keeps reading the same empty result, so it renders blank until someone re-saves or a new deployment replaces it.
 
-**Throw instead of returning an empty result.** `unstable_cache` only writes an entry after the callback resolves, so a rejected callback leaves nothing behind and the next read retries against the database. `getCachedHomePage` and `getCachedTopLevelNavItems` both do this. Callers that can genuinely tolerate missing data catch the error themselves, as `getCanonicalUrlForSlug` does.
+**Throw instead of returning an empty result.** `unstable_cache` only writes an entry after the callback resolves, so a rejected callback leaves nothing behind and the next read retries against the database. `getCachedHomePage` and `getCachedTopLevelNavItems` both do this. Callers that can genuinely tolerate missing data catch the error themselves, as `getCanonicalUrlForSlug` does. Its null can render a 404 for a real nested page, so it calls `rebuildSoon` too.
 
-**Catch at the call site, not inside the cached function.** The throw exists to keep the miss out of the cache, not to fail the page. `Header.tsx` and the tenant home page each catch, log at error level, and render their degraded version. Because nothing was written to the cache, the next ISR regeneration retries the database and the page repairs itself with no deploy and no re-save. That self-healing is what makes a degraded render safe, and it is exactly what a pinned miss used to prevent. It also keeps ordinary content states out of the build: `generateStaticParams` prerenders every tenant row, so an unpublished home page or a half-provisioned tenant would otherwise fail the whole build rather than one route.
+**Catch at the call site, not inside the cached function.** The throw exists to keep the miss out of the cache, not to fail the page. `Header.tsx` and the tenant home page each catch, log at error level, and render their degraded version. Each also calls `rebuildSoon`, which lowers that one render's window to 60 seconds, so the fallback is not cached for the route's day. Because nothing was written to the data cache, that next regeneration retries the database and the page repairs itself with no deploy and no re-save. That self-healing is what makes a degraded render safe, and it is exactly what a pinned miss used to prevent. It also keeps ordinary content states out of the build: `generateStaticParams` prerenders every tenant row, so an unpublished home page or a half-provisioned tenant would otherwise fail the whole build rather than one route.
 
 One exception: a cached function nested inside another cached function should let the error propagate. `pages-sitemap.xml` calls `getCachedTopLevelNavItems` from inside its own `unstable_cache`, so catching there would write a partial sitemap into the outer entry for a year. Failing the request leaves both entries unwritten.
 
@@ -213,11 +213,27 @@ When adding a new collection that will have frontend routes:
 
 ### Time-Based Revalidation Settings
 
-On-demand revalidation handles most cache invalidation. Time-based revalidation (ISR) serves as a safety net for any edge cases not covered by reference tracking. Current setting:
+On-demand revalidation handles most cache invalidation. Time-based revalidation (ISR) is the safety net for what no save announces. Current setting:
 
-- **All routable pages**: 3600 seconds (1 hour) as declared in the route's `revalidate` export
+- **All routable pages**: 86400 seconds (24 hours) as declared in the route's `revalidate` export
 
-Note that the declared value is a ceiling, not the effective one. Next takes the lowest `revalidate` of anything rendered on the page, including a `fetch` or `unstable_cache` read in a shared layout. `next build` prints the effective value per route in its Revalidate column, and `.next/prerender-manifest.json` records it as `initialRevalidateSeconds`.
+What waits for that window:
+
+- **Clock-driven state**: a future `publishedAt`, a sponsor's start and end dates. Nothing fires when the clock passes them, so the page changes at its next rebuild or when the document is re-saved.
+- **References the tracking misses**: the SharedMedia known gap above, a referencing collection with no `documentReferences` field, and links in rich text, which are not recorded as references.
+- **Saves made with `disableRevalidate`**.
+
+The window is stale-while-revalidate: the first request after it still gets the old copy.
+
+#### Reading the clock in a client component
+
+A date that has to be prompt is read in the browser. `[center]/layout.tsx` wraps the page in `RenderedAtProvider` with the server's clock at render, and `useNow` returns that until the component mounts and the reader's clock after. The cached HTML is right as built, hydration matches it, and the browser then corrects it. `useEventTiming` (event started, registration closed) and the blog list's relative dates use it.
+
+Never call `Date.now()` or `new Date()` while rendering a client component on these routes. The HTML can be a day old, so the two renders disagree and React discards the server's markup.
+
+[ADR 011](./decisions/011-incremental-static-regeneration.md#amendment-2026-12-01-24-hour-window) records why the window is 24 hours.
+
+Note that the declared value is a ceiling, not the effective one. Next takes the lowest `revalidate` of anything rendered on the page, including a `fetch` or `unstable_cache` read in a shared layout. `next build` prints the effective value per route in its Revalidate column, and `.next/prerender-manifest.json` records it as `initialRevalidateSeconds`. A center home page that renders native products is at 300 seconds for this reason, through their product fetch.
 
 Keep short-window reads out of `[center]/layout.tsx` for that reason. Announcements are the worked example: see [Announcements](#announcements).
 
