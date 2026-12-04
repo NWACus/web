@@ -165,11 +165,12 @@ function useMovedByReader(map: mapboxgl.Map | null) {
 
 /**
  * Everything the reader can see, as a box. Read from the container's corners: `getBounds()` leaves
- * out the camera padding `fitBounds` keeps, and the pins framed into that padding with it.
+ * out the camera padding `fitBounds` keeps, and the pins framed into that padding with it. Below
+ * `bottom` the phone's list covers the map, so pins there are left out.
  */
-function viewBox(map: mapboxgl.Map): BoundingBox {
+function viewBox(map: mapboxgl.Map, bottom: number): BoundingBox {
   const { clientWidth, clientHeight } = map.getContainer()
-  const southWest = map.unproject([0, clientHeight])
+  const southWest = map.unproject([0, Math.max(clientHeight - bottom, 1)])
   const northEast = map.unproject([clientWidth, 0])
   // Panned onto a repeated copy of the world, Mapbox reports longitudes past ±180: shift back to
   // the copy the centre is on, then clamp what still hangs over the edge when zoomed far out.
@@ -187,12 +188,15 @@ function SearchAreaButton({
   map,
   shown,
   top,
+  bottom,
   onSearch,
 }: {
   map: mapboxgl.Map | null
   shown: boolean
   /** Below whatever floats along the map's top. */
   top: number
+  /** How much of the map's bottom the phone's list covers. */
+  bottom: number
   onSearch: (box: BoundingBox) => void
 }) {
   if (!map || !shown) return null
@@ -200,7 +204,7 @@ function SearchAreaButton({
     <Button
       size="sm"
       variant="outline"
-      onClick={() => onSearch(viewBox(map))}
+      onClick={() => onSearch(viewBox(map, bottom))}
       style={{ top: top + SEARCH_AREA_GAP }}
       className="absolute left-1/2 -translate-x-1/2 z-10 rounded-full shadow-md"
     >
@@ -386,8 +390,8 @@ function useCamera(
   useFlyToFocus(map, places, insets ? null : focus)
   useInsetCamera(map, places, insets, selectedKey, focus)
   useLiftBottomControls(map, insets?.bottom)
-  if (!insets) return { popupKey: selectedKey, searchTop: 0 }
-  return { popupKey: null, searchTop: insets.top }
+  if (!insets) return { popupKey: selectedKey, searchTop: 0, searchBottom: 0 }
+  return { popupKey: null, searchTop: insets.top, searchBottom: insets.bottom }
 }
 
 type CameraInputs = Pick<
@@ -559,6 +563,7 @@ export function EventsMap({
         map={map}
         shown={movedByReader.moved}
         top={view.searchTop}
+        bottom={view.searchBottom}
         onSearch={searchArea}
       />
     </div>
