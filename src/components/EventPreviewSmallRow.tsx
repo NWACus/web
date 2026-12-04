@@ -7,8 +7,10 @@ import type { Event } from '@/payload-types'
 
 import { StartAndEndDateDisplay } from '@/components/StartAndEndDateDisplay'
 import { eventTypesData } from '@/constants/eventTypes'
+import { eventToCalendarEntry } from '@/utilities/calendar/calendarEntry'
 import { useEventTiming } from '@/utilities/useEventTiming'
 import { Calendar, MapPin } from 'lucide-react'
+import { AddToCalendar } from './AddToCalendar'
 import { ImageMedia } from './Media/ImageMedia'
 import { Badge } from './ui/badge'
 
@@ -91,6 +93,15 @@ export const EventPreviewSmallRow = (props: { className?: string; doc?: Event })
                   endDate={endDate}
                 />
               </div>
+            )}
+            {!isPastEvent && slug && (
+              <AddToCalendar
+                entry={eventToCalendarEntry(doc)}
+                icsHref={`/events/${slug}/event.ics`}
+                kind="event"
+                placement="row"
+                className="relative z-10 self-start"
+              />
             )}
             {locationText && (
               <div className="flex items-center gap-0.5 text-sm text-muted-foreground">

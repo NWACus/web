@@ -8,8 +8,10 @@ import type { Course } from '@/payload-types'
 
 import { StartAndEndDateDisplay } from '@/components/StartAndEndDateDisplay'
 import { courseTypesData } from '@/constants/courseTypes'
+import { courseToCalendarEntry } from '@/utilities/calendar/calendarEntry'
 import { formatDateTime } from '@/utilities/formatDateTime'
 import { ChevronDown, ChevronUp, MapPin } from 'lucide-react'
+import { AddToCalendar } from './AddToCalendar'
 import { Highlight } from './Highlight'
 import { Badge } from './ui/badge'
 
@@ -108,14 +110,24 @@ export const CoursePreviewSmallRow = (props: {
             </p>
           )}
           {startDate && (
-            <p className="text-sm text-muted-foreground">
+            <div className="flex flex-wrap items-center gap-x-3 text-sm text-muted-foreground">
               <StartAndEndDateDisplay
                 startDate={startDate}
                 startDate_tz={startDate_tz}
                 endDate={endDate}
                 showTime={false}
               />
-            </p>
+              {!isPastCourse && (
+                <AddToCalendar
+                  entry={courseToCalendarEntry(doc)}
+                  icsHref={`/api/courses/${doc.id}/course.ics`}
+                  kind="course"
+                  placement="row"
+                  openInNewTab
+                  className="relative z-10"
+                />
+              )}
+            </div>
           )}
           {locationText && (
             <div className="flex items-center gap-0.5 text-sm text-muted-foreground">

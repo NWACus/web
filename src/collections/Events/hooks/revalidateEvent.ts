@@ -20,11 +20,16 @@ const revalidate = async ({
   if (slug) {
     const preRewritePath = `/events/${slug}`
     const eventRewritePath = `/${tenantSlug}${preRewritePath}`
+    const paths = [
+      preRewritePath,
+      eventRewritePath,
+      `${preRewritePath}/event.ics`,
+      `${eventRewritePath}/event.ics`,
+    ]
 
-    payload.logger.info(`Revalidating paths: ${[preRewritePath, eventRewritePath].join(', ')}`)
+    payload.logger.info(`Revalidating paths: ${paths.join(', ')}`)
 
-    revalidatePath(preRewritePath)
-    revalidatePath(eventRewritePath)
+    paths.forEach((path) => revalidatePath(path))
   }
 
   await revalidateDocumentReferences({ collection: 'events', id: docId })

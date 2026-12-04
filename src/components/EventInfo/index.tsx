@@ -4,6 +4,7 @@ import { skillLevelOptions } from '@/fields/skillLevel'
 import type { Event } from '@/payload-types'
 import { cn } from '@/utilities/ui'
 import { Calendar, Globe, MapPin, TrendingUp, Video } from 'lucide-react'
+import type { ReactNode } from 'react'
 import { Badge } from '../ui/badge'
 
 export type EventInfoProps = Pick<
@@ -13,10 +14,13 @@ export type EventInfoProps = Pick<
   className?: string
   itemsClassName?: string
   showLabels?: boolean
+  /** Rendered under the date, e.g. an "Add to calendar" menu */
+  dateAction?: ReactNode
 }
 
 export const EventInfo = ({
   className = '',
+  dateAction,
   endDate,
   itemsClassName = '',
   location,
@@ -31,16 +35,19 @@ export const EventInfo = ({
     <div className={cn('gap-4 text-sm text-muted-foreground', className)}>
       {/* Date and Time */}
       {startDate && (
-        <div className={`flex items-start gap-2 ${itemsClassName}`}>
-          <Calendar className="h-4 w-4 mt-0.5 flex-shrink-0" />
-          <div>
-            {showLabels && <span className="font-semibold">Date: </span>}
-            <StartAndEndDateDisplay
-              startDate={startDate}
-              startDate_tz={startDate_tz}
-              endDate={endDate}
-            />
+        <div className={itemsClassName}>
+          <div className="flex items-start gap-2">
+            <Calendar className="h-4 w-4 mt-0.5 flex-shrink-0" />
+            <div>
+              {showLabels && <span className="font-semibold">Date: </span>}
+              <StartAndEndDateDisplay
+                startDate={startDate}
+                startDate_tz={startDate_tz}
+                endDate={endDate}
+              />
+            </div>
           </div>
+          {dateAction}
         </div>
       )}
 
