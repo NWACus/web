@@ -1,4 +1,4 @@
-// Guards patches/@payloadcms__ui@3.90.2.patch. Delete with the patch once Payload ships the fix.
+// Guards patches/@payloadcms__ui@3.94.2.patch. Delete with the patch once Payload ships the fix.
 import '@testing-library/jest-dom'
 import { render, screen, waitFor } from '@testing-library/react'
 import { FolderTableCellClient } from '../../../node_modules/@payloadcms/ui/dist/elements/FolderView/Cell/index.client.js'

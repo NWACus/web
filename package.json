@@ -195,7 +195,7 @@
       "unrs-resolver"
     ],
     "patchedDependencies": {
-      "@payloadcms/ui@3.90.2": "patches/@payloadcms__ui@3.90.2.patch"
+      "@payloadcms/ui@3.94.2": "patches/@payloadcms__ui@3.94.2.patch"
     }
   }
 }
