@@ -1,6 +1,7 @@
 import { Navigation } from '@/payload-types'
 import { getAvalancheCenterPlatforms } from '@/services/nac/nac'
 import { AvalancheCenterPlatforms } from '@/services/nac/types/schemas'
+import { rebuildSoon } from '@/utilities/rebuildSoon'
 import configPromise from '@payload-config'
 import { unstable_cache } from 'next/cache'
 import { getPayload } from 'payload'
@@ -152,6 +153,8 @@ export async function getCanonicalUrlForSlug(center: string, slug: string): Prom
       `Error in getCanonicalUrlForSlug for center ${center} and slug ${slug}. Returning null as a fallback. Error: `,
       error,
     )
+    // A null here renders a 404 or drops a canonical URL, which must not be cached for a day
+    await rebuildSoon()
     return null
   }
 }
@@ -172,6 +175,8 @@ export async function getCanonicalUrlForPath(center: string, path: string): Prom
       `Error in getCanonicalUrlForPath for center ${center} and path ${path}. Returning null as a fallback. Error: `,
       error,
     )
+    // A null here renders a 404 or drops a canonical URL, which must not be cached for a day
+    await rebuildSoon()
     return null
   }
 }
