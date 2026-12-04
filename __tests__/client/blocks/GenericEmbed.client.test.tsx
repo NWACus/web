@@ -46,7 +46,7 @@ describe('GenericEmbedBlockComponent frame source', () => {
     expect(frameOf(container)?.hasAttribute('srcdoc')).toBe(false)
   })
 
-  // DuckDuckGo on iOS turns a frame's blob: load into a download and never loads it back.
+  // DuckDuckGo on iOS turns a frame's blob: load into a download, and the frame stays blank.
   it('loads a script embed from srcdoc outside Chromium', () => {
     const { container } = renderBlock(SCRIPT_EMBED)
 

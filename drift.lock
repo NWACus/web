@@ -1138,7 +1138,7 @@ sig = "c5b62a3c016ac3eb"
 [[bindings]]
 doc = "docs/decisions/017-form-embeds-in-page.md"
 target = "src/components/EmbedFrame/index.tsx"
-sig = "4305f1a6cd2061e8"
+sig = "c7b3c7da4bf5b45c"
 
 [[bindings]]
 doc = "docs/decisions/017-form-embeds-in-page.md"

@@ -59,7 +59,7 @@ export const EmbedFrame = ({
 
     const fullHtml = `<!DOCTYPE html><html><head></head><body>${sanitized}${styleOverrides}</body></html>`
 
-    // Blob URL only for scripts in Chromium, which won't re-execute srcDoc scripts after SPA navigation.
+    // Blob URL only for scripts in Chromium: #816 saw it skip srcDoc scripts after SPA navigation.
     // srcDoc elsewhere: DuckDuckGo iOS leaves blob: frames blank, and video players reject blob: origins.
     if (/<script/i.test(sanitized) && isChromium()) {
       const blob = new Blob([fullHtml], { type: 'text/html' })
