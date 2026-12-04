@@ -2,11 +2,20 @@
 
 import type { AddressParts, GeocodeResult } from '@/services/geocodio'
 import { isRecord } from '@/utilities/isRecord'
-import { Button, FieldDescription, FieldLabel, toast, useField, useForm } from '@payloadcms/ui'
+import {
+  Banner,
+  Button,
+  FieldDescription,
+  FieldLabel,
+  toast,
+  useField,
+  useForm,
+} from '@payloadcms/ui'
 import dynamic from 'next/dynamic'
 import type { UIFieldClientComponent } from 'payload'
 import { useMemo, useState } from 'react'
 import type { GeocodeStatus } from '../coordinatesField'
+import { pinAddressOf } from '../pinAddress'
 
 // mapbox-gl touches `window` when imported, so the map only loads in the browser.
 const PickerMap = dynamic(() => import('./PickerMap.client').then((mod) => mod.PickerMap), {
@@ -20,7 +29,7 @@ const STATUS_TEXT: Record<GeocodeStatus, string> = {
   geocoded: 'Placed from the address. Drag the pin if it is off.',
   approximate:
     'Approximate: the address only matched a street, city or ZIP. Drag the pin to the exact spot.',
-  manual: 'Placed by hand. Saving won’t move it unless the address changes.',
+  manual: 'Placed by hand.',
   failed: 'The address couldn’t be found. Click the map to place the pin.',
 }
 
@@ -70,7 +79,7 @@ async function requestGeocode(parts: AddressParts): Promise<GeocodeResult> {
 }
 
 // A cleared point keeps its old status until saved, so only `failed` still describes no pin.
-const UNPLACED_TEXT = 'No pin. Click the map or use “Find from address” to place one.'
+const UNPLACED_TEXT = 'Saving places the pin from the address. You can also click the map.'
 
 const DESCRIPTION: Record<'placed' | 'unplaced', Record<GeocodeStatus | 'none', string>> = {
   placed: { ...STATUS_TEXT, none: 'Drag the pin or click the map to adjust.' },
@@ -79,12 +88,83 @@ const DESCRIPTION: Record<'placed' | 'unplaced', Record<GeocodeStatus | 'none', 
     approximate: UNPLACED_TEXT,
     manual: UNPLACED_TEXT,
     failed: STATUS_TEXT.failed,
-    none: 'Saving places the pin from the address. You can also click the map.',
+    none: UNPLACED_TEXT,
   },
 }
 
 const describeStatus = (status: GeocodeStatus | null, placed: boolean) =>
   DESCRIPTION[placed ? 'placed' : 'unplaced'][status ?? 'none']
+
+type TrackedField<T> = { value: T; initialValue?: T }
+
+const edited = (field: TrackedField<unknown>) =>
+  (field.value || null) !== (field.initialValue || null)
+
+type AddressFields = Record<'address' | 'city' | 'state' | 'zip', TrackedField<string>>
+
+const valuesOf = (fields: AddressFields): AddressParts => ({
+  address: fields.address.value,
+  city: fields.city.value,
+  state: fields.state.value,
+  zip: fields.zip.value,
+})
+
+const currentAddress = (fields: AddressFields) => pinAddressOf(valuesOf(fields))
+
+/** A pin saved before `pinAddress` existed counts as placed for the address it loaded with. */
+const loadedAddress = (fields: AddressFields) =>
+  pinAddressOf({
+    address: fields.address.initialValue,
+    city: fields.city.initialValue,
+    state: fields.state.initialValue,
+    zip: fields.zip.initialValue,
+  })
+
+/** Typed coordinates count as placed for the current address; the picker records its own. */
+const typedThisEdit = (pinAddress: TrackedField<unknown>, point: TrackedField<unknown>[]) =>
+  point.some(edited) && !edited(pinAddress)
+
+/** Saving never moves an existing pin, so it stays wherever it was placed until the editor moves it. */
+function isPinStale(
+  pinAddress: TrackedField<string | null>,
+  fields: AddressFields,
+  point: TrackedField<number | null>[],
+) {
+  if (!point.every((part) => typeof part.value === 'number')) return false
+  if (typedThisEdit(pinAddress, point)) return false
+  return (pinAddress.value || loadedAddress(fields)) !== currentAddress(fields)
+}
+
+function StalePinNotice(props: {
+  finding: boolean
+  readOnly: boolean
+  onMove: () => void
+  onKeep: () => void
+}) {
+  return (
+    <Banner type="warning" className="!mb-0">
+      <p className="m-0">
+        The address has changed since this pin was placed, and saving won’t move it.
+      </p>
+      {!props.readOnly && (
+        <div className="mt-2 flex flex-wrap gap-2">
+          <Button
+            buttonStyle="secondary"
+            size="small"
+            margin={false}
+            disabled={props.finding}
+            onClick={props.onMove}
+          >
+            {props.finding ? 'Finding…' : 'Move pin to the address'}
+          </Button>
+          <Button buttonStyle="subtle" size="small" margin={false} onClick={props.onKeep}>
+            Keep pin here
+          </Button>
+        </div>
+      )}
+    </Banner>
+  )
+}
 
 function FindButton(props: { finding: boolean; disabled: boolean; onClick: () => void }) {
   return (
@@ -100,6 +180,20 @@ function FindButton(props: { finding: boolean; disabled: boolean; onClick: () =>
   )
 }
 
+/** The status line under the map, or the warning when the address has moved away from the pin. */
+function PinNote(props: {
+  path: string
+  description: string
+  stale: boolean
+  finding: boolean
+  readOnly: boolean
+  onMove: () => void
+  onKeep: () => void
+}) {
+  if (!props.stale) return <FieldDescription path={props.path} description={props.description} />
+  return <StalePinNotice {...props} />
+}
+
 export const CoordinatesPicker: UIFieldClientComponent = ({
   path,
   readOnly: readOnlyFromProps,
@@ -111,10 +205,13 @@ export const CoordinatesPicker: UIFieldClientComponent = ({
   const latitude = useField<number | null>({ path: join(coordinates, 'latitude') })
   const longitude = useField<number | null>({ path: join(coordinates, 'longitude') })
   const status = useField<GeocodeStatus | null>({ path: join(coordinates, 'geocodeStatus') })
-  const address = useField<string>({ path: join(location, 'address') })
-  const city = useField<string>({ path: join(location, 'city') })
-  const state = useField<string>({ path: join(location, 'state') })
-  const zip = useField<string>({ path: join(location, 'zip') })
+  const pinAddress = useField<string | null>({ path: join(coordinates, 'pinAddress') })
+  const addressFields: AddressFields = {
+    address: useField<string>({ path: join(location, 'address') }),
+    city: useField<string>({ path: join(location, 'city') }),
+    state: useField<string>({ path: join(location, 'state') }),
+    zip: useField<string>({ path: join(location, 'zip') }),
+  }
 
   // A ui field's props are rendered once; the form's `disabled` follows take-overs and permissions.
   const { disabled: formDisabled } = useForm()
@@ -126,21 +223,18 @@ export const CoordinatesPicker: UIFieldClientComponent = ({
     () => pointFrom(latitude.value, longitude.value),
     [latitude.value, longitude.value],
   )
+  const stale = isPinStale(pinAddress, addressFields, [latitude, longitude])
 
   const setPoint = (next: Point, nextStatus: GeocodeStatus) => {
     latitude.setValue(round(next.latitude))
     longitude.setValue(round(next.longitude))
     status.setValue(nextStatus)
+    pinAddress.setValue(currentAddress(addressFields))
   }
 
   const findFromAddress = async () => {
     setFinding(true)
-    const result = await requestGeocode({
-      address: address.value,
-      city: city.value,
-      state: state.value,
-      zip: zip.value,
-    })
+    const result = await requestGeocode(valuesOf(addressFields))
     setFinding(false)
     announce(result)
     if (result.status === 'found') {
@@ -161,7 +255,15 @@ export const CoordinatesPicker: UIFieldClientComponent = ({
         readOnly={readOnly}
         onPick={(next) => setPoint(next, 'manual')}
       />
-      <FieldDescription path={path} description={describeStatus(status.value, point !== null)} />
+      <PinNote
+        path={path}
+        description={describeStatus(status.value, point !== null)}
+        stale={stale}
+        finding={finding}
+        readOnly={readOnly}
+        onMove={findFromAddress}
+        onKeep={() => pinAddress.setValue(currentAddress(addressFields))}
+      />
     </div>
   )
 }

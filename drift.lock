@@ -58,7 +58,7 @@ sig = "a7f6555ce616e30f"
 [[bindings]]
 doc = "CLAUDE.md"
 target = "docs/events-and-courses.md"
-sig = "0838a800b6a551ef"
+sig = "391138bf7c55c000"
 
 [[bindings]]
 doc = "CLAUDE.md"
@@ -1433,22 +1433,22 @@ sig = "d1db39fc498441a7"
 [[bindings]]
 doc = "docs/events-and-courses.md"
 target = "src/components/EventsList.tsx"
-sig = "81971e70e6f37cd8"
+sig = "6e79e08bd7f3deb4"
 
 [[bindings]]
 doc = "docs/events-and-courses.md"
 target = "src/components/EventsMap/EventsMap.client.tsx"
-sig = "03075d1e5eb17f9f"
+sig = "2cf57e046493a1a2"
 
 [[bindings]]
 doc = "docs/events-and-courses.md"
 target = "src/components/EventsMap/EventsMapList.tsx"
-sig = "74ce1c465828edcf"
+sig = "651c8b1c0c884b10"
 
 [[bindings]]
 doc = "docs/events-and-courses.md"
 target = "src/components/EventsMap/EventsMapView.tsx"
-sig = "c7436b44eae886aa"
+sig = "07cdb06458f347dd"
 
 [[bindings]]
 doc = "docs/events-and-courses.md"
@@ -1458,12 +1458,12 @@ sig = "c60b8c874577ca6b"
 [[bindings]]
 doc = "docs/events-and-courses.md"
 target = "src/components/EventsMap/EventsSort.tsx"
-sig = "bc6200e795276b45"
+sig = "97491436aac996d6"
 
 [[bindings]]
 doc = "docs/events-and-courses.md"
 target = "src/components/EventsMap/PhoneMapView.tsx"
-sig = "44e6433b49f82038"
+sig = "44cf9163c779d547"
 
 [[bindings]]
 doc = "docs/events-and-courses.md"
@@ -1478,7 +1478,7 @@ sig = "5b3c327342b4346c"
 [[bindings]]
 doc = "docs/events-and-courses.md"
 target = "src/components/EventsMap/deviceLocation.ts"
-sig = "b1118f86a57a7486"
+sig = "0fa470dd5a2953de"
 
 [[bindings]]
 doc = "docs/events-and-courses.md"
@@ -1493,7 +1493,7 @@ sig = "6f6c8cb0223b8346"
 [[bindings]]
 doc = "docs/events-and-courses.md"
 target = "src/components/EventsMap/useAllFilteredEvents.ts"
-sig = "653e7794920d012c"
+sig = "1ff0224fb1fbca5d"
 
 [[bindings]]
 doc = "docs/events-and-courses.md"
@@ -1518,7 +1518,7 @@ sig = "eb2718b09a4b6ff6"
 [[bindings]]
 doc = "docs/events-and-courses.md"
 target = "src/fields/location/components/CoordinatesPicker.tsx"
-sig = "bad45364011c891f"
+sig = "27ee76efd21c7c55"
 
 [[bindings]]
 doc = "docs/events-and-courses.md"
@@ -1528,12 +1528,17 @@ sig = "79ab2102a94a05d9"
 [[bindings]]
 doc = "docs/events-and-courses.md"
 target = "src/fields/location/coordinatesField.ts"
-sig = "ced95a374a774ffd"
+sig = "da479a9952a457ed"
 
 [[bindings]]
 doc = "docs/events-and-courses.md"
 target = "src/fields/location/hooks/geocodeLocation.ts"
-sig = "9150e8fba1db7d36"
+sig = "75bc5bf08faab9bf"
+
+[[bindings]]
+doc = "docs/events-and-courses.md"
+target = "src/fields/location/pinAddress.ts"
+sig = "70481a218c6de3e7"
 
 [[bindings]]
 doc = "docs/events-and-courses.md"

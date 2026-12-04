@@ -1,5 +1,5 @@
 import { isRecord } from '@/utilities/isRecord'
-import type { GroupField, NumberField, SelectField } from 'payload'
+import type { GroupField, NumberField, SelectField, TextField } from 'payload'
 
 const BOTH_OR_NEITHER = 'Enter both latitude and longitude, or leave both blank.'
 
@@ -29,7 +29,7 @@ const coordinate = (
 
 export type GeocodeStatus = 'geocoded' | 'approximate' | 'manual' | 'failed'
 
-/** Where the point came from. `manual` points are never overwritten by the geocoder. */
+/** Where the point came from. Saving only geocodes a missing point, never an existing one. */
 const geocodeStatusField: SelectField = {
   name: 'geocodeStatus',
   type: 'select',
@@ -39,6 +39,13 @@ const geocodeStatusField: SelectField = {
     { label: 'Placed by hand', value: 'manual' },
     { label: 'No match for the address', value: 'failed' },
   ],
+  admin: { hidden: true },
+}
+
+/** The address the pin was placed for, so the picker can flag a pin the address has moved away from. */
+const pinAddressField: TextField = {
+  name: 'pinAddress',
+  type: 'text',
   admin: { hidden: true },
 }
 
@@ -72,5 +79,6 @@ export const coordinatesField = ({
       ],
     },
     geocodeStatusField,
+    pinAddressField,
   ],
 })

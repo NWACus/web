@@ -1,4 +1,9 @@
-import { coordinatesFromResult, planGeocode } from '@/fields/location/hooks/geocodeLocation'
+import {
+  coordinatesFromResult,
+  planGeocode,
+  withPinAddress,
+} from '@/fields/location/hooks/geocodeLocation'
+import { pinAddressOf } from '@/fields/location/pinAddress'
 import { buildGeocodeQuery, geocodeAddress } from '@/services/geocodio'
 
 const address = { address: '123 Alpine Way', city: 'North Bend', state: 'WA', zip: '98045' }
@@ -84,9 +89,20 @@ describe('planGeocode', () => {
     expect(planGeocode(saved, saved)).toBe('keep')
   })
 
-  it('re-geocodes when the address changes, even over a hand-placed pin', () => {
+  it('never moves an existing pin when the address changes', () => {
+    expect(planGeocode({ ...saved, zip: '98065' }, saved)).toBe('keep')
     const manual = { ...saved, coordinates: { ...geocodedPoint, geocodeStatus: 'manual' as const } }
-    expect(planGeocode({ ...manual, zip: '98065' }, manual)).toBe('geocode')
+    expect(planGeocode({ ...manual, zip: '98065' }, manual)).toBe('keep')
+  })
+
+  it('fills the pin in again when the editor clears both coordinates', () => {
+    const cleared = { ...saved, coordinates: { latitude: null, longitude: null } }
+    expect(planGeocode(cleared, saved)).toBe('geocode')
+  })
+
+  it('fills in a pin left without coordinates under a stale status', () => {
+    const stale = { ...address, coordinates: { geocodeStatus: 'manual' as const } }
+    expect(planGeocode(stale, stale)).toBe('geocode')
   })
 
   it('marks typed coordinates as manual', () => {
@@ -130,6 +146,11 @@ describe('planGeocode', () => {
     const failed = { ...address, coordinates: { geocodeStatus: 'failed' as const } }
     expect(planGeocode(failed, failed)).toBe('keep')
   })
+
+  it('retries a failed address once it changes', () => {
+    const failed = { ...address, coordinates: { geocodeStatus: 'failed' as const } }
+    expect(planGeocode({ ...failed, zip: '98065' }, failed)).toBe('geocode')
+  })
 })
 
 describe('coordinatesFromResult', () => {
@@ -145,30 +166,70 @@ describe('coordinatesFromResult', () => {
     ).toEqual({ latitude: 1, longitude: 2, geocodeStatus: 'approximate' })
   })
 
-  it('clears a stale point when the new address has no match', () => {
-    expect(coordinatesFromResult({ status: 'no-match' }, geocodedPoint)).toEqual({
+  it('records a failed match with no point', () => {
+    expect(coordinatesFromResult({ status: 'no-match' })).toEqual({
       latitude: null,
       longitude: null,
       geocodeStatus: 'failed',
     })
   })
 
-  it('keeps a hand-placed pin when the new address has no match', () => {
-    const manual = { ...geocodedPoint, geocodeStatus: 'manual' as const }
-    expect(coordinatesFromResult({ status: 'no-match' }, manual)).toBe(manual)
-  })
-
-  it('drops a geocoded point when the geocoder is unavailable, so the next save tries again', () => {
-    expect(coordinatesFromResult({ status: 'unavailable', reason: 'x' }, geocodedPoint)).toEqual({
+  it('leaves no status when the geocoder is unavailable, so the next save tries again', () => {
+    expect(coordinatesFromResult({ status: 'unavailable', reason: 'x' })).toEqual({
       latitude: null,
       longitude: null,
       geocodeStatus: null,
     })
   })
+})
 
-  it('changes nothing else when the geocoder is unavailable', () => {
-    const manual = { ...geocodedPoint, geocodeStatus: 'manual' as const }
-    expect(coordinatesFromResult({ status: 'unavailable', reason: 'x' }, manual)).toBeNull()
-    expect(coordinatesFromResult({ status: 'unavailable', reason: 'x' }, {})).toBeNull()
+describe('pinAddressOf', () => {
+  it('joins the non-blank parts, ignoring spacing', () => {
+    expect(pinAddressOf({ ...address, address: '  123  Alpine Way ' })).toBe(
+      '123 Alpine Way, North Bend, WA, 98045',
+    )
+    expect(pinAddressOf({ city: 'Leavenworth', state: 'WA', zip: '' })).toBe('Leavenworth, WA')
+    expect(pinAddressOf({})).toBeNull()
+  })
+})
+
+describe('withPinAddress', () => {
+  const placedFor = pinAddressOf(address)
+  const saved = { ...address, coordinates: { ...geocodedPoint, pinAddress: placedFor } }
+  const moved = { latitude: 47.53, longitude: -121.82, geocodeStatus: 'manual' as const }
+
+  it('records the address a new pin was placed for', () => {
+    expect(withPinAddress(geocodedPoint, address, null).pinAddress).toBe(placedFor)
+  })
+
+  it('keeps the old address when the address changes but the pin stays', () => {
+    const changed = { ...saved, zip: '98065' }
+    expect(withPinAddress(geocodedPoint, changed, saved).pinAddress).toBe(placedFor)
+  })
+
+  it('counts an untracked pin as placed for the address it was saved with', () => {
+    const untracked = { ...address, coordinates: geocodedPoint }
+    const changed = { ...untracked, zip: '98065' }
+    expect(withPinAddress(geocodedPoint, changed, untracked).pinAddress).toBe(placedFor)
+  })
+
+  it('takes the current address for typed or geocoded coordinates', () => {
+    const changed = { ...saved, zip: '98065', coordinates: { ...saved.coordinates, ...moved } }
+    expect(withPinAddress(moved, changed, saved).pinAddress).toBe(pinAddressOf(changed))
+  })
+
+  it('trusts the address the picker recorded with a new pin', () => {
+    const picked = { ...saved, zip: '98065', coordinates: { ...moved, pinAddress: 'Somewhere' } }
+    expect(withPinAddress(moved, picked, saved).pinAddress).toBe('Somewhere')
+  })
+
+  it('keeps "Keep pin here", which records the new address without moving the pin', () => {
+    const kept = { ...saved, zip: '98065', coordinates: { ...saved.coordinates } }
+    kept.coordinates.pinAddress = pinAddressOf(kept)
+    expect(withPinAddress(geocodedPoint, kept, saved).pinAddress).toBe(pinAddressOf(kept))
+  })
+
+  it('drops the address when there is no pin', () => {
+    expect(withPinAddress({ latitude: null, longitude: null }, saved, saved).pinAddress).toBeNull()
   })
 })

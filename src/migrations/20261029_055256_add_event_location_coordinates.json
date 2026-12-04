@@ -15511,6 +15511,13 @@
           "notNull": false,
           "autoincrement": false
         },
+        "location_coordinates_pin_address": {
+          "name": "location_coordinates_pin_address",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
         "location_virtual_url": {
           "name": "location_virtual_url",
           "type": "text",
@@ -16092,6 +16099,13 @@
         },
         "version_location_coordinates_geocode_status": {
           "name": "version_location_coordinates_geocode_status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "version_location_coordinates_pin_address": {
+          "name": "version_location_coordinates_pin_address",
           "type": "text",
           "primaryKey": false,
           "notNull": false,
