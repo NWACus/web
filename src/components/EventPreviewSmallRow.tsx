@@ -1,3 +1,5 @@
+'use client'
+
 import { cn } from '@/utilities/ui'
 import Link from 'next/link'
 
@@ -5,12 +7,14 @@ import type { Event } from '@/payload-types'
 
 import { StartAndEndDateDisplay } from '@/components/StartAndEndDateDisplay'
 import { eventTypesData } from '@/constants/eventTypes'
+import { useEventTiming } from '@/utilities/useEventTiming'
 import { Calendar, MapPin } from 'lucide-react'
 import { ImageMedia } from './Media/ImageMedia'
 import { Badge } from './ui/badge'
 
 export const EventPreviewSmallRow = (props: { className?: string; doc?: Event }) => {
   const { className, doc } = props
+  const { isPastEvent } = useEventTiming(doc ?? {})
 
   if (!doc) return null
 
@@ -26,7 +30,6 @@ export const EventPreviewSmallRow = (props: { className?: string; doc?: Event })
     type,
   } = doc
 
-  const isPastEvent = startDate && new Date(startDate) < new Date()
   const eventUrl = externalEventUrl || `/events/${slug}`
   const isExternal = !!externalEventUrl
 

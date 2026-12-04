@@ -6,14 +6,13 @@ import { draftMode } from 'next/headers'
 import { getPayload, Where } from 'payload'
 import { cache } from 'react'
 
-import { ButtonLink } from '@/components/ButtonLink'
 import { EventInfo } from '@/components/EventInfo'
+import { EventRegistration } from '@/components/EventRegistration'
 import { Media } from '@/components/Media'
 import { contentPopulate } from '@/utilities/contentPopulate'
 import { formatDateTime } from '@/utilities/formatDateTime'
 import { generateMetaForEvent } from '@/utilities/generateMeta'
 import { cn } from '@/utilities/ui'
-import { ExternalLink } from 'lucide-react'
 import { Metadata, ResolvedMetadata } from 'next'
 import { redirect } from 'next/navigation'
 
@@ -75,10 +74,6 @@ export default async function Event({ params: paramsPromise }: Args) {
     redirect(event.externalEventUrl)
   }
 
-  const isPastEvent = event.startDate && new Date(event.startDate) < new Date()
-  const isRegistrationClosed =
-    event.registrationDeadline && new Date(event.registrationDeadline) < new Date()
-
   return (
     <>
       <Breadcrumbs center={center} path={url} title={event.title} />
@@ -125,21 +120,11 @@ export default async function Event({ params: paramsPromise }: Args) {
                       )}
                     </p>
                   )}
-                  {!isPastEvent && !isRegistrationClosed ? (
-                    <ButtonLink
-                      href={event.registrationUrl}
-                      size="lg"
-                      className="w-full md:w-auto"
-                      newTab
-                    >
-                      Register for Event
-                      <ExternalLink className="w-4 h-4 flex-shrink-0 ml-2 -mt-1.5 lg:-mt-0.5 text-muted" />
-                    </ButtonLink>
-                  ) : (
-                    <p className="text-destructive font-medium">
-                      {isPastEvent ? 'This event has passed' : 'Registration is closed'}
-                    </p>
-                  )}
+                  <EventRegistration
+                    registrationUrl={event.registrationUrl}
+                    startDate={event.startDate}
+                    registrationDeadline={event.registrationDeadline}
+                  />
                 </div>
               )}
             </div>
