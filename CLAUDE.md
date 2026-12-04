@@ -167,12 +167,12 @@ __tests__/        # Jest tests (client and server)
 
 ### Multi-Tenant System
 
-The application serves multiple avalanche centers from a single codebase using dynamic tenant resolution:
+The application serves multiple avalanche centers from a single codebase. Tenant resolution is synchronous, with no external lookup ([ADR 013](docs/decisions/013-hardcoded-tenant-lookup.md)):
 
 1. **Middleware** (`src/middleware.ts`) intercepts requests
-2. **Edge Config Lookup** - Primary method using Vercel Edge Config for fast global lookups
-3. **Cached API Fallback** - Falls back to `/api/tenants/cached-public` with 5-minute cache
-4. **Request Rewriting** - Rewrites URLs to inject tenant context
+2. **Hardcoded center list** - `AVALANCHE_CENTERS` in `src/utilities/tenancy/avalancheCenters.ts` holds every valid tenant slug and its custom domain; the middleware matches the request's subdomain, path, or custom domain against it
+3. **Production tenants** - A custom domain is only served for slugs listed in the `PRODUCTION_TENANTS` env var (`src/utilities/tenancy/tenants.ts`)
+4. **Request Rewriting** - Rewrites URLs to `/<slug>/...` and sets the `payload-tenant` cookie to the slug
 
 ### RBAC (Role-Based Access Control)
 

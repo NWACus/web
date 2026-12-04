@@ -26,7 +26,6 @@ The outcome of each provisioning run is stored on the tenant's `provisioning` gr
 | Blank pages | Creates empty pages for every slug in the static `PAGES_TO_PROVISION` list in `provisionTenant.ts`. Info exchanges only get Weather Tools, Learn, About Us, and Donate / Membership (`INFO_EXCHANGE_PAGES_TO_PROVISION`). Admins are expected to fill in the content after provisioning. |
 | Home page | Creates a home page with welcome content and quick links to About Us and Donate. Forecast centers get an upcoming events list; info exchanges get observations-focused copy and an Observations Widget block. |
 | Navigation | Creates navigation menus linked to all provisioned pages and built-in pages. Forecasts tab is zone-aware (single zone: the zone's forecast then Forecast Archive; multi-zone: "All Forecasts" + a "Zones" accordion with per-zone items + Forecast Archive). The weather tab leads with Mountain Weather when the center has it. Danger Over Time and the Mountain Weather Archive are left out of the nav; they are tabs inside the archive. |
-| Edge Config | The `updateEdgeConfigAfterChange` hook automatically adds the tenant to Vercel Edge Config. |
 
 #### Info exchanges
 
@@ -146,7 +145,7 @@ The form's CSS is scoped to the form itself, but its scripts run directly on the
 ### Configuring a custom domain in production
 
 1. Update the `PRODUCTION_TENANTS` env var to include the tenant's slug. This should be a comma separated list of slugs (see `src/utilities/tenancy/tenants.ts`). It is also read at build time to allow the tenant's custom domain in `next/image` `remotePatterns` (see `next.config.ts`), so redeploy after changing it.
-2. Set the `customDomain` field for the tenant. This should be the host (i.e. `www.deathvalleyavalanchecenter.com`). Confirm that the `customDomain` in the production Edge Config for the tenant matches this.
+2. Check the tenant's `customDomain` in `AVALANCHE_CENTERS` (`src/utilities/tenancy/avalancheCenters.ts`); there is no tenant field for it ([ADR 013](decisions/013-hardcoded-tenant-lookup.md)). Routing ignores a leading `www.`, but canonical links, the subdomain redirect and `next/image` use the value as written, so it must be the host the site is served from rather than the one Vercel redirects (e.g. `www.deathvalleyavalanchecenter.com`, or the bare `nwac.us`). If it still holds a `<slug>.avy-fx.org` placeholder or the other form, fix it and ship that with step 1's redeploy.
 3. Add this domain to our [list of domains](https://vercel.com/nwac/avy/settings/domains) for avy in Vercel.
 4. For domains not managed on Vercel, we'll need to coordinate with the avalanche center to set the appropriate DNS record in their DNS provider's console. Adding a non-Vercel-managed domain will display the records to add and once verified Vercel will automatically generate an SSL certificate. We should include the apex domain -> www. redirect for these custom domains.
 5. Add the tenant's custom domain to the list of authorized web analytics urls in PostHog under Settings -> Environment (/settings/environment#web-analytics-authorized-urls)
