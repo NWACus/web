@@ -1,9 +1,10 @@
 'use client'
 
 import type { GraphData } from '@/services/snowobs/graph'
-import type { UnitSystem } from '@/services/snowobs/metricUnits'
 import type { StationRef } from '@/services/snowobs/stationKey'
 import { stationKey } from '@/services/snowobs/stationKey'
+import type { LatestObservation } from '@/services/snowobs/tableHelpers'
+import type { StationUnits } from '@/services/snowobs/units'
 import type { StationPageSummary } from '@/services/stations/getStationPages'
 import { cn } from '@/utilities/ui'
 import { subHours } from 'date-fns'
@@ -13,17 +14,21 @@ import type { ReactNode } from 'react'
 import { useEffect, useMemo, useState } from 'react'
 import type { EditViewProps, GraphRange } from './EditViewDialog'
 import { CompareChips, CompareSelect, EditViewDialog, GraphRangePicker } from './EditViewDialog'
-import { buildChartOption } from './stationGraphOptions'
+import { buildChartOption, hasReadings } from './stationGraphOptions'
 import type { GraphPreset } from './stationGraphPresets'
-import { clampNegativeValues, convertGraphData, convertPreset } from './stationGraphUnits'
-import { customRangeBounds, DEFAULT_GRAPH_PERIOD } from './stationPeriods'
+import { presetFor } from './stationGraphPresets'
+import { clampNegativeValues } from './stationGraphUnits'
+import { TabsWithLatest } from './StationLatestObservation'
+import { customRangeBounds, DEFAULT_GRAPH_PERIOD, isPastRange } from './stationPeriods'
 import { StationViewBar } from './StationViewBar'
-import { UnitToggle, useUnitSystem } from './UnitToggle'
+import { UnitToggle, useStationUnits } from './UnitToggle'
 import { useChartArrangement } from './useChartArrangement'
 
 function ChartSkeleton() {
   return <div className="h-80 animate-pulse rounded-md bg-muted" />
 }
+
+const NO_DATA = 'No data reported for this period.'
 
 const EChart = dynamic(() => import('@/components/charts/EChart').then((m) => m.EChart), {
   ssr: false,
@@ -35,17 +40,24 @@ const CACHE_BUCKET_MS = 60 * 1000
 
 function graphWindow(range: GraphRange, timeZone: string): { from: Date; to: Date } {
   const now = new Date(Math.floor(Date.now() / CACHE_BUCKET_MS) * CACHE_BUCKET_MS)
-  if (!range.custom) return { from: subHours(now, range.period.hoursBack(now, timeZone)), to: now }
+  if (!range.custom) return { from: subHours(now, range.period.hours), to: now }
   const { from, to } = customRangeBounds(range.custom, timeZone, now)
   return { from, to: to ?? now }
 }
 
-function graphDataUrl(stations: StationRef[], variables: string[], from: Date, to: Date): string {
+function graphDataUrl(
+  stations: StationRef[],
+  variables: string[],
+  from: Date,
+  to: Date,
+  units: StationUnits,
+): string {
   const params = new URLSearchParams({
     stations: stations.map(stationKey).join(','),
     vars: variables.join(','),
     from: from.toISOString(),
     to: to.toISOString(),
+    units,
   })
   return `/weather/graph-data?${params.toString()}`
 }
@@ -57,17 +69,20 @@ function useGraphData(
   variables: string[],
   range: GraphRange,
   timeZone: string,
+  units: StationUnits,
+  unitsLoaded: boolean,
 ) {
   const [data, setData] = useState<GraphData | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
+    if (!unitsLoaded) return
     const { from, to } = graphWindow(range, timeZone)
     const controller = new AbortController()
     setError(null)
     setLoading(true)
-    fetch(graphDataUrl(stations, variables, from, to), { signal: controller.signal })
+    fetch(graphDataUrl(stations, variables, from, to, units), { signal: controller.signal })
       .then((res) => (res.ok ? res.json() : Promise.reject(new Error(`HTTP ${res.status}`))))
       .then(setData)
       .catch((err: unknown) => {
@@ -77,7 +92,7 @@ function useGraphData(
         if (!controller.signal.aborted) setLoading(false)
       })
     return () => controller.abort()
-  }, [stations, variables, range, timeZone])
+  }, [stations, variables, range, timeZone, units, unitsLoaded])
 
   return { data, error, loading }
 }
@@ -97,26 +112,32 @@ function PresetChart({
   preset,
   data,
   primaryKeys,
-  unitSystem,
 }: {
   preset: GraphPreset
   data: GraphData
   primaryKeys: string[]
-  unitSystem: UnitSystem
 }) {
   const presetData = useMemo(() => {
     const filtered = {
       ...data,
       series: data.series.filter((s) => preset.variables.includes(s.variable)),
     }
-    const clamped = preset.allowNegative ? filtered : clampNegativeValues(filtered)
-    return convertGraphData(clamped, unitSystem)
-  }, [data, preset, unitSystem])
+    return preset.allowNegative ? filtered : clampNegativeValues(filtered)
+  }, [data, preset])
   const option = useMemo(
-    () => buildChartOption(presetData, convertPreset(preset, unitSystem), primaryKeys),
-    [presetData, preset, unitSystem, primaryKeys],
+    () => buildChartOption(presetData, presetFor(preset, presetData.series[0]?.unit), primaryKeys),
+    [presetData, preset, primaryKeys],
   )
-  return <EChart option={option} group="station-graphs" />
+  return (
+    <div className="relative">
+      <EChart option={option} group="station-graphs" />
+      {!presetData.series.some(hasReadings) && (
+        <p className="pointer-events-none absolute inset-0 flex items-center justify-center text-muted-foreground">
+          {NO_DATA}
+        </p>
+      )}
+    </div>
+  )
 }
 
 function emptyPresetKeys(data: GraphData | null, presets: GraphPreset[]): Set<string> {
@@ -132,7 +153,6 @@ function GraphsCharts({
   data,
   error,
   loading,
-  unitSystem,
 }: {
   presets: GraphPreset[]
   primaryKeys: string[]
@@ -140,7 +160,6 @@ function GraphsCharts({
   data: GraphData | null
   error: string | null
   loading: boolean
-  unitSystem: UnitSystem
 }) {
   if (error) {
     return <p className="text-sm text-muted-foreground">{`Couldn't load station data: ${error}`}</p>
@@ -149,7 +168,7 @@ function GraphsCharts({
     return presets.map((preset) => <ChartSkeleton key={preset.key} />)
   }
   if (data.series.length === 0) {
-    return <p className="text-muted-foreground">No data reported for this period.</p>
+    return <p className="text-muted-foreground">{NO_DATA}</p>
   }
   return (
     <ChartFrame loading={loading}>
@@ -165,12 +184,7 @@ function GraphsCharts({
             >
               <X className="h-4 w-4" />
             </button>
-            <PresetChart
-              preset={preset}
-              data={data}
-              primaryKeys={primaryKeys}
-              unitSystem={unitSystem}
-            />
+            <PresetChart preset={preset} data={data} primaryKeys={primaryKeys} />
           </div>
         ))}
       </div>
@@ -180,13 +194,22 @@ function GraphsCharts({
 
 // On small screens the toolbar collapses to the Edit graphs button (plus any
 // compare chips); the dialog then hosts the period/units/compare controls.
-function GraphsToolbar(props: EditViewProps & { tabs?: ReactNode }) {
+function GraphsToolbar({
+  latest,
+  ...props
+}: EditViewProps & { tabs?: ReactNode; latest: LatestObservation | null }) {
   const { compareSlugs, onCompareChange } = props
   return (
     <StationViewBar>
-      {props.tabs}
+      <TabsWithLatest tabs={props.tabs} latest={latest} />
       <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-4">
         <div className="hidden sm:contents">
+          <GraphRangePicker
+            value={props.graphRange}
+            onChange={props.onRangeChange}
+            timeZone={props.timeZone}
+            align="start"
+          />
           <CompareSelect
             pages={props.pages}
             currentSlug={props.currentSlug}
@@ -203,19 +226,30 @@ function GraphsToolbar(props: EditViewProps & { tabs?: ReactNode }) {
             />
           </div>
         )}
-        <div className="hidden sm:contents">
-          <GraphRangePicker
-            value={props.graphRange}
-            onChange={props.onRangeChange}
-            timeZone={props.timeZone}
-            className="sm:ml-auto"
-          />
+        <div className="hidden sm:ml-auto sm:block">
           <UnitToggle unit={props.unitSystem} onChange={props.onUnitChange} />
         </div>
         <EditViewDialog {...props} />
       </div>
     </StationViewBar>
   )
+}
+
+const NO_OBSERVATION: LatestObservation = {
+  timezoneLabel: '',
+  latestObservation: null,
+  latestDisplay: null,
+}
+
+// The page's own stations, as on the table; a compared station's report doesn't speak for them.
+function newestObservation(data: GraphData, primaryKeys: string[]): LatestObservation {
+  return primaryKeys
+    .flatMap((key) => data.latest?.[key] ?? [])
+    .reduce(
+      (newest, next) =>
+        (next.latestObservation ?? 0) > (newest.latestObservation ?? 0) ? next : newest,
+      NO_OBSERVATION,
+    )
 }
 
 function combinedStations(
@@ -255,7 +289,7 @@ export function StationGraphs({
     custom: null,
   })
   const [compareSlugs, setCompareSlugs] = useState<string[]>([])
-  const [unitSystem, changeUnitSystem] = useUnitSystem()
+  const [unitSystem, changeStationUnits, unitsLoaded] = useStationUnits()
 
   const allStations = useMemo(
     () => combinedStations(stations, compareSlugs, pages),
@@ -267,11 +301,21 @@ export function StationGraphs({
     [presets],
   )
 
-  const { data, error, loading } = useGraphData(allStations, variables, graphRange, timeZone)
+  const { data, error, loading } = useGraphData(
+    allStations,
+    variables,
+    graphRange,
+    timeZone,
+    unitSystem,
+    unitsLoaded,
+  )
 
   const emptyKeys = useMemo(() => emptyPresetKeys(data, presets), [data, presets])
 
   const arrangement = useChartArrangement(presets, emptyKeys)
+
+  const latest =
+    data && !isPastRange(graphRange.custom, timeZone) ? newestObservation(data, primaryKeys) : null
 
   if (presets.length === 0) {
     return <p className="text-muted-foreground">This station has no graphable sensors.</p>
@@ -286,12 +330,13 @@ export function StationGraphs({
         onRangeChange={setGraphRange}
         timeZone={timeZone}
         unitSystem={unitSystem}
-        onUnitChange={changeUnitSystem}
+        onUnitChange={changeStationUnits}
         currentSlug={currentSlug}
         compareSlugs={compareSlugs}
         onCompareChange={setCompareSlugs}
         arrangement={arrangement}
         emptyKeys={emptyKeys}
+        latest={latest}
       />
       <GraphsCharts
         presets={presets}
@@ -300,7 +345,6 @@ export function StationGraphs({
         data={data}
         error={error}
         loading={loading}
-        unitSystem={unitSystem}
       />
     </div>
   )

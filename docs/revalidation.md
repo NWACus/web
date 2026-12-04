@@ -125,6 +125,22 @@ Add three fields and one hook to any collection that needs reference tracking:
 - **Global data**: `getCachedGlobal()` with tags like `global_{slugName}`
 - **Routable collection data**: `getCachedDocument()` with tags like `{collection}_{slug}` (this isn't currently used very much since we need to make query documents based on center + slug typically -- might be a good function to update as we go forward)
 - **Navigation data**: Cached with tenant-specific tags
+- **Center settings**: `getCenterSettings()` holds a center's settings and tenant for the layout, header, footer and native product flags. See [Center settings](#center-settings)
+
+### Center settings
+
+Every render needs the center's settings, so `getCenterSettings` serves them from one entry tagged `settings-{center}`. The entry embeds other documents, so more than a settings save has to clear it:
+
+- **Settings and tenant saves** clear it from their own hooks.
+- **Media, forms and pages** that settings point at (logo, icon, banner, USFS logo, footer form, terms, privacy) clear it through `revalidateDocumentReferences`, which looks up the settings using the document. A delete clears the document's own center instead, because the settings row no longer points at it by then.
+
+The tag is also on every page rendered with the entry, so clearing it re-renders that center's pages. That is why unrelated media saves must not clear it.
+
+The key includes the deployment, so a migration that changes settings takes effect on release without a save.
+
+**🧑‍💻 Code to update**: a new relationship on Settings needs an entry in `SETTINGS_REFERENCE_FIELDS` in `revalidateCenterSettings.ts`.
+
+Page, post and event bodies are deliberately not cached this way. Their hourly regeneration is the fallback for references the tracking misses, and a tag-only entry would remove it.
 
 ### Never cache a miss
 
@@ -144,6 +160,7 @@ One exception: a cached function nested inside another cached function should le
 - **Sitemap data**: `{collection}-sitemap-{center}` (for routable collections)
 - **Forecast glossary**: `glossary`
 - **Navigation data**: `navigation-{center}`
+- **Center settings**: `settings-{center}`
 
 ## Context Controls
 
@@ -200,9 +217,22 @@ On-demand revalidation handles most cache invalidation. Time-based revalidation 
 
 - **All routable pages**: 3600 seconds (1 hour) as declared in the route's `revalidate` export
 
-Note that the declared value is a ceiling, not the effective one. Next takes the lowest `revalidate` of anything rendered on the page, and `Announcements` sits in `[center]/layout.tsx`, so `getActiveAnnouncements` and its 60 second interval pull every route under `/[center]` down to 60 seconds. That interval is load-bearing: announcements activate and expire on `startDate`/`endDate`, and no hook fires when the clock crosses them. `next build` prints the effective value per route in its Revalidate column.
+Note that the declared value is a ceiling, not the effective one. Next takes the lowest `revalidate` of anything rendered on the page, including a `fetch` or `unstable_cache` read in a shared layout. `next build` prints the effective value per route in its Revalidate column, and `.next/prerender-manifest.json` records it as `initialRevalidateSeconds`.
+
+Keep short-window reads out of `[center]/layout.tsx` for that reason. Announcements are the worked example: see [Announcements](#announcements).
 
 This interval only regenerates the HTML. It does not refresh anything behind `unstable_cache`, which is why a cached miss survives it indefinitely. See [Never cache a miss](#never-cache-a-miss).
+
+### Announcements
+
+Announcements start and end on `startDate` and `endDate`, and no hook fires when the clock crosses either, so the active list has to be re-read about once a minute. That read must stay out of `[center]/layout.tsx`: rendered there, its 60 second window became the window of every route under `/[center]`.
+
+So the browser reads them. `Announcements.client.tsx` fetches `/api/[center]/announcements` on mount. The route is cached per center like a page (`force-static`, `revalidate = 60`).
+
+- **Scheduled start or end**: shows within a minute. The browser also drops anything whose `endDate` has passed.
+- **Editor save or delete**: `revalidateAnnouncement` calls `revalidatePath` on the route, so on Vercel a save shows on the next request, and it rebuilds no pages. Under `next start` the purge does nothing and a save waits out the minute, because Next's file-system cache checks tags for pages and not for route handlers.
+
+The cost is that announcements need JavaScript and one extra request. A scheduler firing at each boundary would let the read move back to the server; #1125 — Scheduled publishing breaks on-demand revalidation: future-dated documents 404 until ISR fallback needs the same one.
 
 ### Best Practices
 

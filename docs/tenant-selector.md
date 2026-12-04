@@ -134,6 +134,13 @@ Single-document globals (not collections).
 
 ---
 
+### Web Analytics View (`/admin/analytics`)
+
+- [ ] The tenant selector should be visible and enabled (if user has multiple tenants)
+- [ ] Changing the tenant selector should reload the page with the selected center's analytics
+
+---
+
 ## Role-Based Test Cases
 
 ### Super Admin
@@ -179,6 +186,7 @@ Single-document globals (not collections).
 - [ ] **Invalid cookie value:** Cookie with non-existent tenant slug should fallback gracefully by auto-selecting first available tenant
 - [ ] **Cookie persistence:** Cookie survives browser close/reopen (1-year expiration)
 - [ ] **Cookie cleared:** Manually clearing cookie and revisiting admin should auto-select first available tenant
+- [ ] **Duplicate cookie:** With a second copy at another path (`document.cookie='payload-tenant=sac; path=/admin'` beside the normal one), reloading an admin page should leave one `payload-tenant` at `/`, keep the selected tenant, and make no `/api/tenants/` request
 
 ---
 

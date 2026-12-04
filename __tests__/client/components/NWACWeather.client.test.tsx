@@ -1,11 +1,12 @@
 import { IssuanceSwitch } from '@/components/NWACWeather/IssuanceSwitch.client'
 import { Overall, OverallSectionTabs, overallParts } from '@/components/NWACWeather/Overall'
-import { SnowLevelLegend, WindValue, levelFill } from '@/components/NWACWeather/Values'
-import { fmtQpf } from '@/services/nac/nwacWeatherFormat'
+import { SnowLevelLegend, WindValue, levelFill, windFill } from '@/components/NWACWeather/Values'
+import type { NWACWeatherIssuance } from '@/services/nac/model/nwacWeather'
+import { dayGroups, fmtQpf, hasSnowAmounts, precipPeriods } from '@/services/nac/nwacWeatherFormat'
 import { mapV3NWACWeatherForecastDay } from '@/services/nac/sources/v3/nwacWeatherMappers'
 import { nwacWeatherForecastsResponseSchema } from '@/services/nac/types/nwacWeatherSchemas'
 import '@testing-library/jest-dom'
-import { fireEvent, render, screen, within } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import fixture from '../../server/fixtures/nwac-weather-forecasts.json'
 
 const day = mapV3NWACWeatherForecastDay(nwacWeatherForecastsResponseSchema.parse(fixture))
@@ -17,7 +18,7 @@ describe('Overall', () => {
     render(<Overall parts={overallParts(afternoon)} />)
     for (const title of [
       'Precipitation and Snow (in)',
-      "5000' Temperatures (°F)",
+      "Temperatures @ 5000' (°F)",
       'Snow and Freezing Level (ft)',
       'Snow Levels (ft)',
       'Ridgeline Winds (mph)',
@@ -28,16 +29,18 @@ describe('Overall', () => {
     expect(screen.getAllByText('Hurricane Ridge').length).toBeGreaterThan(0)
     expect(screen.getAllByText('Olympics').length).toBeGreaterThan(0)
     // 53 / 47 °F for Olympics on Night 1, as entered.
-    const temps = screen.getByRole('region', { name: "5000' Temperatures (°F)" })
-    const olympics = within(temps).getByRole('rowheader', { name: 'Olympics' }).closest('tr')
-    expect(olympics).toHaveTextContent('53 / 47')
+    const temps = screen.getByRole('region', { name: "Temperatures @ 5000' (°F)" })
+    const [olympics] = within(temps)
+      .getAllByRole('rowheader', { name: 'Olympics' })
+      .map((label) => label.closest('tr'))
+    expect(olympics).toHaveTextContent('53° / 47°')
   })
 
   it('puts the weather summary beside the synopsis, then precipitation and snow, the zone links last, and links each zone to its forecast page', () => {
     render(
       <Overall
         parts={overallParts(afternoon)}
-        zonePaths={{ 1645: '/forecasts/avalanche/olympics#mountain-weather' }}
+        zonePaths={{ 1645: '/forecasts/avalanche/olympics' }}
       />,
     )
     const headings = screen.getAllByRole('heading').map((h) => h.textContent)
@@ -49,7 +52,7 @@ describe('Overall', () => {
       'href',
       '/forecasts/avalanche/olympics#mountain-weather',
     )
-    // The picked zone's summary links to its forecast too.
+    // The picked zone's summary links there too.
     const summary = screen.getByRole('region', { name: 'Weather Summary by Zone' })
     expect(
       within(summary).getByRole('link', {
@@ -93,8 +96,9 @@ describe('Overall', () => {
     const parts = within(wide)
       .getAllByRole('columnheader')
       .map((h) => h.textContent)
-      .filter((text) => text === 'Precip' || text === 'Snow')
-    expect(parts.slice(0, 2)).toEqual(['Precip', 'Snow'])
+      .filter((text) => text === 'Precip' || text === "Snow@ 5000'")
+    // Snow is labeled with the elevation it's forecast for.
+    expect(parts.slice(0, 2)).toEqual(['Precip', "Snow@ 5000'"])
     expect(within(wide).getByRole('columnheader', { name: 'Total' })).toBeInTheDocument()
     const row = within(wide).getByRole('rowheader', { name: 'Hurricane Ridge' }).closest('tr')
     // A WE and a snow cell per period, plus the total's two.
@@ -103,13 +107,12 @@ describe('Overall', () => {
 
   it('switches precipitation and snow between 12 and 24 hours', () => {
     render(<Overall parts={overallParts(afternoon)} />)
-    const twelve = screen.getByRole('button', { name: '12 hours' })
-    const twentyFour = screen.getByRole('button', { name: '24 hours' })
-    expect(twelve).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByRole('radio', { name: '12 hours' })).toHaveAttribute('aria-checked', 'true')
     expect(screen.queryByRole('columnheader', { name: 'Night + Day' })).toBeNull()
 
-    fireEvent.click(twentyFour)
-    expect(twentyFour).toHaveAttribute('aria-pressed', 'true')
+    fireEvent.click(screen.getByRole('radio', { name: '24 hours' }))
+    // The 24-hour table's own switch, in its corner, now shows.
+    expect(screen.getByRole('radio', { name: '24 hours' })).toHaveAttribute('aria-checked', 'true')
     // An afternoon issuance's nights pair with the days after them.
     expect(screen.getAllByRole('columnheader', { name: 'Night + Day' }).length).toBeGreaterThan(0)
   })
@@ -117,6 +120,88 @@ describe('Overall', () => {
   it('has no extended table on a morning issuance', () => {
     render(<Overall parts={overallParts(morning)} />)
     expect(screen.queryByRole('heading', { name: 'Snow Levels (ft)' })).toBeNull()
+  })
+})
+
+const DRY = { qpf: 0, slr: null }
+
+/** The afternoon issuance, every cell dry but those `wet` sets by station index and period index. */
+function withPrecip(wet: Record<string, { qpf: number; slr: number | null }>): NWACWeatherIssuance {
+  const periods = precipPeriods(afternoon)
+  const precip = Object.fromEntries(
+    afternoon.points.map((p, station) => [
+      p.code,
+      Object.fromEntries(
+        periods.map((period, i) => [
+          period.key,
+          { ...afternoon.precip[p.code]?.[period.key], ...(wet[`${station}:${i}`] ?? DRY) },
+        ]),
+      ),
+    ]),
+  )
+  return { ...afternoon, precip }
+}
+
+const stationCells = (table: HTMLElement, name: string) =>
+  Array.from(
+    within(table).getByRole('rowheader', { name }).closest('tr')?.querySelectorAll('td') ?? [],
+  ).map((td) => td.textContent)
+
+describe('hasSnowAmounts', () => {
+  it('is false when precipitation has no snow-to-liquid ratio anywhere', () => {
+    expect(hasSnowAmounts(withPrecip({ '0:0': { qpf: 0.25, slr: null } }))).toBe(false)
+  })
+
+  it('is true when any precipitation has a snow amount', () => {
+    const issuance = withPrecip({
+      '0:0': { qpf: 0.25, slr: null },
+      '1:0': { qpf: 0.5, slr: 10 },
+    })
+    expect(hasSnowAmounts(issuance)).toBe(true)
+  })
+
+  it('is true for a dry forecast', () => {
+    expect(hasSnowAmounts(withPrecip({}))).toBe(true)
+  })
+})
+
+describe('Overall precipitation without snow amounts', () => {
+  const first = afternoon.points[0].name
+  const second = afternoon.points[1].name
+
+  it('shows precipitation alone, by 12 or 24 hours: no snow columns, legend, or snow in the title', () => {
+    const parts = overallParts(withPrecip({ '0:0': { qpf: 0.25, slr: null } }))
+    render(<Overall parts={parts} />)
+    const region = () => screen.getByRole('region', { name: 'Precipitation (in)' })
+    const wide = () => within(region()).getAllByRole('table')[0]
+    expect(within(wide()).queryByRole('columnheader', { name: 'Snow' })).toBeNull()
+    expect(within(wide()).getByRole('columnheader', { name: /^Total/ })).toBeInTheDocument()
+    expect(stationCells(wide(), first)).toHaveLength(precipPeriods(afternoon).length + 1)
+    expect(screen.getAllByText(/doesn’t include snow amounts/).length).toBeGreaterThan(0)
+
+    fireEvent.click(within(region()).getByRole('radio', { name: '24 hours' }))
+
+    const cells = stationCells(wide(), first)
+    expect(cells).toHaveLength(dayGroups(precipPeriods(afternoon)).length + 1)
+    expect(cells[0]).toBe('0.25"')
+    expect(cells.at(-1)).toBe('0.25"')
+  })
+
+  it('names the section link Precipitation', () => {
+    const parts = overallParts(withPrecip({ '0:0': { qpf: 0.25, slr: null } }))
+    render(<OverallSectionTabs parts={parts} />)
+    expect(screen.getByRole('link', { name: 'Precipitation' })).toBeInTheDocument()
+  })
+
+  it('leaves a total unknown when some of its precipitation has no snow amount', () => {
+    const parts = overallParts(
+      withPrecip({ '0:0': { qpf: 0.25, slr: null }, '1:0': { qpf: 0.5, slr: 10 } }),
+    )
+    render(<Overall parts={parts} />)
+    const region = screen.getByRole('region', { name: 'Precipitation and Snow (in)' })
+    const [wide] = within(region).getAllByRole('table')
+    expect(stationCells(wide, first).slice(-2)).toEqual(['0.25"', '—'])
+    expect(stationCells(wide, second).at(-1)).not.toBe('—')
   })
 })
 
@@ -154,26 +239,67 @@ describe('Overall extended section', () => {
     expect(screen.queryByRole('heading', { name: 'Outlook' })).toBeNull()
     expect(screen.getByRole('heading', { name: 'Snow Levels (ft)' })).toBeInTheDocument()
   })
+
+  it('treats an outlook with no text, as the editor leaves it, as none', () => {
+    render(<Overall parts={overallParts({ ...afternoon, extendedOutlook: '<p></p>' })} />)
+    expect(screen.queryByRole('heading', { name: 'Outlook' })).toBeNull()
+    expect(screen.getByRole('heading', { name: 'Snow Levels (ft)' })).toBeInTheDocument()
+  })
 })
 
 describe('Overall table descriptions', () => {
-  it('explains each table, with a legend where its cells need one', () => {
+  const showButton = (table: string) => screen.getByRole('button', { name: `More about ${table}` })
+  it("shows each explanation's first line, with a legend where its cells need one", () => {
     render(<Overall parts={overallParts(afternoon)} />)
 
     // The main and extended snow level tables share their explanation.
-    expect(screen.getAllByText(/^The general snow level over each 6 hours/)).toHaveLength(2)
-    expect(screen.getByText(/^The high and low at 5000’ within each 12 hours/)).toBeInTheDocument()
-    expect(
-      screen.getByText(/^The average speed and direction over each 6 hours/),
-    ).toBeInTheDocument()
-    // The 12 and 24 hour tables both carry it; one is hidden.
-    expect(
-      screen.getAllByText(
-        /^Precipitation \(liquid, in\) and new snow by station; .* \(light, dry snow\)\.$/,
-      ),
-    ).toHaveLength(2)
-    expect(screen.getByText(/is the high \/ low$/)).toBeInTheDocument()
-    expect(screen.getByText('Points the way the wind blows')).toBeInTheDocument()
+    const levels = screen.getAllByText(/^The snow level forecast represents the general snow level/)
+    expect(levels).toHaveLength(2)
+    for (const text of [
+      ...levels,
+      screen.getByText(/^The high and low temperature at 5000’ over a 12 hr period/),
+      screen.getByText(/^Ridgeline winds represent the average wind speed/),
+      // The 12 and 24 hour tables both carry it.
+      ...screen.getAllByText(/^Precipitation: Water Equivalent \(WE\) .* presented in a range\.$/),
+    ]) {
+      expect(text).toHaveClass('truncate')
+    }
+    for (const button of screen.getAllByRole('button', { name: /^More about/ })) {
+      expect(button).toHaveAttribute('aria-expanded', 'false')
+    }
+    expect(screen.getByText('VAR: variable')).toBeVisible()
+  })
+
+  it('opens and closes each table’s description on its own', () => {
+    render(<Overall parts={overallParts(afternoon)} />)
+    const wind = showButton('Ridgeline Winds')
+    const description = screen.getByText(/^Ridgeline winds represent the average wind speed/)
+
+    fireEvent.click(wind)
+    expect(wind).toHaveAttribute('aria-expanded', 'true')
+    expect(wind).toHaveAccessibleName('Less about Ridgeline Winds')
+    expect(wind).toHaveAttribute('aria-controls', description.id)
+    expect(description).not.toHaveClass('truncate')
+    expect(screen.getByText(/^The high and low temperature/)).toHaveClass('truncate')
+
+    fireEvent.click(wind)
+    expect(wind).toHaveAttribute('aria-expanded', 'false')
+    expect(description).toHaveClass('truncate')
+  })
+
+  it('keeps the precipitation description open when switching to 24 hours', () => {
+    render(<Overall parts={overallParts(afternoon)} />)
+    const [precip12] = screen.getAllByRole('button', {
+      name: 'More about Precipitation and Snow',
+    })
+    fireEvent.click(precip12)
+    fireEvent.click(screen.getByRole('radio', { name: '24 hours' }))
+    // Only the 24-hour table's button is shown now, and it is open too.
+    const precip24 = screen.getByRole('button', {
+      name: 'Less about Precipitation and Snow',
+    })
+    expect(precip24).not.toBe(precip12)
+    expect(precip24).toHaveAttribute('aria-expanded', 'true')
   })
 })
 
@@ -181,11 +307,63 @@ describe('OverallSectionTabs', () => {
   it('links each section the issuance has', () => {
     render(<OverallSectionTabs parts={overallParts(afternoon)} />)
     const nav = screen.getByRole('navigation', { name: 'Forecast sections' })
-    expect(within(nav).getByRole('link', { name: 'Weather summary' })).toHaveAttribute(
+    expect(within(nav).getByRole('link', { name: 'Weather Summary by Zone' })).toHaveAttribute(
       'href',
       '#afternoon-sensible',
     )
     expect(within(nav).getByRole('link', { name: 'Extended' })).toBeInTheDocument()
+  })
+
+  it('scrolls smoothly for the click only', async () => {
+    render(<OverallSectionTabs parts={overallParts(afternoon)} />)
+    const { style } = document.documentElement
+    fireEvent.click(screen.getByRole('link', { name: 'Weather Summary by Zone' }))
+    expect(style.scrollBehavior).toBe('smooth')
+    await waitFor(() => expect(style.scrollBehavior).toBe(''))
+  })
+
+  it('jumps for a reader who prefers reduced motion', () => {
+    const matchMedia = jest.spyOn(window, 'matchMedia').mockImplementation((query) =>
+      Object.assign(new EventTarget(), {
+        matches: true,
+        media: query,
+        onchange: null,
+        addListener: jest.fn(),
+        removeListener: jest.fn(),
+      }),
+    )
+    render(<OverallSectionTabs parts={overallParts(afternoon)} />)
+    fireEvent.click(screen.getByRole('link', { name: 'Weather Summary by Zone' }))
+    expect(document.documentElement.style.scrollBehavior).toBe('')
+    matchMedia.mockRestore()
+  })
+
+  it.each([
+    ['side by side', 100, ["Temperatures @ 5000'", 'Ridgeline Winds']],
+    ['stacked', -400, ['Ridgeline Winds']],
+  ])('marks the sections at the top of the viewport when %s', (_, tempsTop, expected) => {
+    const tops: Record<string, number> = {
+      'afternoon-temps': tempsTop,
+      'afternoon-wind': 100,
+      'afternoon-extended': 900,
+    }
+    const headings = Object.entries(tops).map(([id, top]) => {
+      const el = document.createElement('h3')
+      el.id = id
+      el.getBoundingClientRect = () => new DOMRect(0, top, 0, 0)
+      document.body.append(el)
+      return el
+    })
+    const shown = jest
+      .spyOn(HTMLElement.prototype, 'offsetParent', 'get')
+      .mockReturnValue(document.body)
+    render(<OverallSectionTabs parts={overallParts(afternoon)} />)
+
+    const current = screen.getAllByRole('link').filter((l) => l.hasAttribute('aria-current'))
+    expect(current.map((l) => l.textContent)).toEqual(expected)
+
+    shown.mockRestore()
+    headings.forEach((h) => h.remove())
   })
 
   it('leaves out Extended on a morning issuance', () => {
@@ -232,6 +410,20 @@ describe('IssuanceSwitch with a heading', () => {
     expect(screen.getByText('AM body')).toBeVisible()
     expect(screen.getByText('PM body')).not.toBeVisible()
   })
+
+  it('tags no issuance Latest on a past date', () => {
+    render(
+      <IssuanceSwitch
+        heading={<h1>Mountain Weather</h1>}
+        latest={false}
+        panels={[
+          { key: 'pm', label: 'Afternoon', time: '3:03 PM', content: 'PM body' },
+          { key: 'am', label: 'Morning', time: '7:00 AM', content: 'AM body' },
+        ]}
+      />,
+    )
+    expect(screen.queryByText('Latest')).toBeNull()
+  })
 })
 
 describe('IssuanceSwitch anchors', () => {
@@ -259,15 +451,85 @@ describe('levelFill', () => {
     expect(levelFill(4500)).toContain('bg-emerald-50')
     expect(levelFill(5500)).toContain('bg-stone-100')
     expect(levelFill(6500)).toContain('bg-yellow-50')
-    expect(levelFill(8000)).toContain('bg-orange-200')
-    expect(levelFill(10500)).toContain('bg-red-300')
+    expect(levelFill(8000)).toContain('bg-orange-100')
+    expect(levelFill(10500)).toContain('bg-red-200')
+  })
+})
+
+describe('the paired temperature and wind tables', () => {
+  it('shows a phone every date of the temperatures, with no date switch', () => {
+    render(<Overall parts={overallParts(afternoon)} />)
+    const temps = screen.getByRole('region', { name: "Temperatures @ 5000' (°F)" })
+    expect(within(temps).queryByRole('tab')).not.toBeInTheDocument()
+  })
+
+  it('shows a phone one date of a table at a time', () => {
+    render(<Overall parts={overallParts(afternoon)} />)
+    const wind = screen.getByRole('region', { name: 'Ridgeline Winds (mph)' })
+    const [first, second] = within(wind).getAllByRole('tab')
+    expect(first).toHaveAttribute('aria-selected', 'true')
+    expect(within(wind).getAllByRole('tabpanel')).toHaveLength(1)
+    fireEvent.click(second)
+    expect(second).toHaveAttribute('aria-selected', 'true')
+    expect(within(wind).getByRole('tabpanel')).toHaveAttribute('aria-labelledby', second.id)
+  })
+
+  it('keeps the picked date when a phone switches the precipitation to 24 hours', () => {
+    render(<Overall parts={overallParts(afternoon)} />)
+    const picked = () =>
+      within(screen.getByRole('region', { name: /^Precipitation and Snow/ })).getByRole('tab', {
+        selected: true,
+      })
+    const tabs = within(screen.getByRole('region', { name: /^Precipitation and Snow/ }))
+    fireEvent.click(tabs.getAllByRole('tab')[1])
+    const second = picked().textContent
+
+    fireEvent.click(screen.getByRole('radio', { name: '24 hours' }))
+
+    // The 24-hour dates are ranges: the first one covering the picked date is kept.
+    const date24 = picked().textContent
+    expect(date24).not.toBe(second)
+    expect(date24).toContain(second)
+
+    fireEvent.click(screen.getByRole('radio', { name: '12 hours' }))
+    // Back to 12 hours: the range's last date.
+    expect(picked().textContent).toBe(date24?.split(' – ').at(-1))
+  })
+
+  it("shortens the precipitation tabs' dates, keeping the full ones for screen readers", () => {
+    render(<Overall parts={overallParts(afternoon)} />)
+    const region = screen.getByRole('region', { name: /^Precipitation and Snow/ })
+    const tabs = within(region).getAllByRole('tab')
+
+    expect(tabs[0].textContent).toMatch(/^\w{3} \w{3} \d+$/)
+    expect(tabs[0].querySelector('.sr-only')).toHaveTextContent(/^\w{3}$/)
+    expect(tabs.at(-1)).toHaveTextContent('Total')
+  })
+})
+
+describe('windFill', () => {
+  it('shades wind by its strength, and leaves calm and missing wind alone', () => {
+    expect(windFill(8)).toContain('bg-[#f8f7ff]')
+    expect(windFill(12)).toBe(windFill(15))
+    expect(windFill(30)).toContain('bg-[#cdbffd]')
+    expect(windFill(60)).toContain('bg-[#a78bfa]')
+    expect(windFill(3)).toBeUndefined()
+    expect(windFill(null)).toBeUndefined()
   })
 })
 
 describe('WindValue', () => {
-  it("reads the forecasters' calm band as Calm alone, as 0 does", () => {
+  it('keeps the wording for screen readers in a compact cell', () => {
+    render(<WindValue cell={{ dir: 'W', speed: 20 }} compact />)
+    expect(screen.getByText('Moderate')).toHaveClass('sr-only')
+  })
+
+  it("reads the forecasters' calm band as Calm with the direction in front, as 0 does", () => {
     const { container } = render(<WindValue cell={{ dir: 'S', speed: 3 }} />)
-    expect(container).toHaveTextContent(/^Calm$/)
+    expect(container).toHaveTextContent(/^S Calm$/)
+    expect(render(<WindValue cell={{ dir: null, speed: 0 }} />).container).toHaveTextContent(
+      /^Calm$/,
+    )
   })
 })
 

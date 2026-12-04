@@ -89,7 +89,7 @@ _Also called_: A3 course
 _Avoid_: Event (a Course is not an Event, despite some legacy "event" wording in the Courses config)
 
 **Course Type**:
-The kind of A3 course a Course is, from a fixed national set (e.g. Rec 1, Rec 2, Pro 1, Rescue, Level 1 + Rescue Combined). Not editable per Provider or per Avalanche Center. Level 1/2 + Rescue Combined are Course Types of their own, but a Rec 1 or Rec 2 Course may also cover Avalanche Rescue and say so in its title.
+The kind of A3 course a Course is, from a fixed national set (e.g. Rec 1, Rec 2, Pro 1, Rescue). Not editable per Provider or per Avalanche Center. A Rec 1 or Rec 2 Course may also cover Avalanche Rescue and say so in its title.
 
 **Approved Course Types**:
 The Course Types a Provider is accredited to offer, granted only by a Provider Manager. A Course's Course Type must be one of its Provider's Approved Course Types.
@@ -196,6 +196,10 @@ The per-Tenant × per-Product `nativeProducts` checkbox in Settings that decides
 **Capability flag** (`platforms.*`):
 A per-center boolean from the NAC capability feed — `forecasts`, `warnings`, `stations`, `obs`, `weather` — declaring whether a center _has_ that product at all. Read-only to AvyWeb and evaluated **above** the Rollout flag: no capability, no page, whatever Settings says.
 _Note_: NWAC's `weather` is `false` — NWAC authors mountain weather in its own system rather than in AFP.
+
+**Tracked Variable**:
+A kind of weather-station reading (air temperature, hourly precipitation, pressure…) as a center configures it in SnowObs: its display name, its unit in default, English and metric, and how many decimals it keeps. That configuration decides what readers see — AvyWeb shows readings as SnowObs sends them rather than converting or re-rounding.
+_Avoid_: sensor, column mapping, variable mapping
 
 **Mountain Weather Forecast (MWF)**:
 NWAC's in-house mountain weather product, migrating out of a legacy app into the AFP's `products-api`. Served exclusively by dedicated `/mwf/*` endpoints, so unlike every other Product it has no legacy v2 equivalent to fall back to — "default to v2" is a per-Product default, not an invariant. AvyWeb renders it natively for NWAC behind NWAC's `weather` Rollout flag, which otherwise has nothing to gate there.

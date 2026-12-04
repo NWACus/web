@@ -14,6 +14,7 @@ import { Documents } from '@/collections/Documents'
 import { EventGroups } from '@/collections/EventGroups'
 import { Events } from '@/collections/Events'
 import { EventTags } from '@/collections/EventTags'
+import { folders } from '@/collections/Folders'
 import { Galleries } from '@/collections/Galleries'
 import { GlobalRoleAssignments } from '@/collections/GlobalRoleAssignments'
 import { GlobalRoles } from '@/collections/GlobalRoles'
@@ -47,6 +48,7 @@ import { getTenantSubdomainUrls } from '@/utilities/tenancy/getTenantSubdomainUr
 import { Courses } from './collections/Courses'
 import { Providers } from './collections/Providers'
 import { A3Management } from './globals/A3Management/config'
+import { analyticsEndpoint, analyticsEstimateEndpoint } from './services/posthog/analyticsEndpoint'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -57,6 +59,7 @@ export default buildConfig({
   admin: {
     components: {
       beforeNavLinks: ['@/components/TenantSelector/TenantSelector'],
+      afterNavLinks: ['@/components/AnalyticsNavLink.client#AnalyticsNavLink'],
       providers: [
         {
           clientProps: {
@@ -94,6 +97,10 @@ export default buildConfig({
         'embed-generator': {
           Component: '@/views/EmbedGenerator#EmbedGenerator',
           path: '/embed-generator',
+        },
+        analytics: {
+          Component: '@/views/Analytics#Analytics',
+          path: '/analytics',
         },
       },
     },
@@ -203,7 +210,9 @@ export default buildConfig({
     Boolean,
   ),
   csrf: [getURL(), ...getTenantSubdomainUrls(), ...getProductionTenantUrls()].filter(Boolean),
+  folders,
   globals: [NACWidgetsConfig, DiagnosticsConfig, A3Management],
+  endpoints: [analyticsEndpoint, analyticsEstimateEndpoint],
   graphQL: {
     disable: true,
   },

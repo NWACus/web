@@ -4,6 +4,7 @@ import { unstable_cache } from 'next/cache'
 import { getPayload } from 'payload'
 import * as qs from 'qs-esm'
 import { currentElevationDanger, type ArchiveProductSummary } from './archiveDates'
+import { normalizeCenterSlug } from './centerSlug'
 import { afpApiHost, nacApiHost } from './hosts'
 import type { ProductLookup } from './model/forecast'
 import {
@@ -24,9 +25,6 @@ import {
   type CombinedObsZone,
 } from './types/schemas'
 import { zoneSlugFromUrl } from './zoneSlug'
-
-// DVAC shares NWAC's upstream data, so map its slug to nwac for all NAC/AFP lookups.
-const normalizeCenterSlug = (centerSlug: string) => (centerSlug === 'dvac' ? 'nwac' : centerSlug)
 
 /**
  * Log an upstream failure without letting the logging become the failure.
@@ -283,8 +281,11 @@ export function mapLayerCacheTag(centerSlug: string, day?: string): string {
   return `map-layer:${center}:${day ?? 'current'}`
 }
 
-/** How long a live map layer is cached. Forecasts publish roughly daily. */
-const MAP_LAYER_CACHE_SECONDS = 30 * 60
+/**
+ * How long a live map layer is cached, matching the native forecast fetch. On a widget center
+ * nothing purges it, so this bounds how long a link preview can miss a newly published rating.
+ */
+const MAP_LAYER_CACHE_SECONDS = 300
 /** A past day's ratings can no longer change, so hold them for a day. */
 const DATED_MAP_LAYER_CACHE_SECONDS = 24 * 60 * 60
 

@@ -5,6 +5,7 @@ import type {
   NWACWeatherGrid,
   NWACWeatherIssuance,
   NWACWeatherPeriod,
+  NWACWeatherPrecipCell,
 } from './model/nwacWeather'
 
 export const DASH = '—'
@@ -32,10 +33,19 @@ export function levelKind(
   return wet ? 'snow' : 'freezing'
 }
 
-/** New snow in inches from water equivalent and snow-to-liquid ratio (density 10 → 10:1). */
-export function deriveSnow(qpf: number | null | undefined, density: number | null | undefined) {
-  if (qpf == null || density == null || density <= 0) return null
-  return Math.round(((qpf * 100) / density) * 10) / 10
+/**
+ * New snow in inches from water equivalent and snow-to-liquid ratio (slr 12 → 12:1). A dry period
+ * (qpf 0, which needs no ratio) and the rain marker (slr 0) both derive 0, not "not forecast".
+ */
+export function deriveSnow(qpf: number | null | undefined, slr: number | null | undefined) {
+  if (qpf === 0) return 0
+  if (qpf == null || slr == null || slr < 0) return null
+  return Math.round(qpf * slr * 10) / 10
+}
+
+/** Precipitation with no snow amount: anything summed or averaged over it is unknown too. */
+export function isSnowUnknown(cell: NWACWeatherPrecipCell | undefined) {
+  return (cell?.qpf ?? 0) > 0 && deriveSnow(cell?.qpf, cell?.slr) == null
 }
 
 /**
@@ -59,12 +69,6 @@ export function fmtQpf(qpf: number | null | undefined): string {
   if (qpf == null) return DASH
   if (qpf <= 0) return '0'
   return `${qpf}"`
-}
-
-export function fmtWind(cell: { dir: string | null; speed: number | null } | undefined) {
-  if (cell?.speed == null) return DASH
-  if (cell.speed === 0) return 'Calm'
-  return `${cell.dir ?? ''} ${cell.speed}`.trim()
 }
 
 /** Each band's top forecast speed (mph), the range the public reads and its sensible wording. */
@@ -164,6 +168,17 @@ export function precipPeriods(issuance: NWACWeatherIssuance): NWACWeatherPeriod[
   return issuance.periods.filter((p) => p.precip)
 }
 
+/**
+ * False when precipitation is forecast but none of it has a snow amount: older forecasts never
+ * computed one. An issuance with no precipitation can't tell, and its zeros are true either way.
+ */
+export function hasSnowAmounts(issuance: NWACWeatherIssuance): boolean {
+  const wet = precipPeriods(issuance)
+    .flatMap((period) => issuance.points.map((p) => issuance.precip[p.code]?.[period.key]))
+    .filter((cell) => (cell?.qpf ?? 0) > 0)
+  return wet.length === 0 || !wet.every(isSnowUnknown)
+}
+
 /** The 6h blocks with a value for any zone, else the whole window; the wire doesn't say. */
 export function blocksWithData<Cell>(
   issuance: NWACWeatherIssuance,
@@ -199,6 +214,32 @@ export function tempPeriods(issuance: NWACWeatherIssuance): NWACWeatherPeriod[] 
 const DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 
+const HOUR_MS = 60 * 60 * 1000
+
+/**
+ * The local hours a 12h period's precipitation and snow cover, "4 am–4 pm PST": the model's
+ * 12Z–00Z day and 00Z–12Z night, which are 5 to 5 in PDT and don't match the 6 to 6 periods.
+ */
+export function precipHours(
+  period: Pick<NWACWeatherPeriod, 'kind' | 'date'>,
+  timezone: string,
+): string {
+  const [y, m, d] = period.date.split('-').map(Number)
+  const start = period.kind === 'day' ? Date.UTC(y, m - 1, d, 12) : Date.UTC(y, m - 1, d + 1)
+  const hour = new Intl.DateTimeFormat('en-US', { timeZone: timezone, hour: 'numeric' })
+  const zone = new Intl.DateTimeFormat('en-US', { timeZone: timezone, timeZoneName: 'short' })
+    .formatToParts(start)
+    .find((part) => part.type === 'timeZoneName')?.value
+  // "4 AM" → "4 am", the site's style for times of day.
+  const fmt = (ms: number) => hour.format(ms).toLowerCase()
+  return `${fmt(start)}–${fmt(start + 12 * HOUR_MS)}${zone ? ` ${zone}` : ''}`
+}
+
+/** The hours a run of 12h periods covers, "36 hrs"; null for none. */
+export function hoursCovered(periods: unknown[]): string | null {
+  return periods.length ? `${periods.length * 12} hrs` : null
+}
+
 /** "Mon Sep 14" for a `YYYY-MM-DD` calendar date. */
 export function fmtCalendarDate(ymd: string): string {
   const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(ymd)
@@ -227,6 +268,15 @@ export function sensibleSlots(issuance: NWACWeatherIssuance) {
     label: i === 0 && firstIsNight ? 'Tonight' : s.label,
     date: dates[i]?.date ?? null,
   }))
+}
+
+/**
+ * The sensible text's two slots are the issuance's first two half-days: Today and Tonight on a
+ * morning, Tonight and Tomorrow on an afternoon. The slot holding `periodKey`'s text, if any.
+ */
+export function sensibleSlotFor(issuance: NWACWeatherIssuance, periodKey: string): string | null {
+  const index = issuance.periods.findIndex((p) => p.key === periodKey)
+  return SENSIBLE_SLOTS[index]?.key ?? null
 }
 
 export function issuanceLabel(type: NWACWeatherIssuance['type']): string {
@@ -299,14 +349,14 @@ export function snowTier(snow: number | null | undefined): number | null {
   return 3
 }
 
-/** One point's snow for one period, from its water amount and density. */
+/** One point's snow for one period, from its water amount and ratio. */
 export function pointSnow(
   issuance: NWACWeatherIssuance,
   pointCode: string,
   periodKey: string,
 ): number | null {
   const cell = issuance.precip[pointCode]?.[periodKey]
-  return deriveSnow(cell?.qpf, cell?.density)
+  return deriveSnow(cell?.qpf, cell?.slr)
 }
 
 /** The points that forecast a zone's snow, in the issuance's order. */
@@ -319,7 +369,9 @@ export function zoneSnow(
   zoneId: string,
   periodKey: string,
 ): number | null {
-  const snows = zonePoints(issuance, zoneId)
+  const points = zonePoints(issuance, zoneId)
+  if (points.some((p) => isSnowUnknown(issuance.precip[p.code]?.[periodKey]))) return null
+  const snows = points
     .map((p) => pointSnow(issuance, p.code, periodKey))
     .filter((s): s is number => s != null)
   if (snows.length === 0) return null
