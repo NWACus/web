@@ -28,7 +28,7 @@ sig = "9af7916a93a6f2e5"
 [[bindings]]
 doc = "CLAUDE.md"
 target = "docs/decisions/011-incremental-static-regeneration.md"
-sig = "2a1b7a7dac63c873"
+sig = "871de66754582d1b"
 
 [[bindings]]
 doc = "CLAUDE.md"
@@ -48,7 +48,7 @@ sig = "82d1359c10cc2a6a"
 [[bindings]]
 doc = "CLAUDE.md"
 target = "docs/decisions/README.md"
-sig = "0459c5082793c9ae"
+sig = "22c6376371fa5359"
 
 [[bindings]]
 doc = "CLAUDE.md"
@@ -58,7 +58,7 @@ sig = "592eed5d59dd9856"
 [[bindings]]
 doc = "CLAUDE.md"
 target = "docs/events-and-courses.md"
-sig = "32af2a1b97ba3d53"
+sig = "9f9514b2e1fdc77d"
 
 [[bindings]]
 doc = "CLAUDE.md"
@@ -78,7 +78,7 @@ sig = "d9ee416f159571ab"
 [[bindings]]
 doc = "CLAUDE.md"
 target = "docs/revalidation.md"
-sig = "69381753d34136f7"
+sig = "f3bd911550cba475"
 
 [[bindings]]
 doc = "CLAUDE.md"
@@ -344,6 +344,11 @@ sig = "66cf68646e5cec97"
 doc = "docs/admin-analytics.md"
 target = "src/views/Analytics/useReport.ts"
 sig = "842a5624ba3c131c"
+
+[[bindings]]
+doc = "docs/afp-products/architecture.md"
+target = "__tests__/e2e/afp-products/rebuild-cadence.e2e.spec.ts"
+sig = "202ade18949650ac"
 
 [[bindings]]
 doc = "docs/afp-products/architecture.md"
@@ -918,7 +923,7 @@ sig = "93856d4c3ca3e5cd"
 [[bindings]]
 doc = "docs/coding-guide.md"
 target = "src/app/(frontend)/[center]/blog/[slug]/page.tsx"
-sig = "7a63c35c0da636bb"
+sig = "0e75a2cb2892ef7b"
 
 [[bindings]]
 doc = "docs/coding-guide.md"
@@ -1027,8 +1032,43 @@ sig = "245b56078055381e"
 
 [[bindings]]
 doc = "docs/decisions/011-incremental-static-regeneration.md"
+target = "src/app/(frontend)/[center]/[...segments]/page.tsx"
+sig = "a1e532c10101e3d0"
+
+[[bindings]]
+doc = "docs/decisions/011-incremental-static-regeneration.md"
+target = "src/app/(frontend)/[center]/[slug]/page.tsx"
+sig = "011a1e8427c31d82"
+
+[[bindings]]
+doc = "docs/decisions/011-incremental-static-regeneration.md"
+target = "src/app/(frontend)/[center]/blog/[slug]/page.tsx"
+sig = "0e75a2cb2892ef7b"
+
+[[bindings]]
+doc = "docs/decisions/011-incremental-static-regeneration.md"
+target = "src/app/(frontend)/[center]/events/[slug]/page.tsx"
+sig = "77bfc11fc9702397"
+
+[[bindings]]
+doc = "docs/decisions/011-incremental-static-regeneration.md"
+target = "src/app/(frontend)/[center]/page.tsx"
+sig = "cc17615fb1982ab6"
+
+[[bindings]]
+doc = "docs/decisions/011-incremental-static-regeneration.md"
+target = "src/blocks/Sponsors/components/index.tsx"
+sig = "168b841a2c07412b"
+
+[[bindings]]
+doc = "docs/decisions/011-incremental-static-regeneration.md"
 target = "src/collections/Biographies/hooks/revalidateBiography.ts"
 sig = "b920b03ac8fd82e9"
+
+[[bindings]]
+doc = "docs/decisions/011-incremental-static-regeneration.md"
+target = "src/providers/RenderedAtProvider.tsx"
+sig = "73d9d790817c01fb"
 
 [[bindings]]
 doc = "docs/decisions/011-incremental-static-regeneration.md"
@@ -1037,8 +1077,23 @@ sig = "4ac8868f8d8d2ba3"
 
 [[bindings]]
 doc = "docs/decisions/011-incremental-static-regeneration.md"
+target = "src/utilities/publishedFilter.ts"
+sig = "e56ed71938bffe73"
+
+[[bindings]]
+doc = "docs/decisions/011-incremental-static-regeneration.md"
+target = "src/utilities/rebuildSoon.ts"
+sig = "14f07397f9e0f3d5"
+
+[[bindings]]
+doc = "docs/decisions/011-incremental-static-regeneration.md"
 target = "src/utilities/revalidateDocument.ts"
 sig = "6f8054bf1acd2807"
+
+[[bindings]]
+doc = "docs/decisions/011-incremental-static-regeneration.md"
+target = "src/utilities/useEventTiming.ts"
+sig = "2d69188e0e520dee"
 
 [[bindings]]
 doc = "docs/decisions/012-non-rbac-access-patterns.md"
@@ -1722,6 +1777,11 @@ sig = "0d020dacb9c763f8"
 
 [[bindings]]
 doc = "docs/events-and-courses.md"
+target = "src/app/(frontend)/[center]/events/[slug]/page.tsx"
+sig = "77bfc11fc9702397"
+
+[[bindings]]
+doc = "docs/events-and-courses.md"
 target = "src/app/(frontend)/[center]/events/page.tsx"
 sig = "80a5090d611013d0"
 
@@ -1789,6 +1849,11 @@ sig = "9ff88321b54164e7"
 doc = "docs/events-and-courses.md"
 target = "src/components/EventPreview/LocationPopover.tsx"
 sig = "d1db39fc498441a7"
+
+[[bindings]]
+doc = "docs/events-and-courses.md"
+target = "src/components/EventRegistration.tsx"
+sig = "888b54f8090946dd"
 
 [[bindings]]
 doc = "docs/events-and-courses.md"
@@ -2043,7 +2108,7 @@ sig = "8b1d5aafca5bcb3c"
 [[bindings]]
 doc = "docs/onboarding.md"
 target = "src/app/(frontend)/[center]/layout.tsx"
-sig = "a2a36c554db132eb"
+sig = "79d2edbc133b14b9"
 
 [[bindings]]
 doc = "docs/onboarding.md"
@@ -2088,7 +2153,7 @@ sig = "f8b4544cf095ed7f"
 [[bindings]]
 doc = "docs/onboarding.md"
 target = "src/components/Header/Header.tsx"
-sig = "95084f0eff47e7a7"
+sig = "bd9ddb9add1877e7"
 
 [[bindings]]
 doc = "docs/onboarding.md"
@@ -2127,8 +2192,33 @@ sig = "57977783926aa724"
 
 [[bindings]]
 doc = "docs/revalidation.md"
+target = "src/app/(frontend)/[center]/[...segments]/page.tsx"
+sig = "a1e532c10101e3d0"
+
+[[bindings]]
+doc = "docs/revalidation.md"
+target = "src/app/(frontend)/[center]/[slug]/page.tsx"
+sig = "011a1e8427c31d82"
+
+[[bindings]]
+doc = "docs/revalidation.md"
+target = "src/app/(frontend)/[center]/blog/[slug]/page.tsx"
+sig = "0e75a2cb2892ef7b"
+
+[[bindings]]
+doc = "docs/revalidation.md"
+target = "src/app/(frontend)/[center]/events/[slug]/page.tsx"
+sig = "77bfc11fc9702397"
+
+[[bindings]]
+doc = "docs/revalidation.md"
+target = "src/app/(frontend)/[center]/layout.tsx"
+sig = "79d2edbc133b14b9"
+
+[[bindings]]
+doc = "docs/revalidation.md"
 target = "src/app/(frontend)/[center]/page.tsx"
-sig = "5bf7e996f783be66"
+sig = "cc17615fb1982ab6"
 
 [[bindings]]
 doc = "docs/revalidation.md"
@@ -2193,12 +2283,17 @@ sig = "e6cf116c6510d7a3"
 [[bindings]]
 doc = "docs/revalidation.md"
 target = "src/components/Header/Header.tsx"
-sig = "95084f0eff47e7a7"
+sig = "bd9ddb9add1877e7"
 
 [[bindings]]
 doc = "docs/revalidation.md"
 target = "src/components/Header/utils.ts"
-sig = "be7f5d9a0b5a03d1"
+sig = "365e630c76db975f"
+
+[[bindings]]
+doc = "docs/revalidation.md"
+target = "src/components/PostPreviewSmallRow.tsx"
+sig = "f7ec6d38604affee"
 
 [[bindings]]
 doc = "docs/revalidation.md"
@@ -2209,6 +2304,11 @@ sig = "e67c282176cb5fe1"
 doc = "docs/revalidation.md"
 target = "src/hooks/populateDocumentReferences.ts"
 sig = "d9898d506a06cf2e"
+
+[[bindings]]
+doc = "docs/revalidation.md"
+target = "src/providers/RenderedAtProvider.tsx"
+sig = "73d9d790817c01fb"
 
 [[bindings]]
 doc = "docs/revalidation.md"
@@ -2242,6 +2342,11 @@ sig = "d08bd35888f4d468"
 
 [[bindings]]
 doc = "docs/revalidation.md"
+target = "src/utilities/rebuildSoon.ts"
+sig = "14f07397f9e0f3d5"
+
+[[bindings]]
+doc = "docs/revalidation.md"
 target = "src/utilities/revalidateCenterSettings.ts"
 sig = "0fcd31807be76a11"
 
@@ -2254,6 +2359,11 @@ sig = "6f8054bf1acd2807"
 doc = "docs/revalidation.md"
 target = "src/utilities/revalidateDocumentReferences.ts"
 sig = "038b5e9395031f94"
+
+[[bindings]]
+doc = "docs/revalidation.md"
+target = "src/utilities/useEventTiming.ts"
+sig = "2d69188e0e520dee"
 
 [[bindings]]
 doc = "docs/shared-content.md"
