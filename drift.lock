@@ -1118,7 +1118,7 @@ sig = "c5dd4dda38e40915"
 [[bindings]]
 doc = "docs/decisions/016-per-tenant-globals-as-unique-tenant-collections.md"
 target = "src/fields/tenantField/index.ts"
-sig = "f36be45edf4c3ced"
+sig = "817f37eb6361516d"
 
 [[bindings]]
 doc = "docs/decisions/017-form-embeds-in-page.md"
