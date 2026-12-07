@@ -56,13 +56,15 @@ function sharedColumnIndexes(before: ColumnInfo[], after: ColumnInfo[]): SharedC
 }
 
 /**
- * Payload deletes and re-inserts `_rels`, `_texts`, `_locales` and version-block rows with fresh
- * integer ids on every update, so these tables are matched by content rather than by id.
+ * Payload deletes and re-inserts `_rels`, `_texts`, `_locales`, hasMany `select` and version-block
+ * rows with fresh integer ids on every update, so these tables are matched by content rather than
+ * by id. Version tables (`_pages_v`) also have `parent_id` but keep their ids, and have no `order`.
  */
 export function isReinsertedOnUpdate(columns: ColumnInfo[]): boolean {
+  const has = (name: string) => columns.some((column) => column.name === name)
   const id = columns.find((column) => column.name === 'id')
-  const hasParent = columns.some((column) => ['parent_id', '_parent_id'].includes(column.name))
-  return hasParent && id?.type.toLowerCase() === 'integer'
+  const isChildRow = has('_parent_id') || (has('parent_id') && has('order'))
+  return isChildRow && id?.type.toLowerCase() === 'integer'
 }
 
 function diffRowsById(

@@ -1428,7 +1428,7 @@ sig = "a4824faf89f4051e"
 [[bindings]]
 doc = "docs/migration-safety.md"
 target = "src/scripts/db-diff/diffSnapshots.ts"
-sig = "a671e8e90719c6c0"
+sig = "adbd33be4706f498"
 
 [[bindings]]
 doc = "docs/migration-safety.md"

@@ -252,7 +252,12 @@ describe('diffSnapshots', () => {
   })
 
   describe('tables Payload re-inserts on update', () => {
-    const relsColumns = [column('id', 'integer'), column('parent_id', 'integer'), column('tags_id')]
+    const relsColumns = [
+      column('id', 'integer'),
+      column('order', 'integer'),
+      column('parent_id', 'integer'),
+      column('tags_id'),
+    ]
     const rels = (rows: Record<string, string[]>): TableSnapshot => ({
       columns: relsColumns,
       constraints: [],
@@ -284,6 +289,27 @@ describe('diffSnapshots', () => {
       expect(findingsFor(report)).toEqual(['`posts_rels`: 1 row deleted'])
     })
 
+    it('keys version tables by id, so a backfill reads as changed rows', () => {
+      const versionColumns = ['id', 'parent_id', 'version_title', 'version_slug', 'latest']
+      const pagesVersions = (slug: string): TableSnapshot => ({
+        ...table(versionColumns, { 1: ['h-1', 'h-page-1', 'h-title', slug, 'h-true'] }),
+        columns: [
+          column('id', 'integer'),
+          column('parent_id', 'integer'),
+          column('version_title'),
+          column('version_slug'),
+          column('latest', 'integer'),
+        ],
+      })
+
+      const report = diffSnapshots(
+        snapshot({ tables: { _pages_v: pagesVersions('h-null') } }),
+        snapshot({ tables: { _pages_v: pagesVersions('h-slug') } }),
+      )
+
+      expect(findingsFor(report)).toEqual(['`_pages_v`: 1 existing row changed (version_slug ×1)'])
+    })
+
     it('keys array tables with text ids by id', () => {
       expect(isReinsertedOnUpdate([column('id', 'text'), column('_parent_id', 'integer')])).toBe(
         false,
@@ -292,6 +318,13 @@ describe('diffSnapshots', () => {
         true,
       )
       expect(isReinsertedOnUpdate([column('id', 'integer'), column('title')])).toBe(false)
+    })
+
+    it('matches hasMany select tables by content', () => {
+      const selectColumns = ['order', 'parent_id', 'value', 'id'].map((name) =>
+        column(name, name === 'value' ? 'text' : 'integer'),
+      )
+      expect(isReinsertedOnUpdate(selectColumns)).toBe(true)
     })
   })
 
