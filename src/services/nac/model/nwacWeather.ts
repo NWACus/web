@@ -2,6 +2,7 @@
  * The NWAC weather model components render. Grids are keyed for lookup (`temp[zoneId][periodKey]`)
  * and every axis carries its calendar date.
  */
+import type { NWACWeatherWindow } from '../nwacWeatherWindow'
 
 export type NWACWeatherIssuanceType = 'morning' | 'afternoon'
 
@@ -50,7 +51,8 @@ export interface NWACWeatherExtendedBlock {
 
 export interface NWACWeatherPrecipCell {
   qpf: number | null
-  density: number | null
+  /** Snow-to-liquid ratio (12 → 12:1); 0 is the rain marker. Snow = qpf × slr. */
+  slr: number | null
 }
 export interface NWACWeatherTempCell {
   high: number | null
@@ -101,4 +103,9 @@ export interface NWACWeatherIssuance {
 export interface NWACWeatherForecastDay {
   serviceDate: string
   issuances: NWACWeatherIssuance[]
+}
+
+/** The issuances beside an avalanche forecast and the 24-hour windows read from them. */
+export interface NWACWeatherZoneDay extends NWACWeatherForecastDay {
+  windows: NWACWeatherWindow[]
 }

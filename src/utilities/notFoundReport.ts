@@ -37,10 +37,10 @@ type SuggestedRedirect = NotFoundReport['redirects'][number]
 type ExcludedPath = NotFoundReport['excluded'][number]
 type ExclusionReason = ExcludedPath['reason']
 
-// Mirrors the middleware matcher's exclusions (/api/..., /favicon.ico): these never reach tenant
-// routing, so a Redirects row can't catch them.
+// Mirrors the middleware matcher's exclusions (/api/..., /monitoring, /favicon.ico): these never
+// reach tenant routing, so a Redirects row can't catch them.
 const NOT_REDIRECTABLE_PATH =
-  /^\/(api|ingest|_next|_static|_vercel|[\w-]+\.\w+|media|thumbnail|assets|images)/
+  /^\/(api|ingest|monitoring(?:\/|$)|_next|_static|_vercel|[\w-]+\.\w+|media|thumbnail|assets|images)/
 
 // Dotfile paths (/.well-known/..., /.env) are browser and scanner probes, not people
 const PROBE_PATH = /^\/\./
@@ -54,6 +54,7 @@ export const ROUTES_WITHOUT_REDIRECTS = [
   '/forecasts/avalanche',
   '/forecasts/avalanche/:zone',
   '/forecasts/avalanche/:zone/:date',
+  '/forecasts/avalanche/:zone/:date/widget',
   '/forecasts/avalanche/archive',
   '/forecasts/avalanche/archive/danger-over-time',
   '/forecasts/avalanche/archive/mountain-weather',
@@ -151,7 +152,7 @@ export function extractSitemapLocs(xml: string): string[] {
 // Only the NAC center metadata fields the zone routes need, so unrelated schema drift can't fail
 // the report
 export const nacCenterZonesSchema = z.object({
-  zones: z.array(z.object({ status: z.string(), url: z.string().optional() })),
+  zones: z.array(z.object({ status: z.string(), url: z.string().nullish() })),
 })
 
 /** The forecast routes for a center's active zones, slugged like getActiveForecastZones. */

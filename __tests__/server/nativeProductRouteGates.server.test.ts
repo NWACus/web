@@ -11,6 +11,7 @@ jest.mock('../../src/services/nac/nac', () => ({
   fetchProductArchiveOrThrow: (...a: unknown[]) => mockUpstream('archive', ...a),
   getAvalancheCenterPlatforms: (...a: unknown[]) => mockUpstream('platforms', ...a),
   afpFetch: (...a: unknown[]) => mockUpstream('afp', ...a),
+  fetchProductById: (...a: unknown[]) => mockUpstream('product', ...a),
   logNacError: jest.fn(),
 }))
 jest.mock('../../src/services/nac/resolveZone', () => ({
@@ -33,6 +34,7 @@ jest.mock('../../src/services/stations/getStationPages', () => ({
 }))
 
 import { GET as dangerMap } from '@/app/api/[center]/danger-map/route'
+import { GET as forecastAddress } from '@/app/api/[center]/forecast-address/route'
 import { GET as forecastArchiveAdjacent } from '@/app/api/[center]/forecast-archive/adjacent/route'
 import { GET as forecastArchive } from '@/app/api/[center]/forecast-archive/route'
 import { GET as forecastCurrentDate } from '@/app/api/[center]/forecast-current-date/[zone]/route'
@@ -79,6 +81,14 @@ describe.each([
       ),
   ],
   [
+    'forecast-address',
+    'forecast',
+    () =>
+      forecastAddress(new NextRequest('http://x/api/nwac/forecast-address?id=1&zone=1'), {
+        params,
+      }),
+  ],
+  [
     'forecast-current-date',
     'forecast',
     () =>
@@ -102,6 +112,21 @@ describe.each([
     expect(res.headers.get('Cache-Control')).toBe('no-store')
     expect(mockGetNativeProductFlag).toHaveBeenCalledWith('nwac', product)
     expect(mockUpstream).not.toHaveBeenCalled()
+  })
+})
+
+it('danger-map answers the root directory even when the center has native dangerMap off', async () => {
+  mockUpstream.mockResolvedValue({ features: [] })
+
+  const res = await dangerMap(new NextRequest('http://x/api/nwac/danger-map?directory=true'), {
+    params,
+  })
+
+  expect(res.status).toBe(200)
+  expect(mockGetNativeProductFlag).not.toHaveBeenCalled()
+  expect(mockUpstream).toHaveBeenCalledWith('mapLayer', 'nwac', {
+    day: undefined,
+    allCenters: false,
   })
 })
 

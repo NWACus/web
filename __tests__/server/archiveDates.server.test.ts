@@ -10,6 +10,8 @@ import {
   parseArchiveWindowQuery,
   validDateForProduct,
   widgetArchiveAddress,
+  widgetArchiveHandOverPath,
+  zoneForecastPath,
   type ArchiveProductSummary,
 } from '@/services/nac/archiveDates'
 
@@ -349,5 +351,59 @@ describe('widgetArchiveAddress', () => {
     expect(widgetArchiveAddress(zone, dates, '2026-09-01', TZ)).toBe(
       '/forecasts/avalanche/snoqualmie-pass',
     )
+  })
+
+  // Forecast-242: the widget would label the live product "archived".
+  it('opens the zone page when the product is the live one, on its own day or one it covers', () => {
+    expect(widgetArchiveAddress(zone, dates, '2026-10-14', TZ, 165010)).toBe(
+      '/forecasts/avalanche/snoqualmie-pass',
+    )
+    const summary = [day('2026-10-10', 164900, '2026-10-16T01:00:00+00:00')]
+    expect(widgetArchiveAddress(zone, summary, '2026-10-12', TZ, 164900)).toBe(
+      '/forecasts/avalanche/snoqualmie-pass',
+    )
+    expect(widgetArchiveAddress(zone, dates, '2026-10-13', TZ, 165010)).toBe(
+      '/forecasts/avalanche/snoqualmie-pass#/forecast/3/165011',
+    )
+  })
+})
+
+describe('widgetArchiveHandOverPath', () => {
+  it("is the dated address's per-request hand-over page", () => {
+    expect(widgetArchiveHandOverPath('banner-summit', '2026-01-05')).toBe(
+      '/forecasts/avalanche/banner-summit/2026-01-05/widget',
+    )
+  })
+})
+
+describe('zoneForecastPath', () => {
+  const PAGE = '/forecasts/avalanche/olympics'
+  // Issued 6 pm on the 23rd and the 24th, Pacific.
+  const for24 = item({ id: 1, published_time: '2026-11-24T02:00:00+00:00' })
+  const for25 = item({ id: 2, published_time: '2026-11-25T02:00:00+00:00' })
+  const path = (items: ArchiveProductSummary[]) =>
+    zoneForecastPath('olympics', buildZoneArchiveDates(items, 1646, TZ), '2026-11-24', TZ)
+
+  it("keeps the live page while it shows the date's forecast", () => {
+    expect(path([for24])).toBe(PAGE)
+  })
+
+  it("links the date once the next day's forecast is live", () => {
+    expect(path([for24, for25])).toBe(`${PAGE}/2026-11-24`)
+  })
+
+  it('keeps the live page for a multi-day product that still covers the date', () => {
+    const multiDay = item({
+      id: 3,
+      published_time: '2026-11-21T02:00:00+00:00',
+      expires_time: '2026-11-25T02:00:00+00:00',
+    })
+    expect(path([multiDay])).toBe(PAGE)
+    expect(path([multiDay, for25])).toBe(`${PAGE}/2026-11-24`)
+  })
+
+  it('keeps the live page when nothing covers the date', () => {
+    expect(path([for25])).toBe(PAGE)
+    expect(path([])).toBe(PAGE)
   })
 })

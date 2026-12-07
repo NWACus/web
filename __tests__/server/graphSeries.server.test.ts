@@ -39,6 +39,27 @@ const response: SnowObsTimeseriesResponse = {
 const ref = (stid: string) => ({ stid, source: 'nwac' })
 
 describe('buildGraphData', () => {
+  const emptied: SnowObsTimeseriesResponse = {
+    ...response,
+    STATION: response.STATION.map((s) => ({
+      ...s,
+      observations: { date_time: [], air_temp: [] },
+    })),
+  }
+
+  it('dates each station from its newest report', () => {
+    const { latest } = buildGraphData('nwac', response, [ref('4')], ['air_temp'], false)
+    expect(latest?.['nwac:4'].latestObservation).toBe(T0 + 2 * HOUR)
+    expect(buildGraphData('nwac', emptied, [ref('4')], ['air_temp'], false).latest).toEqual({})
+  })
+
+  it('keeps the empty series of a stale station only', () => {
+    const build = (staleKeys?: Set<string>) =>
+      buildGraphData('nwac', emptied, [ref('4')], ['air_temp'], false, {}, staleKeys).series
+    expect(build()).toEqual([])
+    expect(build(new Set(['nwac:4']))).toHaveLength(1)
+  })
+
   it('emits one raw series per station/variable with nulls preserved', () => {
     const data = buildGraphData('nwac', response, [ref('4')], ['air_temp', 'snow_depth'], false)
     expect(data.aggregated).toBe(false)
@@ -90,6 +111,7 @@ describe('aggregateDaily', () => {
         [T0 + 48 * HOUR, 20],
       ],
       'America/Los_Angeles',
+      0,
     )
     expect(days).toHaveLength(2)
     expect(days[0][1]).toBe(10)
@@ -122,6 +144,7 @@ describe('vectorMeanDegrees', () => {
         [Date.UTC(2026, 0, 10, 13), 10],
       ],
       'America/Los_Angeles',
+      0,
       true,
     )
     expect(days[0].slice(1)).toEqual([0, 0, 0])

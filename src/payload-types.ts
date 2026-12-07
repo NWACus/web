@@ -101,6 +101,7 @@ export interface Config {
     'form-submissions': FormSubmission;
     'payload-mcp-api-keys': PayloadMcpApiKey;
     'payload-kv': PayloadKv;
+    'payload-folders': FolderInterface;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
     'payload-migrations': PayloadMigration;
@@ -121,6 +122,9 @@ export interface Config {
     users: {
       roles: 'roleAssignments';
       globalRoleAssignments: 'globalRoleAssignments';
+    };
+    'payload-folders': {
+      documentsAndFolders: 'payload-folders' | 'media';
     };
   };
   collectionsSelect: {
@@ -157,6 +161,7 @@ export interface Config {
     'form-submissions': FormSubmissionsSelect<false> | FormSubmissionsSelect<true>;
     'payload-mcp-api-keys': PayloadMcpApiKeysSelect<false> | PayloadMcpApiKeysSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
+    'payload-folders': PayloadFoldersSelect<false> | PayloadFoldersSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
     'payload-migrations': PayloadMigrationsSelect<false> | PayloadMigrationsSelect<true>;
@@ -612,6 +617,7 @@ export interface Media {
   blurDataUrl?: string | null;
   prefix?: string | null;
   _objectKey?: string | null;
+  folder?: (number | null) | FolderInterface;
   updatedAt: string;
   createdAt: string;
   url?: string | null;
@@ -633,6 +639,34 @@ export interface Media {
       filename?: string | null;
     };
   };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "payload-folders".
+ */
+export interface FolderInterface {
+  id: number;
+  tenant: number | Tenant;
+  name: string;
+  folder?: (number | null) | FolderInterface;
+  documentsAndFolders?: {
+    docs?: (
+      | {
+          relationTo?: 'payload-folders';
+          value: number | FolderInterface;
+        }
+      | {
+          relationTo?: 'media';
+          value: number | Media;
+        }
+    )[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
+  folderType?: 'media'[] | null;
+  contentHash?: string | null;
+  updatedAt: string;
+  createdAt: string;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -2071,11 +2105,13 @@ export interface Provider {
     | 'rescue'
     | 'awareness-external'
     | 'intro-to-avalanches-field-course'
-    | 'level-1-rescue-combined'
-    | 'level-2-rescue-combined'
     | 'pro-rescue'
     | 'pro-avsar'
   )[];
+  /**
+   * The avalanche education curriculum(s) this provider teaches.
+   */
+  curriculum?: ('aiare' | 'aai' | 'sas' | 'mtc' | 'provider-developed')[] | null;
   contentHash?: string | null;
   updatedAt: string;
   createdAt: string;
@@ -2089,7 +2125,7 @@ export interface Course {
   id: number;
   title: string;
   /**
-   * Optional subtitle/tagline for the event
+   * Use this field as a short description of your course that will appear below the auto-populated course name
    */
   subtitle?: string | null;
   /**
@@ -2205,8 +2241,6 @@ export interface Course {
     | 'rescue'
     | 'awareness-external'
     | 'intro-to-avalanches-field-course'
-    | 'level-1-rescue-combined'
-    | 'level-2-rescue-combined'
     | 'pro-rescue'
     | 'pro-avsar';
   modeOfTravel?: ('ski' | 'splitboard' | 'motorized' | 'snowshoe')[] | null;
@@ -2355,13 +2389,102 @@ export interface Navigation {
       label?: string | null;
       newTab?: boolean | null;
     };
-    /**
-     * Dropdown items under Forecasts
-     */
     items?:
       | {
           /**
-           * Label for this nav section (shown when item has sub-items)
+           * Shown as the section's heading. Sections aren't clickable on the site.
+           */
+          label?: string | null;
+          link?: {
+            type?: ('internal' | 'external') | null;
+            reference?:
+              | ({
+                  relationTo: 'pages';
+                  value: number | Page;
+                } | null)
+              | ({
+                  relationTo: 'builtInPages';
+                  value: number | BuiltInPage;
+                } | null)
+              | ({
+                  relationTo: 'posts';
+                  value: number | Post;
+                } | null)
+              | ({
+                  relationTo: 'stationPages';
+                  value: number | StationPage;
+                } | null);
+            url?: string | null;
+            label?: string | null;
+            newTab?: boolean | null;
+          };
+          items?:
+            | {
+                link?: {
+                  type?: ('internal' | 'external') | null;
+                  reference?:
+                    | ({
+                        relationTo: 'pages';
+                        value: number | Page;
+                      } | null)
+                    | ({
+                        relationTo: 'builtInPages';
+                        value: number | BuiltInPage;
+                      } | null)
+                    | ({
+                        relationTo: 'posts';
+                        value: number | Post;
+                      } | null)
+                    | ({
+                        relationTo: 'stationPages';
+                        value: number | StationPage;
+                      } | null);
+                  url?: string | null;
+                  label?: string | null;
+                  newTab?: boolean | null;
+                };
+                id?: string | null;
+              }[]
+            | null;
+          id?: string | null;
+        }[]
+      | null;
+  };
+  weather?: {
+    options?: {
+      /**
+       * If hidden, pages with links in this nav item will not be accessible at their navigation-nested URLs.
+       */
+      enabled?: boolean | null;
+      displayMode?: ('dropdown' | 'link' | 'button') | null;
+    };
+    link?: {
+      type?: ('internal' | 'external') | null;
+      reference?:
+        | ({
+            relationTo: 'pages';
+            value: number | Page;
+          } | null)
+        | ({
+            relationTo: 'builtInPages';
+            value: number | BuiltInPage;
+          } | null)
+        | ({
+            relationTo: 'posts';
+            value: number | Post;
+          } | null)
+        | ({
+            relationTo: 'stationPages';
+            value: number | StationPage;
+          } | null);
+      url?: string | null;
+      label?: string | null;
+      newTab?: boolean | null;
+    };
+    items?:
+      | {
+          /**
+           * Shown as the section's heading. Sections aren't clickable on the site.
            */
           label?: string | null;
           link?: {
@@ -2446,108 +2569,10 @@ export interface Navigation {
       label?: string | null;
       newTab?: boolean | null;
     };
-    /**
-     * Dropdown items under Observations
-     */
     items?:
       | {
           /**
-           * Label for this nav section (shown when item has sub-items)
-           */
-          label?: string | null;
-          link?: {
-            type?: ('internal' | 'external') | null;
-            reference?:
-              | ({
-                  relationTo: 'pages';
-                  value: number | Page;
-                } | null)
-              | ({
-                  relationTo: 'builtInPages';
-                  value: number | BuiltInPage;
-                } | null)
-              | ({
-                  relationTo: 'posts';
-                  value: number | Post;
-                } | null)
-              | ({
-                  relationTo: 'stationPages';
-                  value: number | StationPage;
-                } | null);
-            url?: string | null;
-            label?: string | null;
-            newTab?: boolean | null;
-          };
-          items?:
-            | {
-                link?: {
-                  type?: ('internal' | 'external') | null;
-                  reference?:
-                    | ({
-                        relationTo: 'pages';
-                        value: number | Page;
-                      } | null)
-                    | ({
-                        relationTo: 'builtInPages';
-                        value: number | BuiltInPage;
-                      } | null)
-                    | ({
-                        relationTo: 'posts';
-                        value: number | Post;
-                      } | null)
-                    | ({
-                        relationTo: 'stationPages';
-                        value: number | StationPage;
-                      } | null);
-                  url?: string | null;
-                  label?: string | null;
-                  newTab?: boolean | null;
-                };
-                id?: string | null;
-              }[]
-            | null;
-          id?: string | null;
-        }[]
-      | null;
-  };
-  weather?: {
-    options?: {
-      displayMode?: ('dropdown' | 'link' | 'button') | null;
-      /**
-       * If hidden, pages with links in this nav item will not be accessible at their navigation-nested URLs.
-       */
-      enabled?: boolean | null;
-    };
-    link?: {
-      type?: ('internal' | 'external') | null;
-      reference?:
-        | ({
-            relationTo: 'pages';
-            value: number | Page;
-          } | null)
-        | ({
-            relationTo: 'builtInPages';
-            value: number | BuiltInPage;
-          } | null)
-        | ({
-            relationTo: 'posts';
-            value: number | Post;
-          } | null)
-        | ({
-            relationTo: 'stationPages';
-            value: number | StationPage;
-          } | null);
-      url?: string | null;
-      label?: string | null;
-      newTab?: boolean | null;
-    };
-    /**
-     * Dropdown items under Weather
-     */
-    items?:
-      | {
-          /**
-           * Label for this nav section (shown when item has sub-items)
+           * Shown as the section's heading. Sections aren't clickable on the site.
            */
           label?: string | null;
           link?: {
@@ -2607,11 +2632,11 @@ export interface Navigation {
   };
   education?: {
     options?: {
-      displayMode?: ('dropdown' | 'link' | 'button') | null;
       /**
        * If hidden, pages with links in this nav item will not be accessible at their navigation-nested URLs.
        */
       enabled?: boolean | null;
+      displayMode?: ('dropdown' | 'link' | 'button') | null;
     };
     link?: {
       type?: ('internal' | 'external') | null;
@@ -2636,13 +2661,10 @@ export interface Navigation {
       label?: string | null;
       newTab?: boolean | null;
     };
-    /**
-     * Dropdown items under Education
-     */
     items?:
       | {
           /**
-           * Label for this nav section (shown when item has sub-items)
+           * Shown as the section's heading. Sections aren't clickable on the site.
            */
           label?: string | null;
           link?: {
@@ -2702,11 +2724,11 @@ export interface Navigation {
   };
   accidents?: {
     options?: {
-      displayMode?: ('dropdown' | 'link' | 'button') | null;
       /**
        * If hidden, pages with links in this nav item will not be accessible at their navigation-nested URLs.
        */
       enabled?: boolean | null;
+      displayMode?: ('dropdown' | 'link' | 'button') | null;
     };
     link?: {
       type?: ('internal' | 'external') | null;
@@ -2731,13 +2753,10 @@ export interface Navigation {
       label?: string | null;
       newTab?: boolean | null;
     };
-    /**
-     * Dropdown items under Accidents
-     */
     items?:
       | {
           /**
-           * Label for this nav section (shown when item has sub-items)
+           * Shown as the section's heading. Sections aren't clickable on the site.
            */
           label?: string | null;
           link?: {
@@ -2797,11 +2816,11 @@ export interface Navigation {
   };
   blog?: {
     options?: {
-      displayMode?: ('dropdown' | 'link' | 'button') | null;
       /**
        * If hidden from the nav, the blog landing page will still be accessible to visitors for filtered blog lists.
        */
       enabled?: boolean | null;
+      displayMode?: ('dropdown' | 'link' | 'button') | null;
     };
     link?: {
       type?: ('internal' | 'external') | null;
@@ -2826,13 +2845,10 @@ export interface Navigation {
       label?: string | null;
       newTab?: boolean | null;
     };
-    /**
-     * Dropdown items under Blog
-     */
     items?:
       | {
           /**
-           * Label for this nav section (shown when item has sub-items)
+           * Shown as the section's heading. Sections aren't clickable on the site.
            */
           label?: string | null;
           link?: {
@@ -2892,11 +2908,11 @@ export interface Navigation {
   };
   events?: {
     options?: {
-      displayMode?: ('dropdown' | 'link' | 'button') | null;
       /**
        * If hidden from the nav, the events landing page will still be accessible to visitors for filtered event lists.
        */
       enabled?: boolean | null;
+      displayMode?: ('dropdown' | 'link' | 'button') | null;
     };
     link?: {
       type?: ('internal' | 'external') | null;
@@ -2921,13 +2937,10 @@ export interface Navigation {
       label?: string | null;
       newTab?: boolean | null;
     };
-    /**
-     * Dropdown items under Events
-     */
     items?:
       | {
           /**
-           * Label for this nav section (shown when item has sub-items)
+           * Shown as the section's heading. Sections aren't clickable on the site.
            */
           label?: string | null;
           link?: {
@@ -2987,11 +3000,11 @@ export interface Navigation {
   };
   about?: {
     options?: {
-      displayMode?: ('dropdown' | 'link' | 'button') | null;
       /**
        * If hidden, pages with links in this nav item will not be accessible at their navigation-nested URLs.
        */
       enabled?: boolean | null;
+      displayMode?: ('dropdown' | 'link' | 'button') | null;
     };
     link?: {
       type?: ('internal' | 'external') | null;
@@ -3016,13 +3029,10 @@ export interface Navigation {
       label?: string | null;
       newTab?: boolean | null;
     };
-    /**
-     * Dropdown items under About
-     */
     items?:
       | {
           /**
-           * Label for this nav section (shown when item has sub-items)
+           * Shown as the section's heading. Sections aren't clickable on the site.
            */
           label?: string | null;
           link?: {
@@ -3082,11 +3092,11 @@ export interface Navigation {
   };
   support?: {
     options?: {
-      displayMode?: ('dropdown' | 'link' | 'button') | null;
       /**
        * If hidden, pages with links in this nav item will not be accessible at their navigation-nested URLs.
        */
       enabled?: boolean | null;
+      displayMode?: ('dropdown' | 'link' | 'button') | null;
     };
     link?: {
       type?: ('internal' | 'external') | null;
@@ -3111,13 +3121,10 @@ export interface Navigation {
       label?: string | null;
       newTab?: boolean | null;
     };
-    /**
-     * Dropdown items under Support
-     */
     items?:
       | {
           /**
-           * Label for this nav section (shown when item has sub-items)
+           * Shown as the section's heading. Sections aren't clickable on the site.
            */
           label?: string | null;
           link?: {
@@ -3177,11 +3184,11 @@ export interface Navigation {
   };
   donate?: {
     options?: {
-      displayMode?: ('dropdown' | 'link' | 'button') | null;
       /**
        * If hidden, the button will not appear in the nav.
        */
       enabled?: boolean | null;
+      displayMode?: ('dropdown' | 'link' | 'button') | null;
     };
     link?: {
       type?: ('internal' | 'external') | null;
@@ -3206,13 +3213,10 @@ export interface Navigation {
       label?: string | null;
       newTab?: boolean | null;
     };
-    /**
-     * Dropdown items under Donate
-     */
     items?:
       | {
           /**
-           * Label for this nav section (shown when item has sub-items)
+           * Shown as the section's heading. Sections aren't clickable on the site.
            */
           label?: string | null;
           link?: {
@@ -3792,6 +3796,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'payload-mcp-api-keys';
         value: number | PayloadMcpApiKey;
+      } | null)
+    | ({
+        relationTo: 'payload-folders';
+        value: number | FolderInterface;
       } | null);
   globalSlug?: string | null;
   user:
@@ -4369,6 +4377,7 @@ export interface MediaSelect<T extends boolean = true> {
   blurDataUrl?: T;
   prefix?: T;
   _objectKey?: T;
+  folder?: T;
   updatedAt?: T;
   createdAt?: T;
   url?: T;
@@ -4606,6 +4615,7 @@ export interface ProvidersSelect<T extends boolean = true> {
   slug?: T;
   notificationEmail?: T;
   courseTypes?: T;
+  curriculum?: T;
   contentHash?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -4850,6 +4860,54 @@ export interface NavigationsSelect<T extends boolean = true> {
               id?: T;
             };
       };
+  weather?:
+    | T
+    | {
+        options?:
+          | T
+          | {
+              enabled?: T;
+              displayMode?: T;
+            };
+        link?:
+          | T
+          | {
+              type?: T;
+              reference?: T;
+              url?: T;
+              label?: T;
+              newTab?: T;
+            };
+        items?:
+          | T
+          | {
+              label?: T;
+              link?:
+                | T
+                | {
+                    type?: T;
+                    reference?: T;
+                    url?: T;
+                    label?: T;
+                    newTab?: T;
+                  };
+              items?:
+                | T
+                | {
+                    link?:
+                      | T
+                      | {
+                          type?: T;
+                          reference?: T;
+                          url?: T;
+                          label?: T;
+                          newTab?: T;
+                        };
+                    id?: T;
+                  };
+              id?: T;
+            };
+      };
   observations?:
     | T
     | {
@@ -4897,62 +4955,14 @@ export interface NavigationsSelect<T extends boolean = true> {
               id?: T;
             };
       };
-  weather?:
-    | T
-    | {
-        options?:
-          | T
-          | {
-              displayMode?: T;
-              enabled?: T;
-            };
-        link?:
-          | T
-          | {
-              type?: T;
-              reference?: T;
-              url?: T;
-              label?: T;
-              newTab?: T;
-            };
-        items?:
-          | T
-          | {
-              label?: T;
-              link?:
-                | T
-                | {
-                    type?: T;
-                    reference?: T;
-                    url?: T;
-                    label?: T;
-                    newTab?: T;
-                  };
-              items?:
-                | T
-                | {
-                    link?:
-                      | T
-                      | {
-                          type?: T;
-                          reference?: T;
-                          url?: T;
-                          label?: T;
-                          newTab?: T;
-                        };
-                    id?: T;
-                  };
-              id?: T;
-            };
-      };
   education?:
     | T
     | {
         options?:
           | T
           | {
-              displayMode?: T;
               enabled?: T;
+              displayMode?: T;
             };
         link?:
           | T
@@ -4999,8 +5009,8 @@ export interface NavigationsSelect<T extends boolean = true> {
         options?:
           | T
           | {
-              displayMode?: T;
               enabled?: T;
+              displayMode?: T;
             };
         link?:
           | T
@@ -5047,8 +5057,8 @@ export interface NavigationsSelect<T extends boolean = true> {
         options?:
           | T
           | {
-              displayMode?: T;
               enabled?: T;
+              displayMode?: T;
             };
         link?:
           | T
@@ -5095,8 +5105,8 @@ export interface NavigationsSelect<T extends boolean = true> {
         options?:
           | T
           | {
-              displayMode?: T;
               enabled?: T;
+              displayMode?: T;
             };
         link?:
           | T
@@ -5143,8 +5153,8 @@ export interface NavigationsSelect<T extends boolean = true> {
         options?:
           | T
           | {
-              displayMode?: T;
               enabled?: T;
+              displayMode?: T;
             };
         link?:
           | T
@@ -5191,8 +5201,8 @@ export interface NavigationsSelect<T extends boolean = true> {
         options?:
           | T
           | {
-              displayMode?: T;
               enabled?: T;
+              displayMode?: T;
             };
         link?:
           | T
@@ -5239,8 +5249,8 @@ export interface NavigationsSelect<T extends boolean = true> {
         options?:
           | T
           | {
-              displayMode?: T;
               enabled?: T;
+              displayMode?: T;
             };
         link?:
           | T
@@ -5710,6 +5720,20 @@ export interface PayloadMcpApiKeysSelect<T extends boolean = true> {
 export interface PayloadKvSelect<T extends boolean = true> {
   key?: T;
   data?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "payload-folders_select".
+ */
+export interface PayloadFoldersSelect<T extends boolean = true> {
+  tenant?: T;
+  name?: T;
+  folder?: T;
+  documentsAndFolders?: T;
+  folderType?: T;
+  contentHash?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

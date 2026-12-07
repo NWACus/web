@@ -31,6 +31,7 @@ Tenant-scoped collection for tagging events with attributes (e.g., "Women Only",
 Main events listing page with:
 - Filtering by event type, date range, groups, tags
 - Quick date filters (this week, next week, this month, etc.)
+- Custom date range pickers that run from the month of the center's earliest published event to the month of its latest (always including the current month), via `getEventsStartDateBounds` (`src/utilities/queries/getStartDateBounds.ts`)
 - Sorting by start date or registration deadline
 - Pagination support
 - Respects `navigation.events.enabled` setting
@@ -47,6 +48,8 @@ Individual event page showing:
 ### Dates and Timezones
 
 Event times render in the event's own timezone (`startDate_tz`, defaulted to the center's) with the zone abbreviation, e.g. `Sep 28, 2026, 11:00 AM - 1:00 PM PDT`. They go through `ZonedDateTime` (`src/components/ZonedDateTime.tsx`), which follows the time with the viewer's local equivalent in parentheses when their browser is in a zone that disagrees, e.g. `1:00 PM PDT (2:00 PM MDT)`. A multi-day range gets one parenthetical beside each day's time, e.g. `Oct 19, 5:00 PM (6:00 PM MDT) - Oct 20, 2026, 1:00 PM PDT (2:00 PM MDT)`. A parenthetical adds a date only where the viewer's clock lands on a different day than the reader would assume from the event text. It is added after hydration, so server markup never depends on the viewer's timezone, and it fades in unless the viewer has asked for reduced motion (`prefers-reduced-motion`). Because it is plain text rather than a button or popover, it is safe inside links and clickable rows.
+
+Course listings show **dates only**, e.g. `Jan 6 - Jan 8, 2026` or `Jan 6, 2026` for a single day, because courses usually have several sessions at different times. `CoursePreviewSmallRow` passes `showTime={false}` to `StartAndEndDateDisplay`, which formats with `formatDateRange` (`src/utilities/formatDateTime.ts`). The course's timezone still decides which calendar day each instant lands on; the stored start and end keep their times.
 
 ## Blocks
 
@@ -146,6 +149,7 @@ Key fields:
 - Business location
 - States serviced (for filtering by region)
 - Approved course types (controls which course types they can create)
+- Curriculum (optional, multi-select: AIARE, AAI, SAS, MTC, Provider Developed; editable only by provider managers and super admins)
 - Notification email
 
 ### Course Types

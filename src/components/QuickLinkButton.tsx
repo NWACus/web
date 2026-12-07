@@ -22,7 +22,7 @@ export default function QuickLinkButton({
   reference,
   url,
 }: QuickLinkButtonProps) {
-  const { captureWithTenant } = useAnalytics()
+  const { capture } = useAnalytics()
 
   const href = handleReferenceURL({ type, reference, url })
   if (!href) return null
@@ -34,7 +34,7 @@ export default function QuickLinkButton({
   const newTabProps = newTab ? { rel: 'noopener noreferrer', target: '_blank' } : {}
   const linkDestination = href || url || ''
   const onClickWithCapture = () => {
-    captureWithTenant('home_page_quick_links', {
+    capture('home_page_quick_links', {
       name: displayLabel,
       from_page: window.location.pathname,
       to_page: linkDestination,
@@ -51,7 +51,7 @@ export default function QuickLinkButton({
       onClick={onClickWithCapture}
       {...newTabProps}
     >
-      <span className="font-medium whitespace-nowrap text-lg">{displayLabel}</span>
+      <span className="font-medium text-lg leading-snug">{displayLabel}</span>
       <ArrowRight className="h-7 w-7 flex-shrink-0 transition-transform duration-200 group-hover:translate-x-1 text-primary" />
     </Link>
   )
