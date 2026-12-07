@@ -10,7 +10,7 @@ import {
   type ExpectationFile,
   type Expectations,
 } from '@/scripts/db-diff/expectations'
-import { findingsFor, formatReport } from '@/scripts/db-diff/formatReport'
+import { findingsFor, formatReport, prComment } from '@/scripts/db-diff/formatReport'
 import type { ColumnInfo, DbSnapshot, TableSnapshot } from '@/scripts/db-diff/types'
 import fs from 'fs'
 import os from 'os'
@@ -372,6 +372,35 @@ describe('diffSnapshots', () => {
     expect(findingsFor(report)).toEqual([
       "`pages`: couldn't be read in the after snapshot (RESPONSE_TOO_LARGE), so it wasn't compared",
     ])
+  })
+})
+
+describe('prComment', () => {
+  const links = {
+    runUrl: 'https://github.com/NWACus/web/actions/runs/1',
+    docsUrl:
+      'https://github.com/NWACus/web/blob/main/docs/migration-safety.md#debugging-a-ci-warning',
+  }
+
+  it('wraps the public report with the run and the debugging docs', () => {
+    const comment = prComment(
+      { kind: 'findings', report: '## Database diff across migrations\n' },
+      links,
+    )
+
+    expect(comment).toContain('[dev deploy run](https://github.com/NWACus/web/actions/runs/1)')
+    expect(comment).toContain(
+      '(https://github.com/NWACus/web/blob/main/docs/migration-safety.md#debugging-a-ci-warning)',
+    )
+    expect(comment).toContain('any migration still pending')
+    expect(comment.endsWith('## Database diff across migrations\n')).toBe(true)
+  })
+
+  it('says the diff never ran when db:diff failed', () => {
+    const comment = prComment({ kind: 'failed', code: 'SQLITE_BUSY' }, links)
+
+    expect(comment).toContain("couldn't run (SQLITE_BUSY)")
+    expect(comment).toContain("weren't checked")
   })
 })
 

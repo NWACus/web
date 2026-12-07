@@ -286,3 +286,28 @@ export function formatReport(
     .map((section) => section.join('\n'))
     .join('\n\n')}\n`
 }
+
+type PrCommentLinks = { runUrl: string; docsUrl: string }
+
+/** What the dev deploy posts on the merged PR: the public report, or that the diff never ran. */
+export type PrCommentContent =
+  | { kind: 'findings'; report: string }
+  | { kind: 'failed'; code: string }
+
+/**
+ * A comment for the PR whose merge triggered the dev deploy. Every pending migration runs, not only
+ * this PR's, so the intro says findings may belong to an earlier one.
+ */
+export function prComment(content: PrCommentContent, { runUrl, docsUrl }: PrCommentLinks): string {
+  const run = `[dev deploy run](${runUrl})`
+  if (content.kind === 'failed') {
+    return `The database diff in the ${run} after this merge couldn't run (${content.code}), so the pending migrations weren't checked for changes to existing data. [Run it locally](${docsUrl}) against a prod clone.\n`
+  }
+  return [
+    `The ${run} after this merge ran the pending migrations on a fresh prod clone and found changes to existing data or schema that no expected-changes file declares. They can come from any migration still pending release, not only this PR's.`,
+    '',
+    `If they're intended, declare them; otherwise fix the migration. [Debugging a CI warning](${docsUrl}) shows how to see the row ids.`,
+    '',
+    content.report,
+  ].join('\n')
+}

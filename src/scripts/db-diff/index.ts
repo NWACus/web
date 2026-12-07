@@ -13,7 +13,7 @@ import fs from 'fs'
 import path from 'path'
 import { diffSnapshots } from './diffSnapshots'
 import { EXPECTATIONS_DIR, expectationsFor, loadExpectations } from './expectations'
-import { findingsFor, formatReport } from './formatReport'
+import { findingsFor, formatReport, prComment, type PrCommentContent } from './formatReport'
 import { findPendingMigrations, takeSnapshot, toSnapshotError } from './snapshot'
 import type { DbDiffReport, DbSnapshot } from './types'
 
@@ -35,6 +35,21 @@ function connect() {
 const escapeCommand = (text: string) =>
   text.replaceAll('%', '%25').replaceAll('\r', '%0D').replaceAll('\n', '%0A')
 
+/** Read by the workflow, which posts it on the merged PR. Only written in CI, and only when there's something to look at. */
+const PR_COMMENT_FILE = 'pr-comment.md'
+
+function writePrComment(dir: string, content: PrCommentContent) {
+  const { GITHUB_SERVER_URL, GITHUB_REPOSITORY, GITHUB_RUN_ID } = process.env
+  if (!inCI || !GITHUB_SERVER_URL || !GITHUB_REPOSITORY || !GITHUB_RUN_ID) return
+  const repo = `${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}`
+  const links = {
+    runUrl: `${repo}/actions/runs/${GITHUB_RUN_ID}`,
+    docsUrl: `${repo}/blob/main/docs/migration-safety.md#debugging-a-ci-warning`,
+  }
+  fs.mkdirSync(dir, { recursive: true })
+  fs.writeFileSync(path.join(dir, PR_COMMENT_FILE), prComment(content, links))
+}
+
 /** In CI, a workflow command that GitHub shows as an annotation on the run; locally, plain text. */
 const warn = (message: string) =>
   console.log(
@@ -50,7 +65,7 @@ async function timed<T>(label: string, run: () => Promise<T>): Promise<T> {
 
 async function before(dir: string) {
   fs.mkdirSync(dir, { recursive: true })
-  for (const file of ['before.json', 'report.json', 'report.md']) {
+  for (const file of ['before.json', 'report.json', 'report.md', PR_COMMENT_FILE]) {
     fs.rmSync(path.join(dir, file), { force: true })
   }
   const client = connect()
@@ -90,7 +105,9 @@ async function after(dir: string) {
   console.log(markdown)
   if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, markdown)
   // Locally the findings are already in the summary above.
-  if (inCI) findingsFor(report, expectations).forEach(warn)
+  const findings = findingsFor(report, expectations)
+  if (inCI) findings.forEach(warn)
+  if (findings.length) writePrComment(dir, { kind: 'findings', report: markdown })
 }
 
 function pickMigration(report: DbDiffReport, migration?: string): string {
@@ -129,8 +146,9 @@ const commands: Record<string, (dir: string, migration?: string) => Promise<void
   expect: recordExpectations,
 }
 
+const [command, dir, migration] = process.argv.slice(2)
+
 async function main() {
-  const [command, dir, migration] = process.argv.slice(2)
   const run = commands[command]
   if (!run || !dir) {
     throw new Error('Usage: pnpm db:diff <before|after|expect> <dir> [migration]')
@@ -141,6 +159,7 @@ async function main() {
 main().catch((error: unknown) => {
   const { code } = toSnapshotError('db:diff', error)
   warn(`db:diff failed (${code}); no report for this run`)
+  if (dir) writePrComment(dir, { kind: 'failed', code })
   if (detailed) console.error(error)
   process.exit(1)
 })
