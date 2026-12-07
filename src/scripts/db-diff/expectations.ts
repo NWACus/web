@@ -6,7 +6,6 @@ import type { DbDiffReport, TableDiff } from './types'
 /** A subdirectory because Payload's migrate:create reads the last *.json in src/migrations as the schema snapshot. */
 export const EXPECTATIONS_DIR = 'expected-changes'
 
-const TABLE_FLAGS = ['dropped', 'deletedRows'] as const
 const TABLE_LISTS = [
   'alteredColumns',
   'changedColumns',
@@ -15,13 +14,16 @@ const TABLE_LISTS = [
 ] as const
 const OBJECT_LISTS = ['droppedObjects', 'alteredObjects'] as const
 
-type TableFlag = (typeof TABLE_FLAGS)[number]
 type TableList = (typeof TABLE_LISTS)[number]
 type ObjectList = (typeof OBJECT_LISTS)[number]
 
-/** One change to something that existed before the run, in the vocabulary of an expectations file. */
+/**
+ * One change to something that existed before the run, in the vocabulary of an expectations file.
+ * `rows` is the number deleted in a report, and the declared maximum in an expectation.
+ */
 export type Change =
-  | { field: TableFlag; table: string }
+  | { field: 'dropped'; table: string }
+  | { field: 'deletedRows'; table: string; rows: number }
   | { field: TableList; table: string; value: string }
   | { field: ObjectList; value: string }
 
@@ -35,7 +37,7 @@ const fileSchema = z
         z
           .object({
             dropped: z.literal(true).optional(),
-            deletedRows: z.literal(true).optional(),
+            deletedRows: z.object({ max: z.number().int().positive() }).strict().optional(),
             alteredColumns: names,
             changedColumns: names,
             droppedColumns: names,
@@ -70,7 +72,7 @@ export const changeKey = (change: Change) =>
 
 const DESCRIPTIONS: Record<Change['field'], (value: string) => string> = {
   dropped: () => 'table dropped',
-  deletedRows: () => 'rows deleted',
+  deletedRows: (max) => `up to ${max} rows deleted`,
   alteredColumns: (column) => `column \`${column}\` altered`,
   changedColumns: (column) => `existing values changed in \`${column}\``,
   droppedColumns: (column) => `column \`${column}\` dropped`,
@@ -81,12 +83,18 @@ const DESCRIPTIONS: Record<Change['field'], (value: string) => string> = {
 
 export function describeChange(change: Change): string {
   const subject = 'table' in change ? `\`${change.table}\`: ` : ''
-  return subject + DESCRIPTIONS[change.field]('value' in change ? change.value : '')
+  const value = 'value' in change ? change.value : 'rows' in change ? String(change.rows) : ''
+  return subject + DESCRIPTIONS[change.field](value)
+}
+
+/** Rows a table lost: deleted ids, or the row count drop for count-only tables. */
+export function deletedRowCount(diff: TableDiff): number {
+  return diff.rowsCompared ? diff.deletedIds.length : Math.max(diff.rowsBefore - diff.rowsAfter, 0)
 }
 
 function tableChanges(diff: TableDiff): Change[] {
   const { table } = diff
-  const countDropped = !diff.rowsCompared && diff.rowsAfter < diff.rowsBefore
+  const rows = deletedRowCount(diff)
   const lists: Record<TableList, string[]> = {
     alteredColumns: diff.alteredColumns.map(({ column }) => column),
     changedColumns: Object.keys(diff.changedColumns),
@@ -95,7 +103,7 @@ function tableChanges(diff: TableDiff): Change[] {
   }
   return [
     ...TABLE_LISTS.flatMap((field) => lists[field].map((value) => ({ field, table, value }))),
-    ...(diff.deletedIds.length || countDropped ? [{ field: 'deletedRows' as const, table }] : []),
+    ...(rows ? [{ field: 'deletedRows' as const, table, rows }] : []),
   ]
 }
 
@@ -111,7 +119,10 @@ export function changesIn(report: DbDiffReport): Change[] {
 
 export function toChanges(file: ExpectationFile): Change[] {
   const tables = Object.entries(file.tables ?? {}).flatMap(([table, expected]): Change[] => [
-    ...TABLE_FLAGS.filter((field) => expected[field]).map((field) => ({ field, table })),
+    ...(expected.dropped ? [{ field: 'dropped' as const, table }] : []),
+    ...(expected.deletedRows
+      ? [{ field: 'deletedRows' as const, table, rows: expected.deletedRows.max }]
+      : []),
     ...TABLE_LISTS.flatMap((field) =>
       (expected[field] ?? []).map((value) => ({ field, table, value })),
     ),
@@ -130,7 +141,8 @@ function addChange(file: ExpectationFile, change: Change) {
   const tables = (file.tables ??= {})
   const entry = (tables[change.table] ??= {})
   if ('value' in change) entry[change.field] = [...(entry[change.field] ?? []), change.value]
-  else entry[change.field] = true
+  else if ('rows' in change) entry.deletedRows = { max: change.rows }
+  else entry.dropped = true
 }
 
 /** Builds a file from changes, sorted so regenerating it gives a stable diff. */
@@ -173,33 +185,55 @@ export function loadExpectations(migrationDir: string, migrations: string[]): Ex
   return expectations
 }
 
+/**
+ * The most rows the pending migrations allow a table to lose, summed across their files, or
+ * undefined if none declares deletions there.
+ */
+export function deletionLimit(expectations: Expectations, table: string): number | undefined {
+  const declared = expectations.changes.flatMap((change) =>
+    change.field === 'deletedRows' && change.table === table ? [change.rows] : [],
+  )
+  return declared.length ? declared.reduce((sum, rows) => sum + rows, 0) : undefined
+}
+
 export function isExpectedBy(expectations: Expectations): (change: Change) => boolean {
   const keys = new Set(expectations.changes.map(changeKey))
-  return (change) => keys.has(changeKey(change))
+  return (change) => {
+    if (change.field !== 'deletedRows') return keys.has(changeKey(change))
+    return change.rows <= (deletionLimit(expectations, change.table) ?? 0)
+  }
 }
 
 /** Expected changes the run didn't make: the migration did less than its author thought. */
 export function unmetExpectations(report: DbDiffReport, expectations: Expectations): Change[] {
-  const observed = isExpectedBy({ ...NO_EXPECTATIONS, changes: changesIn(report) })
-  return expectations.changes.filter((change) => !observed(change))
+  const observed = new Set(changesIn(report).map(changeKey))
+  return expectations.changes.filter((change) => !observed.has(changeKey(change)))
 }
 
 /**
  * Turns a report into an expectation file for one migration, leaving out changes other pending
- * migrations already expect. Row deletions are only kept if the existing file already declares
- * them, so losing rows always takes a deliberate edit.
+ * migrations already expect. Row deletions are never taken from the run: the existing file's
+ * declared max is kept as is, so allowing lost rows always takes a deliberate edit.
  */
 export function expectationsFor(
   report: DbDiffReport,
   { others, existing }: { others: Expectations; existing: Expectations },
 ) {
   const coveredElsewhere = isExpectedBy(others)
-  const alreadyDeclared = isExpectedBy(existing)
-  const observed = changesIn(report).filter((change) => !coveredElsewhere(change))
-  const isNewDeletion = (change: Change) =>
-    change.field === 'deletedRows' && !alreadyDeclared(change)
+  const observed = changesIn(report)
+  const declaredDeletions = existing.changes.filter((change) => change.field === 'deletedRows')
+  const declaredKeys = new Set(declaredDeletions.map(changeKey))
   return {
-    file: toFile(observed.filter((change) => !isNewDeletion(change))),
-    skippedDeletions: observed.filter(isNewDeletion).map(describeChange),
+    file: toFile([
+      ...observed.filter((change) => change.field !== 'deletedRows' && !coveredElsewhere(change)),
+      ...declaredDeletions,
+    ]),
+    skippedDeletions: observed.flatMap((change) =>
+      change.field === 'deletedRows' &&
+      !declaredKeys.has(changeKey(change)) &&
+      !coveredElsewhere(change)
+        ? [{ table: change.table, rows: change.rows }]
+        : [],
+    ),
   }
 }

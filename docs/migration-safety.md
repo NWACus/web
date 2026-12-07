@@ -72,20 +72,20 @@ pnpm db:diff after .context/db-diff
 If your migration changes existing data on purpose, declare it, or CI warns about it on every run until release.
 
 1. Run it locally against a dev clone.
-2. `pnpm db:diff expect .context/db-diff` writes `src/migrations/expected-changes/<migration name>.json` from the findings. It never records deleted rows: add `"deletedRows": true` under a table by hand if that deletion is intended.
+2. `pnpm db:diff expect .context/db-diff` writes `src/migrations/expected-changes/<migration name>.json` from the findings. It never records deleted rows: if a deletion is intended, add `"deletedRows": { "max": N }` under that table by hand. The command prints the count it saw; set `max` a little above it, since prod may have more rows than your clone.
 3. Re-run `pnpm db:diff after .context/db-diff`: declared changes are listed as expected, and anything still flagged wasn't declared. Commit the file with the migration.
 
 ```json
 {
   "tables": {
     "pages": { "changedColumns": ["slug", "updated_at"], "droppedColumns": ["legacy_slug"] },
-    "pages_rels": { "deletedRows": true }
+    "pages_rels": { "deletedRows": { "max": 10 } }
   },
   "droppedObjects": ["pages_legacy_slug_idx"]
 }
 ```
 
-Other fields: `alteredColumns`, `droppedConstraints` (as printed in the report) and `dropped` per table; `alteredObjects` at the top level. Matching is by name, never row count. A declared change that doesn't happen also warns. Foreign key violations and unreadable tables can't be declared. Keep the files in the subdirectory: `payload migrate:create` reads the last `*.json` directly in `src/migrations/` as its schema snapshot.
+Other fields: `alteredColumns`, `droppedConstraints` (as printed in the report) and `dropped` per table; `alteredObjects` at the top level. Matching is by name, never row count, except `deletedRows`: deleting more rows than `max` warns, and when several pending migrations declare deletions in one table, their maxes add up. A declared change that doesn't happen also warns. Foreign key violations and unreadable tables can't be declared. Keep the files in the subdirectory: `payload migrate:create` reads the last `*.json` directly in `src/migrations/` as its schema snapshot.
 
 ### Debugging a CI warning
 

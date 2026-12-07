@@ -1,5 +1,7 @@
 import {
   NO_EXPECTATIONS,
+  deletedRowCount,
+  deletionLimit,
   describeChange,
   isExpectedBy,
   unmetExpectations,
@@ -48,24 +50,21 @@ function schemaFindings(name: string, diff: TableDiff, isExpected: IsExpected): 
   ]
 }
 
-function deletedRowFindings(name: string, diff: TableDiff, isExpected: IsExpected): Finding[] {
-  const expected = isExpected({ field: 'deletedRows', table: diff.table })
-  const countDrop = diff.rowsBefore - diff.rowsAfter
-  const findings: Finding[] = []
-  if (!diff.rowsCompared && countDrop > 0) {
-    findings.push({
-      summary: `${name}: row count dropped by ${countDrop} (count-only table)`,
-      expected,
-    })
-  }
-  if (diff.deletedIds.length) {
-    findings.push({
-      summary: `${name}: ${rows(diff.deletedIds.length)} deleted`,
-      detail: sampleIds('deleted ids', diff.deletedIds),
-      expected,
-    })
-  }
-  return findings
+function deletedRowFindings(name: string, diff: TableDiff, expectations: Expectations): Finding[] {
+  const deleted = deletedRowCount(diff)
+  if (!deleted) return []
+  const limit = deletionLimit(expectations, diff.table)
+  const declared = limit === undefined ? '' : ` (declared ≤ ${limit})`
+  const summary = diff.rowsCompared
+    ? `${name}: ${rows(deleted)} deleted`
+    : `${name}: row count dropped by ${deleted} (count-only table)`
+  return [
+    {
+      summary: summary + declared,
+      detail: diff.rowsCompared ? sampleIds('deleted ids', diff.deletedIds) : undefined,
+      expected: limit !== undefined && deleted <= limit,
+    },
+  ]
 }
 
 /** Splits changed columns into expected and unexpected ones, so an expected backfill doesn't hide a stray write. */
@@ -102,11 +101,12 @@ function changedRowFindings(name: string, diff: TableDiff, isExpected: IsExpecte
   ]
 }
 
-function tableFindings(diff: TableDiff, isExpected: IsExpected): Finding[] {
+function tableFindings(diff: TableDiff, expectations: Expectations): Finding[] {
   const name = `\`${diff.table}\``
+  const isExpected = isExpectedBy(expectations)
   return [
     ...schemaFindings(name, diff, isExpected),
-    ...deletedRowFindings(name, diff, isExpected),
+    ...deletedRowFindings(name, diff, expectations),
     ...changedRowFindings(name, diff, isExpected),
   ]
 }
@@ -144,7 +144,7 @@ function findings(report: DbDiffReport, expectations: Expectations): Finding[] {
       summary: `\`${table}\`: table dropped (${rows(count)})`,
       expected: isExpected({ field: 'dropped', table }),
     })),
-    ...report.tables.flatMap((diff) => tableFindings(diff, isExpected)),
+    ...report.tables.flatMap((diff) => tableFindings(diff, expectations)),
     ...objectFindings(report, isExpected),
     ...(report.newForeignKeyViolations.length
       ? [{ summary: `foreign key violations: ${report.newForeignKeyViolations.join(', ')}` }]

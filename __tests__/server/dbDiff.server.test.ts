@@ -493,9 +493,68 @@ describe('expectations', () => {
       snapshot({ tables: { pages_rels: table(['id'], {}), posts_rels: table(['id'], {}) } }),
     )
 
-    const expectations = expecting({ tables: { pages_rels: { deletedRows: true } } })
+    const expectations = expecting({ tables: { pages_rels: { deletedRows: { max: 2 } } } })
 
     expect(findingsFor(report, expectations)).toEqual(['`posts_rels`: 2 rows deleted'])
+  })
+
+  describe('declared row deletions', () => {
+    const rels = table(['id'], { 1: ['h-1'], 2: ['h-2'], 3: ['h-3'] })
+    const report = diffSnapshots(
+      snapshot({ tables: { posts_rels: rels } }),
+      snapshot({ tables: { posts_rels: table(['id'], {}) } }),
+    )
+
+    it('warns when more rows are deleted than declared', () => {
+      const expectations = expecting({ tables: { posts_rels: { deletedRows: { max: 2 } } } })
+
+      expect(findingsFor(report, expectations)).toEqual([
+        '`posts_rels`: 3 rows deleted (declared ≤ 2)',
+      ])
+    })
+
+    it('lists deletions within the declared max as expected, with the max', () => {
+      const expectations = expecting({ tables: { posts_rels: { deletedRows: { max: 5 } } } })
+
+      expect(findingsFor(report, expectations)).toEqual([])
+      expect(formatReport(report, { detailed: false, expectations })).toContain(
+        '- `posts_rels`: 3 rows deleted (declared ≤ 5)',
+      )
+    })
+
+    it('adds up the maxes that pending migrations declare for one table', () => {
+      const expectations = {
+        ...NO_EXPECTATIONS,
+        changes: [
+          ...toChanges({ tables: { posts_rels: { deletedRows: { max: 1 } } } }),
+          ...toChanges({ tables: { posts_rels: { deletedRows: { max: 2 } } } }),
+        ],
+      }
+
+      expect(findingsFor(report, expectations)).toEqual([])
+    })
+
+    it('caps row count drops in count-only tables too', () => {
+      const before: TableSnapshot = { columns: [column('id')], constraints: [], rowCount: 5 }
+      const after: TableSnapshot = { columns: [column('id')], constraints: [], rowCount: 0 }
+      const volatile = diffSnapshots(
+        snapshot({ tables: { payload_kv: before } }),
+        snapshot({ tables: { payload_kv: after } }),
+      )
+      const expectations = expecting({ tables: { payload_kv: { deletedRows: { max: 4 } } } })
+
+      expect(findingsFor(volatile, expectations)).toEqual([
+        '`payload_kv`: row count dropped by 5 (count-only table) (declared ≤ 4)',
+      ])
+    })
+
+    it('warns when a declared deletion does not happen', () => {
+      const expectations = expecting({ tables: { pages_rels: { deletedRows: { max: 2 } } } })
+
+      expect(findingsFor(backfill, expectations)).toContain(
+        "expected but didn't happen: `pages_rels`: up to 2 rows deleted",
+      )
+    })
   })
 
   it('matches dropped schema by table, column and index name', () => {
@@ -526,7 +585,7 @@ describe('expectations', () => {
     const file: ExpectationFile = {
       tables: {
         posts: { changedColumns: ['updated_at', 'slug'] },
-        pages: { droppedColumns: ['legacy'], deletedRows: true },
+        pages: { droppedColumns: ['legacy'], deletedRows: { max: 3 } },
       },
       droppedObjects: ['pages_old_idx'],
     }
@@ -534,7 +593,7 @@ describe('expectations', () => {
     expect(JSON.stringify(toFile(toChanges(file)))).toBe(
       JSON.stringify({
         tables: {
-          pages: { deletedRows: true, droppedColumns: ['legacy'] },
+          pages: { deletedRows: { max: 3 }, droppedColumns: ['legacy'] },
           posts: { changedColumns: ['slug', 'updated_at'] },
         },
         droppedObjects: ['pages_old_idx'],
@@ -546,9 +605,11 @@ describe('expectations', () => {
     expect(() =>
       parseExpectations('x.json', '{"tables":{"pages":{"changedColumn":["a"]}}}'),
     ).toThrow(/x\.json is invalid \(tables\.pages: Unrecognized key/)
-    expect(() => parseExpectations('x.json', '{"tables":{"pages":{"deletedRows":"yes"}}}')).toThrow(
-      /deletedRows/,
-    )
+    for (const deletedRows of ['true', '{"max":0}', '{"max":1.5}', '{}']) {
+      expect(() =>
+        parseExpectations('x.json', `{"tables":{"pages":{"deletedRows":${deletedRows}}}}`),
+      ).toThrow(/deletedRows/)
+    }
   })
 
   describe('loadExpectations', () => {
@@ -564,7 +625,7 @@ describe('expectations', () => {
 
     it('reads the files of pending migrations only', () => {
       write('20261010_a', '{"tables":{"pages":{"changedColumns":["title"]}}}')
-      write('20261011_released', '{"tables":{"posts":{"deletedRows":true}}}')
+      write('20261011_released', '{"tables":{"posts":{"deletedRows":{"max":1}}}}')
 
       const expectations = loadExpectations(dir, ['20261010_a', '20261012_no_file'])
 
@@ -605,19 +666,31 @@ describe('expectations', () => {
       })
 
       expect(file).toEqual({ tables: { pages: { changedColumns: ['title'] } } })
-      expect(skippedDeletions).toEqual(['`pages_rels`: rows deleted'])
+      expect(skippedDeletions).toEqual([{ table: 'pages_rels', rows: 1 }])
     })
 
-    it('keeps row deletions the existing file already declares', () => {
-      const existing = expecting({ tables: { pages_rels: { deletedRows: true } } })
+    it('keeps the max the existing file declares instead of the observed count', () => {
+      const existing = expecting({ tables: { pages_rels: { deletedRows: { max: 3 } } } })
 
       const { file, skippedDeletions } = expectationsFor(report, {
         others: NO_EXPECTATIONS,
         existing,
       })
 
-      expect(file.tables?.pages_rels).toEqual({ deletedRows: true })
+      expect(file.tables?.pages_rels).toEqual({ deletedRows: { max: 3 } })
       expect(skippedDeletions).toEqual([])
+    })
+
+    it('keeps a declared max below what the run deleted, so the warning stays', () => {
+      const twoDeleted = diffSnapshots(
+        snapshot({ tables: { pages_rels: table(['id'], { 1: ['h-1'], 2: ['h-2'] }) } }),
+        snapshot({ tables: { pages_rels: table(['id'], {}) } }),
+      )
+      const existing = expecting({ tables: { pages_rels: { deletedRows: { max: 1 } } } })
+
+      const { file } = expectationsFor(twoDeleted, { others: NO_EXPECTATIONS, existing })
+
+      expect(file.tables?.pages_rels).toEqual({ deletedRows: { max: 1 } })
     })
   })
 

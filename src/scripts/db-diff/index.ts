@@ -116,8 +116,10 @@ async function recordExpectations(dir: string, migration?: string) {
   fs.mkdirSync(path.dirname(file), { recursive: true })
   fs.writeFileSync(file, `${JSON.stringify(expectations, null, 2)}\n`)
   console.log(`Wrote ${path.relative(process.cwd(), file)}`)
-  for (const deletion of skippedDeletions) {
-    console.log(`Not recorded: ${deletion}. If that's intended, add "deletedRows": true by hand.`)
+  for (const { table, rows } of skippedDeletions) {
+    console.log(
+      `Not recorded: ${rows} deleted ${rows === 1 ? 'row' : 'rows'} in \`${table}\`. If that's intended, add "deletedRows": { "max": N } under "${table}" by hand, with N at least ${rows} plus headroom for prod.`,
+    )
   }
 }
 
