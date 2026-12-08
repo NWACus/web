@@ -3,7 +3,7 @@ version = 1
 [[bindings]]
 doc = "CLAUDE.md"
 target = "docs/a3-embeds.md"
-sig = "a22268d0b63eeadc"
+sig = "226f3c4038707d7d"
 
 [[bindings]]
 doc = "CLAUDE.md"
@@ -1862,11 +1862,6 @@ sig = "1bfed27cab59a7e8"
 
 [[bindings]]
 doc = "docs/events-and-courses.md"
-target = "src/components/EventPreviewSmallRow.tsx"
-sig = "6380771e29e5c901"
-
-[[bindings]]
-doc = "docs/events-and-courses.md"
 target = "src/components/EventPreview/EventActions.tsx"
 sig = "776ed09121c8053a"
 
@@ -2008,12 +2003,12 @@ sig = "cbed357de2b735d8"
 [[bindings]]
 doc = "docs/events-and-courses.md"
 target = "src/utilities/calendar/buildIcs.ts"
-sig = "173c3a9d22ef9dee"
+sig = "9a0bbea01f11482e"
 
 [[bindings]]
 doc = "docs/events-and-courses.md"
 target = "src/utilities/calendar/calendarEntry.ts"
-sig = "2984d5d8fdb08867"
+sig = "fb6c280f5a562a5b"
 
 [[bindings]]
 doc = "docs/events-and-courses.md"

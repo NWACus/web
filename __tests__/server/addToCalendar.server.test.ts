@@ -46,6 +46,9 @@ const baseCourse = {
   updatedAt: '2026-11-01T12:00:00.000Z',
 }
 
+// Dec 1 to Dec 9: 9 calendar days
+const longCourse = { ...baseCourse, endDate: '2026-12-09T23:00:00.000Z' }
+
 describe('eventToCalendarEntry', () => {
   it('keeps a same-evening event timed, in UTC', () => {
     const entry = eventToCalendarEntry(baseEvent)
@@ -87,28 +90,44 @@ describe('eventToCalendarEntry', () => {
     expect(entry.allDay).toBeNull()
   })
 
-  it('makes a multi-day event an all-day range in its own zone, end exclusive', () => {
-    // Oct 30 10 AM MDT to Nov 1 3 PM MST (DST ends Nov 1)
+  it('keeps a multi-day item shorter than 8 calendar days timed, as entered', () => {
+    // Mon Dec 7 8 AM to Sun Dec 13 4 PM Mountain: 7 calendar days
     const entry = eventToCalendarEntry({
       ...baseEvent,
-      startDate: '2026-10-30T16:00:00.000Z',
-      endDate: '2026-11-01T22:00:00.000Z',
+      startDate: '2026-12-07T15:00:00.000Z',
+      endDate: '2026-12-13T23:00:00.000Z',
       startDate_tz: 'America/Denver',
     })
-    expect(entry.allDay).toEqual({ start: '2026-10-30', endExclusive: '2026-11-02' })
-    // The all-day range drops the clock times, so the notes lead with them
-    expect(entry.notes[0]).toBe('Starts Fri, Oct 30, 10:00 AM MDT. Ends Sun, Nov 1, 3:00 PM MST.')
+    expect(entry.allDay).toBeNull()
+    expect(entry.showAsFree).toBe(false)
+    expect(entry.start).toBe('2026-12-07T15:00:00.000Z')
+    expect(entry.end).toBe('2026-12-13T23:00:00.000Z')
+    expect(entry.notes.join('\n')).not.toContain('Starts ')
   })
 
-  it('closes an all-day range on the previous day when a timed item ends at local midnight', () => {
-    // Oct 30 10 AM to Nov 1 00:00 Mountain covers Oct 30 and 31
+  it('makes a range of 8 or more calendar days a free all-day range, with its times in the notes', () => {
+    // Tue Jan 12 6:30 PM MST to Sun Mar 14 4:30 PM MDT, likely a series of sessions
     const entry = eventToCalendarEntry({
       ...baseEvent,
-      startDate: '2026-10-30T16:00:00.000Z',
-      endDate: '2026-11-01T06:00:00.000Z',
+      startDate: '2027-01-13T01:30:00.000Z',
+      endDate: '2027-03-14T22:30:00.000Z',
       startDate_tz: 'America/Denver',
     })
-    expect(entry.allDay).toEqual({ start: '2026-10-30', endExclusive: '2026-11-01' })
+    expect(entry.allDay).toEqual({ start: '2027-01-12', endExclusive: '2027-03-15' })
+    expect(entry.showAsFree).toBe(true)
+    expect(entry.notes[0]).toBe('Starts Tue, Jan 12, 6:30 PM MST. Ends Sun, Mar 14, 4:30 PM MDT.')
+  })
+
+  it('closes a long range on the previous day when it ends at local midnight', () => {
+    // Dec 1 10 AM to Dec 9 00:00 Mountain covers Dec 1 to 8, exactly 8 calendar days
+    const entry = eventToCalendarEntry({
+      ...baseEvent,
+      startDate: '2026-12-01T17:00:00.000Z',
+      endDate: '2026-12-09T07:00:00.000Z',
+      startDate_tz: 'America/Denver',
+    })
+    expect(entry.allDay).toEqual({ start: '2026-12-01', endExclusive: '2026-12-09' })
+    expect(entry.showAsFree).toBe(true)
   })
 
   it('counts the last day of a midnight-to-midnight (date-only) listing', () => {
@@ -119,7 +138,20 @@ describe('eventToCalendarEntry', () => {
       endDate: '2026-12-20T08:00:00.000Z',
     })
     expect(entry.allDay).toEqual({ start: '2026-12-19', endExclusive: '2026-12-21' })
+    expect(entry.showAsFree).toBe(false)
     expect(entry.notes.join('\n')).not.toContain('End time not listed')
+  })
+
+  it('shows a date-only listing of 8 or more days as free', () => {
+    // Dec 1 00:00 to Dec 8 00:00 Pacific is listed as Dec 1 - Dec 8
+    const entry = eventToCalendarEntry({
+      ...baseEvent,
+      startDate: '2026-12-01T08:00:00.000Z',
+      endDate: '2026-12-08T08:00:00.000Z',
+    })
+    expect(entry.allDay).toEqual({ start: '2026-12-01', endExclusive: '2026-12-09' })
+    expect(entry.showAsFree).toBe(true)
+    expect(entry.notes.join('\n')).not.toContain('Starts ')
   })
 
   it('treats a midnight-to-midnight listing across spring-forward as date-only', () => {
@@ -143,13 +175,13 @@ describe('eventToCalendarEntry', () => {
   })
 
   it('keeps local calendar days across a DST change', () => {
-    // Oct 31 8 AM PDT to Nov 2 5 PM PST (DST ends Nov 1)
+    // Oct 28 8 AM PDT to Nov 4 5 PM PST (DST ends Nov 1): 8 calendar days
     const entry = eventToCalendarEntry({
       ...baseEvent,
-      startDate: '2026-10-31T15:00:00.000Z',
-      endDate: '2026-11-03T01:00:00.000Z',
+      startDate: '2026-10-28T15:00:00.000Z',
+      endDate: '2026-11-05T01:00:00.000Z',
     })
-    expect(entry.allDay).toEqual({ start: '2026-10-31', endExclusive: '2026-11-03' })
+    expect(entry.allDay).toEqual({ start: '2026-10-28', endExclusive: '2026-11-05' })
   })
 
   it('uses the postal address for in-person events and ignores a stale virtual URL', () => {
@@ -177,12 +209,14 @@ describe('eventToCalendarEntry', () => {
 })
 
 describe('courseToCalendarEntry', () => {
-  it('makes a multi-day course an all-day range and names the provider', () => {
+  it('keeps a 3-day course timed as entered, and names the provider', () => {
     const entry = courseToCalendarEntry({
       ...baseCourse,
       provider: { name: 'Utah Mountain Guides' },
     })
-    expect(entry.allDay).toEqual({ start: '2026-12-01', endExclusive: '2026-12-04' })
+    expect(entry.allDay).toBeNull()
+    expect(entry.start).toBe(baseCourse.startDate)
+    expect(entry.end).toBe(baseCourse.endDate)
     expect(entry.notes).toContain('Offered by Utah Mountain Guides')
     expect(entry.location).toBe('Cottonwood Canyons, UT')
   })
@@ -214,9 +248,14 @@ describe('googleCalendarUrl', () => {
     )
   })
 
-  it('encodes all-day ranges as dates with an exclusive end', () => {
+  it('encodes a multi-day timed course as UTC times', () => {
     const url = new URL(googleCalendarUrl(courseToCalendarEntry(baseCourse), ORIGIN))
-    expect(url.searchParams.get('dates')).toBe('20261201/20261204')
+    expect(url.searchParams.get('dates')).toBe('20261201T160000Z/20261203T230000Z')
+  })
+
+  it('encodes all-day ranges as dates with an exclusive end', () => {
+    const url = new URL(googleCalendarUrl(courseToCalendarEntry(longCourse), ORIGIN))
+    expect(url.searchParams.get('dates')).toBe('20261201/20261210')
   })
 })
 
@@ -238,13 +277,20 @@ describe('buildIcs', () => {
     expect(ics).toContain('LOCATION:REI Seattle\\, 222 Yale Ave N\\, Seattle\\, WA 98109')
   })
 
-  it('writes all-day ranges as DATE values', () => {
-    const allDay = buildIcs(courseToCalendarEntry(baseCourse), {
+  it('marks timed entries busy by leaving the default', () => {
+    expect(ics).not.toContain('TRANSP:')
+    expect(ics).not.toContain('BUSYSTATUS')
+  })
+
+  it('writes long all-day ranges as DATE values, shown as free', () => {
+    const allDay = buildIcs(courseToCalendarEntry(longCourse), {
       origin: ORIGIN,
       prodId: 'Courses',
     })
     expect(allDay).toContain('DTSTART;VALUE=DATE:20261201')
-    expect(allDay).toContain('DTEND;VALUE=DATE:20261204')
+    expect(allDay).toContain('DTEND;VALUE=DATE:20261210')
+    expect(allDay).toContain('TRANSP:TRANSPARENT')
+    expect(allDay).toContain('X-MICROSOFT-CDO-BUSYSTATUS:FREE')
   })
 
   it('leaves out a URL that ical-generator would mangle, keeping it in the description', () => {
