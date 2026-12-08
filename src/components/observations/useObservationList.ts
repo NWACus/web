@@ -5,14 +5,16 @@
  *
  * Fetched from `/api/<center>/observations/…/list` whenever the tab, filters, sort, page or
  * viewport change. Filter changes wait 150ms, as the widget's do, so a burst of checkbox clicks
- * is one request; the viewport arrives already debounced by the map. A newer request aborts the
- * one in flight, so a slow response can never land over a newer one. While the map is moving to
+ * is one request; the viewport arrives already debounced by the map. A change of tab, sort or page
+ * is one click and asks at once, also as the widget does. A newer request aborts the one in
+ * flight, so a slow response can never land over a newer one. While the map is moving to
  * somewhere the viewer sent it, the list waits for it to land.
  */
 import { useEffect, useState } from 'react'
 
 import type { ObservationKind } from '@/services/nac/model/observation'
 import type { ObservationListResponse } from '@/services/nac/observations/cards'
+import type { ListState } from '@/services/nac/observations/filters'
 import type { BBox } from '@/services/nac/observations/listParams'
 import { tabPath } from '@/services/nac/observations/routes'
 
@@ -29,6 +31,8 @@ interface ListQuery {
   kind: ObservationKind
   /** The viewer's query string (`writeFilters`), plus explicit dates. */
   search: string
+  /** The sort and page, which `search` also carries; a change in them isn't debounced. */
+  list: ListState
   bbox: BBox | null
   /** The map is on its way somewhere else; its viewport is about to change. */
   moving?: boolean
@@ -50,36 +54,51 @@ async function fetchList(url: string, signal: AbortSignal): Promise<ObservationL
   return res.json()
 }
 
+const LOADING: ListStatus = { state: 'loading' }
+
+/** What the list was last asked for: its tab, and the tab, sort and page together. */
+interface Answer {
+  kind: ObservationKind
+  step: string
+  status: ListStatus
+}
+
 export function useObservationList(query: ListQuery): ListStatus {
-  const [status, setStatus] = useState<ListStatus>({ state: 'waiting' })
-  const { centerSlug, kind, search, bbox, moving = false } = query
+  const { centerSlug, kind, search, bbox, list, moving = false } = query
   const bboxKey = bbox?.join(',') ?? null
+  const step = `${kind}|${list.sortBy}|${list.sortOrder}|${list.page}`
+  const [answer, setAnswer] = useState<Answer>({ kind, step, status: { state: 'waiting' } })
 
   useEffect(() => {
+    const setStatus = (status: ListStatus) => setAnswer({ kind, step, status })
     if (!bbox) {
       setStatus({ state: 'waiting' })
       return
     }
     if (moving) {
-      setStatus({ state: 'loading' })
+      setStatus(LOADING)
       return
     }
     const controller = new AbortController()
-    const timer = window.setTimeout(() => {
-      setStatus({ state: 'loading' })
-      fetchList(listUrl({ centerSlug, kind, search, bbox }), controller.signal)
+    const load = () => {
+      setStatus(LOADING)
+      fetchList(listUrl({ centerSlug, kind, search, list, bbox }), controller.signal)
         .then((data) => setStatus({ state: 'ready', data }))
         .catch((error) => {
           if (!isAbort(error)) setStatus({ state: 'error' })
         })
-    }, FILTER_DEBOUNCE_MS)
+    }
+    // `answer` as of this render: whether the reader has just changed tab, sort or page.
+    const timer = window.setTimeout(load, answer.step === step ? FILTER_DEBOUNCE_MS : 0)
     return () => {
       window.clearTimeout(timer)
       controller.abort()
     }
-    // `bboxKey` stands for `bbox`, whose identity changes more often than its value.
+    // `bboxKey` stands for `bbox`, whose identity changes more often than its value; `search`
+    // carries `list`; and `answer` is read, not a reason to ask again.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [centerSlug, kind, search, bboxKey, moving])
 
-  return status
+  // One tab's cards are never shown under the other's name while its own are on their way.
+  return answer.kind === kind ? answer.status : LOADING
 }

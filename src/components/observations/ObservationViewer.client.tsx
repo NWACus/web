@@ -69,6 +69,7 @@ function useViewerMap(centerSlug: string, state: ViewerState, token: string | nu
     centerSlug,
     kind: tab,
     search: state.apiSearch,
+    list: state.list,
     bbox: view.bbox,
     moving: view.moving,
   })
