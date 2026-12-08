@@ -108,11 +108,12 @@ function bindInteractions(
   map.on('mousemove', onMove)
   map.on('mouseout', hide)
   map.on('click', onClick)
-  return () => {
+  const unbind = () => {
     map.off('mousemove', onMove)
     map.off('mouseout', hide)
     map.off('click', onClick)
   }
+  return { hide, unbind }
 }
 
 export function useMarkerInteractions({
@@ -123,7 +124,8 @@ export function useMarkerInteractions({
 }: MarkerInteractionsOptions) {
   const [popup, setPopup] = useState<OpenPopup | null>(null)
   const [node] = useState(() => document.createElement('div'))
-  const popupRef = useRef<mapboxgl.Popup | null>(null)
+  // Hiding the card also lets go of its marker's highlight, which removing the popup alone leaves on.
+  const hideRef = useRef<() => void>(() => {})
   const handlers = useRef<Handlers>({ onOpen, onHighlight })
   handlers.current = { onOpen, onHighlight }
 
@@ -136,20 +138,19 @@ export function useMarkerInteractions({
       offset: 10,
     })
     instance.setDOMContent(node)
-    popupRef.current = instance
-    const unbind = bindInteractions(map, instance, setPopup, handlers)
+    const { hide, unbind } = bindInteractions(map, instance, setPopup, handlers)
+    hideRef.current = hide
     return () => {
       unbind()
       instance.remove()
-      popupRef.current = null
+      hideRef.current = () => {}
     }
   }, [map, node])
 
   // A tab switch takes the marker away from under its card.
   useEffect(() => {
-    popupRef.current?.remove()
-    setPopup(null)
+    hideRef.current()
   }, [kind])
 
-  return { popup, popupNode: node, closePopup: () => popupRef.current?.remove() }
+  return { popup, popupNode: node, closePopup: () => hideRef.current() }
 }
