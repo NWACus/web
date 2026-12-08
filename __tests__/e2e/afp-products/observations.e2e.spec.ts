@@ -314,4 +314,18 @@ test.describe('Native observations at phone width', () => {
     const width = await page.evaluate(() => document.documentElement.scrollWidth)
     expect(width).toBeLessThanOrEqual(PHONE.width)
   })
+
+  test('the map keeps its attribution clear of the resting list', async ({ page }) => {
+    await stubMap(page)
+    await loadPage(page, `${tenant('nwac')}/observations`)
+    await expect(page.getByTestId('observation-card').first()).toBeVisible()
+
+    // The list covers the bottom of the map; Mapbox's logo and attribution sit above it.
+    const sheet = await page.getByTestId('observation-list-sheet').boundingBox()
+    const map = page.getByTestId('observation-map')
+    for (const corner of ['.mapboxgl-ctrl-bottom-left', '.mapboxgl-ctrl-bottom-right']) {
+      const box = await map.locator(corner).boundingBox()
+      expect(box && sheet && box.y + box.height).toBeLessThanOrEqual((sheet?.y ?? 0) + 1)
+    }
+  })
 })

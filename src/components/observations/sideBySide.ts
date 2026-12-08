@@ -11,3 +11,11 @@ export const SIDE_BY_SIDE_WIDTH = cssVariables.breakpoints.lg
 export function isSideBySide(): boolean {
   return window.matchMedia(`(min-width: ${SIDE_BY_SIDE_WIDTH}px)`).matches
 }
+
+/** Where the phone layout's list rests: its top edge this share of the way down the map. */
+export const LIST_TOP = 0.6
+
+/** How much of the bottom of a map this tall the resting list covers; none of it side by side. */
+export function coveredByList(mapHeight: number): number {
+  return isSideBySide() ? 0 : mapHeight - Math.round(mapHeight * LIST_TOP)
+}

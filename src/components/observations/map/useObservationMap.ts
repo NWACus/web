@@ -11,6 +11,9 @@
  * A move the viewer starts itself (framing a chosen zone) is announced first: until the map has
  * settled the viewport is `moving`, and the list waits for it rather than asking for the zone
  * within the old view and then again within the new one, as the widget waits.
+ *
+ * In the phone layout the list rests over the bottom of the map, and that part is the map's camera
+ * padding (`keepClearOfList`), so "the map" here always means what the reader can see of it.
  */
 import type { Map as MapboxMap } from 'mapbox-gl'
 import mapboxgl from 'mapbox-gl'
@@ -24,7 +27,7 @@ import type { BBox } from '@/services/nac/observations/listParams'
 import type { ObservationViewerSettings } from '@/services/nac/observations/viewerSettings'
 import { type Bounds } from '@/utilities/geo/bounds'
 
-import { SIDE_BY_SIDE_WIDTH } from '../sideBySide'
+import { SIDE_BY_SIDE_WIDTH, coveredByList } from '../sideBySide'
 
 const BOUNDS_DEBOUNCE_MS = 400
 const BOUNDS_EPSILON = 0.0001
@@ -112,6 +115,21 @@ function addControls(map: MapboxMap, controls: HTMLElement | null) {
 }
 
 /**
+ * Keeps the camera, and Mapbox's logo and attribution, clear of the part of the map the phone
+ * layout's list rests over, after the events map (#1420). As camera padding it moves the centre to
+ * the middle of what shows, and `getBounds()` — the list's viewport — leaves the covered part out.
+ */
+function keepClearOfList(map: MapboxMap, container: HTMLElement) {
+  const bottom = coveredByList(container.clientHeight)
+  if ((map.getPadding().bottom ?? 0) === bottom) return
+  map.setPadding({ top: 0, right: 0, bottom, left: 0 })
+  const corners = container.querySelectorAll<HTMLElement>(
+    '.mapboxgl-ctrl-bottom-left, .mapboxgl-ctrl-bottom-right',
+  )
+  for (const corner of corners) corner.style.bottom = `${bottom}px`
+}
+
+/**
  * Build the map with its controls, at the configured camera or framed on the center's zones.
  * Null when Mapbox refuses to start — it throws at construction without WebGL.
  */
@@ -129,6 +147,7 @@ function createMap(
     return null
   }
   addControls(map, controls)
+  keepClearOfList(map, container)
   if (!camera) fitZones(map, settings.zones, false)
   return map
 }
@@ -159,7 +178,10 @@ export function useObservationMap(
     }
     setMap(instance)
     // Mapbox only watches the window; the layouts resize the map's box without it.
-    const resized = new ResizeObserver(() => instance.resize())
+    const resized = new ResizeObserver(() => {
+      instance.resize()
+      keepClearOfList(instance, container)
+    })
     resized.observe(container)
     return () => {
       resized.disconnect()
@@ -262,7 +284,15 @@ function useViewport(
 /** Frame zones, as choosing one in the zone filter does; clearing the choice does not move the map. */
 export function fitZones(map: MapboxMap, zones: ObservationZoneOption[], animate = true) {
   const bounds = boundsOfZones(zones)
-  if (bounds) map.fitBounds(bounds, { padding: ZONE_PADDING, animate })
+  if (!bounds) return
+  // Inside what the list leaves showing. Not retained: Mapbox would otherwise keep the 50px as
+  // the map's padding, and the list's viewport would shrink by it after every zone.
+  const bottom = ZONE_PADDING + (map.getPadding().bottom ?? 0)
+  map.fitBounds(bounds, {
+    padding: { top: ZONE_PADDING, right: ZONE_PADDING, bottom, left: ZONE_PADDING },
+    retainPadding: false,
+    animate,
+  })
 }
 
 /**

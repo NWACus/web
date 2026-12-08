@@ -11,10 +11,7 @@
 import type { RefObject } from 'react'
 import { useEffect, useState } from 'react'
 
-import { isSideBySide } from './sideBySide'
-
-/** Where the phone list's top edge rests, as a share of the map's height. */
-const LIST_TOP = 0.6
+import { LIST_TOP, isSideBySide } from './sideBySide'
 
 const scrollBehavior = (): ScrollBehavior =>
   window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'

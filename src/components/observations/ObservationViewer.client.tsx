@@ -267,6 +267,7 @@ function ListPane({
       <div aria-hidden="true" className="lg:hidden" style={{ height: layout.restingTop }} />
       <div
         ref={listRef}
+        data-testid="observation-list-sheet"
         className={cn(
           'pointer-events-auto relative flex min-h-full flex-col gap-3 rounded-t-2xl bg-background px-4 pb-24 pt-2 shadow-[0_-4px_16px_rgba(0,0,0,0.15)] md:px-8',
           'lg:min-h-0 lg:rounded-none lg:px-0 lg:pb-6 lg:pt-0 lg:shadow-none',
