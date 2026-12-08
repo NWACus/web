@@ -6,7 +6,8 @@
  * widget; the count line says "near {place}" until the reader pans or zooms back out.
  */
 import { Loader2, MapPinned, X } from 'lucide-react'
-import { useEffect, useId, useState } from 'react'
+import type { RefObject } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 
 import { Input } from '@/components/ui/input'
 
@@ -58,6 +59,31 @@ function useSuggestions(
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [query, token, session])
   return { results, loading, clear: () => setResults([]) }
+}
+
+/**
+ * The suggestions close on a press anywhere outside the search, or Escape, and what was typed
+ * stays, as in the widget.
+ */
+function useDismiss(ref: RefObject<HTMLElement | null>, open: boolean, onDismiss: () => void) {
+  const dismissRef = useRef(onDismiss)
+  dismissRef.current = onDismiss
+  useEffect(() => {
+    if (!open) return
+    const onPointerDown = (event: PointerEvent) => {
+      if (event.target instanceof Node && ref.current?.contains(event.target)) return
+      dismissRef.current()
+    }
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') dismissRef.current()
+    }
+    document.addEventListener('pointerdown', onPointerDown)
+    document.addEventListener('keydown', onKeyDown)
+    return () => {
+      document.removeEventListener('pointerdown', onPointerDown)
+      document.removeEventListener('keydown', onKeyDown)
+    }
+  }, [ref, open])
 }
 
 /** A spinner while searching, else a button to clear the search when there is one. */
@@ -128,6 +154,8 @@ export function PlaceSearch({ token, chosen, proximity, onChoose, onClear }: Pla
   const [session] = useState(() => crypto.randomUUID())
   const { results, loading, clear } = useSuggestions(query, token, session, proximity)
   const listId = useId()
+  const rootRef = useRef<HTMLDivElement>(null)
+  useDismiss(rootRef, results.length > 0, clear)
 
   const choose = async (suggestion: PlaceSuggestion) => {
     const place = await retrievePlace(suggestion, token, session).catch(() => null)
@@ -144,7 +172,7 @@ export function PlaceSearch({ token, chosen, proximity, onChoose, onClear }: Pla
   }
 
   return (
-    <div className="relative w-full lg:w-64">
+    <div ref={rootRef} className="relative w-full lg:w-64">
       <MapPinned
         className="pointer-events-none absolute left-2 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
         aria-hidden="true"
