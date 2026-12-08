@@ -2013,7 +2013,7 @@ sig = "173c3a9d22ef9dee"
 [[bindings]]
 doc = "docs/events-and-courses.md"
 target = "src/utilities/calendar/calendarEntry.ts"
-sig = "54068317ef6bc968"
+sig = "2984d5d8fdb08867"
 
 [[bindings]]
 doc = "docs/events-and-courses.md"
