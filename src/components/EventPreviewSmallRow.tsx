@@ -85,7 +85,7 @@ export const EventPreviewSmallRow = (props: { className?: string; doc?: Event })
           </h3>
           <div className="flex flex-col">
             {startDate && (
-              <div className="flex items-start flex-wrap gap-0.5 text-sm text-muted-foreground">
+              <div className="flex items-start gap-0.5 text-sm text-muted-foreground">
                 <Calendar className="h-3.5 w-3.5 mt-[3px] flex-shrink-0" />
                 <StartAndEndDateDisplay
                   startDate={startDate}
