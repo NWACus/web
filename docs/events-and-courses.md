@@ -35,6 +35,7 @@ Tenant-scoped collection for tagging events with attributes (e.g., "Women Only",
 **Path:** `/{center}/events`
 
 Main events listing page with:
+- Free-text search box at the top of the filters (`q` param), see [Free-text search](#free-text-search)
 - Filtering by event type, date range, groups, tags
 - Quick date filters (this week, next week, this month, etc.)
 - Custom date range pickers that run from the month of the center's earliest published event to the month of its latest (always including the current month), via `getEventsStartDateBounds` (`src/utilities/queries/getStartDateBounds.ts`)
@@ -101,6 +102,7 @@ Returns paginated events for a tenant. Used by the EventsList page and EventList
 | `groups` | string | Comma-separated event group IDs |
 | `tags` | string | Comma-separated event tag IDs |
 | `modesOfTravel` | string | Comma-separated travel modes |
+| `q` | string | Free-text search; ranks results by relevance instead of date |
 
 **Response:**
 ```json
@@ -190,6 +192,7 @@ Returns paginated courses with filtering support.
 | `modesOfTravel` | string | Comma-separated travel modes |
 | `startDate` | string | Filter start date (ISO format) |
 | `endDate` | string | Filter end date (ISO format) |
+| `q` | string | Free-text search; ranks results by relevance instead of date |
 
 ### Access Control
 
@@ -206,6 +209,21 @@ Courses are primarily displayed through embeddable widgets designed for external
 - `/embeds/courses` - Filterable course listing
 
 There is an embed generator at `/admin/embed-generator`.
+
+## Free-text search
+
+The events page and the courses embed (with `showFilters=true`) have a search box at the top of their filters, in both the desktop sidebar and the mobile filters. It writes the `q` URL param, debounced while the reader types. `getEvents` and `getCourses` handle it through `searchPage` in `src/utilities/fuzzySearch.ts`:
+
+1. Fetch every document the other filters allow, selecting only the searchable text: title, subtitle, description, location (place, city, state code and full state name), plus event group and tag titles for events or the provider name for courses.
+2. Rank them in memory with Fuse.js. Every word in the query must match in either the title or the rest of the text, so words split across fields ("rescue bend" for a course titled Avalanche Rescue in Bend) work. Words of 5 or more characters match fuzzily, about one error per four letters, so typos ("avalanch rescu") work too. Words of 4 or fewer only match exactly, from the start of a word: one typo in "pass" would already reach "ass" in assessment, and "bend" would match weekend. Title matches weigh double, and case and accents are ignored.
+3. Slice the ranked ids at `offset`/`limit`, clamped to a page of at most 50, and fetch only that page's full documents, with the other filters applied again in case one changed in between.
+
+`normalizeSearchQuery` drops characters Fuse would read as search operators and words with no letter or digit (a lone `&` or `–` would have to match exactly), and caps the query at 8 words of 32 characters each. A query shorter than 2 characters counts as no search.
+While a search applies, `SearchResultsSummary` sits above the list (on the events page, below the List/Map bar in the list view): "3 events match “rescue”, best matches first", with a Clear search button. It's there because the search box can be off-screen in the mobile filters. It reads the count from `FiltersTotalContext`, which also records the search that count belongs to (`totalCounts`). Until the list has refetched for the search in the URL, or while `isUpdating` is set, it keeps describing the results still on screen (the old search and its count), so a count is never paired with the wrong search; if the refetch fails it says the results couldn't load. Only if the refetch takes over 300 ms does it switch to "Searching for …" while `InfiniteList` fades the old results, both through `useSpinDelay` (`src/utilities/useSpinDelay.ts`), which also keeps that state up for at least 400 ms so it never flashes. A search also counts toward the mobile Filters button's active state.
+
+Matching words are highlighted in each result's title, subtitle, description and location (and a course's provider name) by `Highlight` (`src/components/Highlight.tsx`), which `EventsList` and `CoursesList` feed the `q` param. `highlightSegments` in `src/utilities/highlightMatches.ts` marks whole words that start with a search word, by the same rules as the search (short words exactly, longer ones with its typo tolerance, though never in the first letter), and ignores case and accents. It works client-side, from the words, rather than from Fuse's match indices: those come back as scattered fragments for fuzzy matches, and they point into the joined search text rather than the fields on screen.
+
+With a search term, results sort by relevance, and ties keep start-date order; a search also takes over from the Nearest sort, which applies again once the search is cleared. Without one, the lists keep their database query and date sort (or distance sort). The events map view doesn't apply `q` yet: it shows every event the other filters allow. Searching in memory works because the candidate sets are small: a few dozen upcoming events per center and about 1,200 upcoming courses as of November 2026. If that grows by an order of magnitude, look at SQLite FTS5 on Turso instead.
 
 ## Related Documentation
 

@@ -1,6 +1,7 @@
 'use client'
 
 import { EventsList } from '@/components/EventsList'
+import { SearchResultsSummary } from '@/components/filters/SearchResultsSummary'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import type { Event } from '@/payload-types'
 import { cn } from '@/utilities/ui'
@@ -204,6 +205,7 @@ export function EventsResults({ center, filterMenus, ...listProps }: EventsResul
 
       {/* The list stays mounted under the map so it keeps tracking filter changes. */}
       <div className={view === 'map' ? 'hidden' : undefined}>
+        <SearchResultsSummary docLabel="events" docLabelSingular="event" className="mb-6" />
         <EventsList center={center} {...listProps} />
       </div>
       {view === 'map' && (

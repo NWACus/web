@@ -4,9 +4,11 @@ import type { Metadata, ResolvedMetadata } from 'next/types'
 import { getPayload } from 'payload'
 
 import { EventsResults } from '@/components/EventsMap/EventsResults'
+import { SEARCH_PARAM } from '@/constants/search'
 import { FiltersTotalProvider } from '@/contexts/FiltersTotalContext'
 import { modeOfTravelOptions } from '@/fields/modeOfTravelField'
 import { centerRouteMetadata } from '@/utilities/centerRoutePage'
+import { normalizeSearchQuery } from '@/utilities/fuzzySearch'
 import { parseNearParam } from '@/utilities/geo/nearParam'
 import { getEventGroups } from '@/utilities/queries/getEventGroups'
 import { getEvents } from '@/utilities/queries/getEvents'
@@ -29,6 +31,7 @@ const eventsSearchParams = {
   modesOfTravel: parseAsArrayOf(parseAsString),
   // A typed place sorts on the server; `me` (the device location) only sorts in the browser.
   near: parseAsString,
+  [SEARCH_PARAM]: parseAsString.withDefault(''),
 }
 
 const loadEventsSearchParams = createLoader(eventsSearchParams)
@@ -42,7 +45,7 @@ type Args = {
 
 export default async function Page({ params, searchParams }: Args) {
   const { center } = await params
-  const { types, startDate, endDate, groups, tags, modesOfTravel, near } =
+  const { types, startDate, endDate, groups, tags, modesOfTravel, near, q } =
     await loadEventsSearchParams(searchParams)
 
   const payload = await getPayload({ config: configPromise })
@@ -71,6 +74,7 @@ export default async function Page({ params, searchParams }: Args) {
     tags,
     modesOfTravel,
     near: parseNearParam(near),
+    q,
     center,
   }
 
@@ -88,10 +92,13 @@ export default async function Page({ params, searchParams }: Args) {
     dateBounds,
   }
 
-  const hasActiveFilters = Boolean(types || groups || tags || modesOfTravel || startDate || endDate)
+  const search = normalizeSearchQuery(q)
+  const hasActiveFilters = Boolean(
+    types || groups || tags || modesOfTravel || startDate || endDate || search,
+  )
 
   return (
-    <FiltersTotalProvider initialTotal={total}>
+    <FiltersTotalProvider initialTotal={total} initialSearch={search}>
       <Breadcrumbs center={center} path="/events" />
       <div className="pt-4">
         <div className="container md:max-xl:max-w-none mb-16 flex flex-col md:flex-row flex-1 gap-6">
