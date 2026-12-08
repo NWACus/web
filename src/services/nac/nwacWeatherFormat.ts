@@ -74,7 +74,7 @@ export function fmtQpf(qpf: number | null | undefined): string {
 /** Each band's top forecast speed (mph), the range the public reads and its sensible wording. */
 const WIND_BANDS: { top: number; range: string; wording: string }[] = [
   { top: 4, range: '0–5', wording: 'Calm' },
-  { top: 10, range: '5–10', wording: 'Light' },
+  { top: 9, range: '5–10', wording: 'Light' },
   { top: 13, range: '10–15', wording: 'Light to occasionally Moderate' },
   { top: 17, range: '10–20', wording: 'Light to Moderate' },
   { top: 22, range: '15–25', wording: 'Moderate' },

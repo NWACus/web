@@ -141,6 +141,11 @@ describe('nwacWeatherFormat', () => {
     expect(snowTier(14.5)).toBe(3)
     expect(windRange(0)).toBe('0–5')
     expect(windRange(5)).toBe('5–10')
+    // 10 mph opens the 10–15 band (forecasters' table, 12/8): Light stops at 9.
+    expect(windRange(9)).toBe('5–10')
+    expect(windRange(10)).toBe('10–15')
+    expect(windWording(9)).toBe('Light')
+    expect(windWording(10)).toBe('Light to occasionally Moderate')
     expect(windRange(12)).toBe('10–15')
     expect(windRange(25)).toBe('20–30')
     expect(windRange(44)).toBe('40–55')
