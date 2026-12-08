@@ -1883,7 +1883,7 @@ sig = "75679af25b42d100"
 [[bindings]]
 doc = "docs/events-and-courses.md"
 target = "src/components/EventPreviewSmallRow.tsx"
-sig = "a2aceeee60155336"
+sig = "60a619c18459fb0f"
 
 [[bindings]]
 doc = "docs/events-and-courses.md"
