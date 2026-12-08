@@ -20,6 +20,7 @@ import {
   Panel,
   RecordTitle,
   ReviewDisclaimer,
+  TextBlock,
   type DetailTitleTag,
 } from './DetailParts'
 import type { ObservationDetailData } from './detailTypes'
@@ -102,7 +103,7 @@ function HeaderFields({ observation, timezone }: { observation: Observation; tim
       <ObserverFields observer={observation.observer} />
       <ActivityField activity={observation.activity} />
       <HeaderField title="Route" wide>
-        {observation.route}
+        {observation.route && <TextBlock text={observation.route} />}
       </HeaderField>
     </div>
   )

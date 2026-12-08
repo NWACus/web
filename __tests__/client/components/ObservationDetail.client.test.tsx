@@ -98,6 +98,17 @@ describe('ObservationDetail', () => {
     }
   })
 
+  it('keeps the line breaks of a route written on several lines', () => {
+    const routed = {
+      ...observation,
+      route: 'Up the skin track<br>Down the north ridge\nOut the road',
+    }
+    render(<ObservationDetail detail={prepareObservationDetail(routed)} timezone={TZ} />)
+    const route = screen.getByText(/Up the skin track/)
+    expect(route).toHaveClass('whitespace-pre-line')
+    expect(route.textContent).toBe('Up the skin track\nDown the north ridge\nOut the road')
+  })
+
   it('dates a record as the widget does', () => {
     const base = { ...observation, startDate: '2026-03-15', endDate: null, timeInField: null }
     expect(observationDateLabel(base)).toBe('Mar 15, 2026')
@@ -160,6 +171,22 @@ describe('AvalancheDetail', () => {
     expect(screen.getByRole('heading', { name: 'Characteristics' })).toBeVisible()
     expect(screen.getByText('D2.5')).toBeVisible()
     expect(screen.getByText(/has not been reviewed for accuracy/)).toBeVisible()
+  })
+
+  it('links to its observation, and has no such field when reported on its own', () => {
+    const { unmount } = render(
+      <AvalancheDetail detail={prepareAvalancheDetail(avalanche)} timezone={TZ} />,
+    )
+    expect(screen.getByText('Associated Observation')).toBeVisible()
+    expect(screen.getByRole('link', { name: 'View Observation' })).toHaveAttribute(
+      'href',
+      `/observations/${avalanche.observationId}`,
+    )
+    unmount()
+
+    const alone = { ...avalanche, observationId: null }
+    render(<AvalancheDetail detail={prepareAvalancheDetail(alone)} timezone={TZ} />)
+    expect(screen.queryByText('Associated Observation')).not.toBeInTheDocument()
   })
 
   it('shows "# Avalanches" always and every other characteristic only when set', () => {

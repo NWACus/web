@@ -198,16 +198,15 @@ function occurrenceTime(avalanche: Avalanche): string {
 }
 
 /** Over the list, a plain click opens the observation in the modal, as the widget's does. */
-function AssociatedObservation({
+function AssociatedObservationLink({
   id,
   prefix,
   onOpen,
 }: {
-  id: string | null
+  id: string
   prefix: string
   onOpen?: (id: string) => void
 }) {
-  if (!id) return null
   const href = `${prefix}${detailPath('observation', id)}`
   // Server-rendered on the record's own page, where a handler can't be passed.
   if (!onOpen) {
@@ -250,13 +249,16 @@ function HeaderFields({ avalanche, timezone, prefix, onOpenObservation }: Header
       <HeaderField title="Zone / Region">{avalanche.zone.name ?? 'Other'}</HeaderField>
       <ObserverFields observer={avalanche.observer} />
       <HeaderField title="Observation Date">{formatDay(avalanche.obsDate)}</HeaderField>
-      <HeaderField title="Associated Observation">
-        <AssociatedObservation
-          id={avalanche.observationId}
-          prefix={prefix}
-          onOpen={onOpenObservation}
-        />
-      </HeaderField>
+      {/* An avalanche reported on its own has no observation to link to, and no field for one. */}
+      {avalanche.observationId && (
+        <HeaderField title="Associated Observation">
+          <AssociatedObservationLink
+            id={avalanche.observationId}
+            prefix={prefix}
+            onOpen={onOpenObservation}
+          />
+        </HeaderField>
+      )}
     </div>
   )
 }
