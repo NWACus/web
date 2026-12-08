@@ -120,6 +120,23 @@ test.describe('Native vs widget observations', () => {
     await expect(page.getByTestId('observation-card').first()).toBeVisible()
   })
 
+  test('a record opened from another offers the way back to it', async ({ page }) => {
+    await stubMap(page)
+    await loadPage(page, `${tenant('nwac')}/observations`)
+    const card = page.getByTestId('observation-card').filter({ hasText: 'Lanham Lake' })
+    await clickUntil(card, page.getByRole('dialog'))
+    const dialog = page.getByRole('dialog')
+    // Opened from the list, there is nothing to go back to but the list.
+    await expect(dialog.getByRole('button', { name: /^Back to/ })).toHaveCount(0)
+
+    await dialog.getByTestId('avalanche-card').first().click()
+    await expect(page).toHaveURL(/\/observations\/avalanches\/[0-9a-f-]{36}$/)
+    await dialog.getByRole('button', { name: 'Back to Observation' }).click()
+    await expect(page).toHaveURL(new RegExp(`/observations/${OBSERVATION}$`))
+    await expect(dialog.getByTestId('observation-detail')).toBeVisible()
+    await expect(dialog.getByRole('button', { name: /^Back to/ })).toHaveCount(0)
+  })
+
   test('a basemap that fails to load still lists, and says so', async ({ page }) => {
     await page.route('**/api.mapbox.com/**', (route) => route.fulfill({ status: 503, body: '' }))
     await page.route('**/events.mapbox.com/**', (route) => route.fulfill({ status: 204, body: '' }))

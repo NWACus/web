@@ -475,7 +475,9 @@ export function ObservationViewer({ centerSlug, settings, initialTab }: Observat
         prefix={state.prefix}
         record={state.detail}
         neighbours={neighboursOf(view.status, state.detail, state.tab)}
+        parent={state.detailParent}
         onOpen={state.openRecord}
+        onBack={state.backToParent}
         onClose={() => state.closeRecord(state.listSearch)}
       />
     </div>

@@ -135,6 +135,33 @@ function Stepper({
   )
 }
 
+const PARENT_NAMES: Record<ObservationKind, string> = {
+  observation: 'Observation',
+  avalanche: 'Avalanche',
+}
+
+/**
+ * The widget's "Back to Observation", on an avalanche opened from its observation (and the other
+ * way round). The close button still closes the modal, however many records deep it is.
+ */
+function BackToParent({ parent, onBack }: { parent: ObservationKind; onBack: () => void }) {
+  const label = `Back to ${PARENT_NAMES[parent]}`
+  return (
+    <Button
+      type="button"
+      variant="ghost"
+      size="sm"
+      className="-ml-2 gap-1"
+      aria-label={label}
+      onClick={onBack}
+    >
+      <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+      <span className="sm:hidden">Back</span>
+      <span className="hidden sm:inline">{label}</span>
+    </Button>
+  )
+}
+
 function OpenInNewTab({ href }: { href: string }) {
   return (
     <Button asChild variant="ghost" size="sm">
@@ -203,7 +230,10 @@ interface DetailModalProps {
   record: OpenRecord | null
   /** Where the record sits in the page of the list behind it, when it is on that page. */
   neighbours: Neighbours | null
+  /** The kind of record this one was opened from, when it was opened from one. */
+  parent: ObservationKind | null
   onOpen: OpenRecordFn
+  onBack: () => void
   onClose: () => void
 }
 
@@ -218,7 +248,10 @@ function ModalContent({
   return (
     <>
       <div className="flex items-center justify-between border-b px-4 py-2">
-        <DialogTitle className="text-base">{RECORD_TITLES[record.kind]}</DialogTitle>
+        <div className="flex items-center gap-1">
+          {props.parent && <BackToParent parent={props.parent} onBack={props.onBack} />}
+          <DialogTitle className="text-base">{RECORD_TITLES[record.kind]}</DialogTitle>
+        </div>
         <DialogDescription className="sr-only">
           The {record.kind} opened from the list, over the list.
         </DialogDescription>

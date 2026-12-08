@@ -51,6 +51,15 @@ function depthOf(state: unknown): number {
   return typeof depth === 'number' ? depth : 0
 }
 
+const PARENT_KEY = 'observationViewerParent'
+
+/** The kind of record this entry's was opened from, kept beside its depth; null from the list. */
+function parentOf(state: unknown): ObservationKind | null {
+  if (typeof state !== 'object' || state === null || !(PARENT_KEY in state)) return null
+  const parent = state[PARENT_KEY]
+  return parent === 'observation' || parent === 'avalanche' ? parent : null
+}
+
 /**
  * Opening and closing records. Stepping to the previous or next record replaces the entry, so
  * back still closes the modal rather than walking through every record seen; opening an
@@ -61,12 +70,15 @@ function useRecordHistory(prefix: string, tab: ObservationKind) {
   const openRecord = useCallback(
     (record: OpenRecord, options: { replace?: boolean } = {}) => {
       const url = `${prefix}${detailPath(record.kind, record.id)}`
-      const depth = depthOf(window.history.state)
+      const { state } = window.history
+      const depth = depthOf(state)
       if (options.replace && depth > 0) {
-        window.history.replaceState({ [DEPTH_KEY]: depth }, '', url)
+        window.history.replaceState({ [DEPTH_KEY]: depth, [PARENT_KEY]: parentOf(state) }, '', url)
         return
       }
-      window.history.pushState({ [DEPTH_KEY]: depth + 1 }, '', url)
+      // Opened from a record, the new one remembers what kind, for the modal's way back to it.
+      const from = readViewerPath(window.location.pathname)?.detail?.kind ?? null
+      window.history.pushState({ [DEPTH_KEY]: depth + 1, [PARENT_KEY]: from }, '', url)
     },
     [prefix],
   )
@@ -97,5 +109,9 @@ export function useViewerLocation(initialTab: ObservationKind) {
     [prefix],
   )
 
-  return { prefix, tab, detail, openTab, openRecord, closeRecord }
+  // Read as the path changes: a `pushState`, or back and forward, has set the entry's state by then.
+  const detailParent = detail ? parentOf(window.history.state) : null
+  const backToParent = useCallback(() => window.history.back(), [])
+
+  return { prefix, tab, detail, detailParent, backToParent, openTab, openRecord, closeRecord }
 }
