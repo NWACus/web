@@ -20,6 +20,8 @@ export type CalendarEntry = {
   start: string
   end: string
   allDay: AllDayRange | null
+  /** Long ranges are probably a series of sessions, so they shouldn't block a whole calendar */
+  showAsFree: boolean
   timeZone: string
   location: string | null
   notes: string[]
@@ -66,18 +68,13 @@ const nextDay = (date: string) =>
 const addMs = (instant: string, ms: number) => new Date(Date.parse(instant) + ms).toISOString()
 
 /**
- * Anything lasting a day or more becomes an all-day range in its own zone, so a 3-day course isn't
- * a 3-day timed block. A timed end at exactly local midnight closes the previous day.
+ * A range spanning this many calendar days or more is probably a series of sessions rather than one
+ * block, so it becomes an all-day range shown as free. See docs/events-and-courses.md#add-to-calendar.
  */
-export const allDayRangeFor = (
-  start: string,
-  end: string,
-  timeZone: string,
-): AllDayRange | null => {
-  if (Date.parse(end) - Date.parse(start) < DAY_MS) return null
-  const lastDay = localDate(addMs(end, -1), timeZone)
-  return { start: localDate(start, timeZone), endExclusive: nextDay(lastDay) }
-}
+export const LONG_RANGE_DAYS = 8
+
+const daysBetween = (from: string, to: string) =>
+  Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / DAY_MS)
 
 // e.g. "Thu, Dec 10, 8:00 AM MST"
 const NOTE_DATE_TIME = 'EEE, MMM d, p zzz'
@@ -89,33 +86,55 @@ const startsAndEndsNote = (start: string, end: string, timeZone: string) =>
 const isLocalMidnight = (instant: string, timeZone: string) =>
   formatDateTime(instant, timeZone, 'HH:mm:ss') === '00:00:00'
 
-const resolveTiming = (startDate: string, endDate: string | null | undefined, timeZone: string) => {
+type Timing = {
+  start: string
+  end: string
+  allDay: AllDayRange | null
+  showAsFree: boolean
+  endIsEstimated: boolean
+  timesNote: string | null
+}
+
+/**
+ * A start and end as entered stay timed, even across days. Midnight to midnight is a date-only
+ * listing whose last day counts, as the listing shows it. Long ranges become free all-day ranges.
+ */
+const rangeTiming = (start: string, end: string, timeZone: string): Timing => {
+  const isDateOnly = isLocalMidnight(start, timeZone) && isLocalMidnight(end, timeZone)
+  const firstDay = localDate(start, timeZone)
+  // A timed end at exactly local midnight closes the previous day
+  const lastDay = localDate(isDateOnly ? end : addMs(end, -1), timeZone)
+  const isLong = daysBetween(firstDay, lastDay) + 1 >= LONG_RANGE_DAYS
+  const timing = { start, end, showAsFree: isLong, endIsEstimated: false }
+
+  if (!isDateOnly && !isLong) return { ...timing, allDay: null, timesNote: null }
+  return {
+    ...timing,
+    allDay: { start: firstDay, endExclusive: nextDay(lastDay) },
+    timesNote: isDateOnly ? null : startsAndEndsNote(start, end, timeZone),
+  }
+}
+
+const resolveTiming = (
+  startDate: string,
+  endDate: string | null | undefined,
+  timeZone: string,
+): Timing => {
   const start = new Date(startDate).toISOString()
 
   if (endDate && Date.parse(endDate) > Date.parse(startDate)) {
-    const end = new Date(endDate).toISOString()
-    // Midnight to midnight is a date-only listing, and its last day counts, as the listing shows it
-    if (isLocalMidnight(start, timeZone) && isLocalMidnight(end, timeZone)) {
-      const allDay = {
-        start: localDate(start, timeZone),
-        endExclusive: nextDay(localDate(end, timeZone)),
-      }
-      return { start, end, allDay, endIsEstimated: false, timesNote: null }
-    }
-    const allDay = allDayRangeFor(start, end, timeZone)
-    const timesNote = allDay ? startsAndEndsNote(start, end, timeZone) : null
-    return { start, end, allDay, endIsEstimated: false, timesNote }
+    return rangeTiming(start, new Date(endDate).toISOString(), timeZone)
   }
 
+  const noEnd = { start, showAsFree: false, timesNote: null }
   // A start at local midnight with no end is a date-only listing, so it's a one-day all-day entry
   if (isLocalMidnight(start, timeZone)) {
     const day = localDate(start, timeZone)
     const allDay = { start: day, endExclusive: nextDay(day) }
-    return { start, end: addMs(start, DAY_MS), allDay, endIsEstimated: false, timesNote: null }
+    return { ...noEnd, end: addMs(start, DAY_MS), allDay, endIsEstimated: false }
   }
 
-  const end = addMs(start, DEFAULT_DURATION_MS)
-  return { start, end, allDay: null, endIsEstimated: true, timesNote: null }
+  return { ...noEnd, end: addMs(start, DEFAULT_DURATION_MS), allDay: null, endIsEstimated: true }
 }
 
 const joinPresent = (parts: (string | null | undefined)[], separator = ', ') =>
@@ -156,6 +175,7 @@ export const eventToCalendarEntry = (event: EventInput): CalendarEntry => {
     start: timing.start,
     end: timing.end,
     allDay: timing.allDay,
+    showAsFree: timing.showAsFree,
     timeZone: event.startDate_tz,
     location: isVirtual ? virtualUrl || 'Online' : location ? formatPostalLocation(location) : null,
     notes,
@@ -183,6 +203,7 @@ export const courseToCalendarEntry = (course: CourseInput): CalendarEntry => {
     start: timing.start,
     end: timing.end,
     allDay: timing.allDay,
+    showAsFree: timing.showAsFree,
     timeZone: course.startDate_tz,
     location: formatPostalLocation(course.location),
     notes,

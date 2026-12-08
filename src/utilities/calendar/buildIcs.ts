@@ -1,4 +1,4 @@
-import ical from 'ical-generator'
+import ical, { ICalEventBusyStatus, ICalEventTransparency } from 'ical-generator'
 
 import { absoluteEntryUrl, describeCalendarEntry, type CalendarEntry } from './calendarEntry'
 
@@ -21,6 +21,10 @@ export const buildIcs = (
     start: entry.allDay ? entry.allDay.start : new Date(entry.start),
     end: entry.allDay ? entry.allDay.endExclusive : new Date(entry.end),
     allDay: !!entry.allDay,
+    // TRANSP for most calendars; Outlook reads its own busy-status property instead
+    ...(entry.showAsFree
+      ? { transparency: ICalEventTransparency.TRANSPARENT, busystatus: ICalEventBusyStatus.FREE }
+      : {}),
     stamp: modified,
     // Minutes since epoch: rises on every edit so re-imports read as updates, and fits an int32
     sequence: Math.floor(modified.getTime() / 60_000),
