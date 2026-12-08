@@ -88,14 +88,36 @@ describe('eventToCalendarEntry', () => {
     expect(entry.allDay).toEqual({ start: '2026-10-30', endExclusive: '2026-11-02' })
   })
 
-  it('closes an all-day range on the previous day when the end is exactly local midnight', () => {
-    // Dec 12 00:00 to Dec 13 00:00 Pacific is one day
+  it('closes an all-day range on the previous day when a timed item ends at local midnight', () => {
+    // Oct 30 10 AM to Nov 1 00:00 Mountain covers Oct 30 and 31
     const entry = eventToCalendarEntry({
       ...baseEvent,
-      startDate: '2026-12-12T08:00:00.000Z',
-      endDate: '2026-12-13T08:00:00.000Z',
+      startDate: '2026-10-30T16:00:00.000Z',
+      endDate: '2026-11-01T06:00:00.000Z',
+      startDate_tz: 'America/Denver',
     })
-    expect(entry.allDay).toEqual({ start: '2026-12-12', endExclusive: '2026-12-13' })
+    expect(entry.allDay).toEqual({ start: '2026-10-30', endExclusive: '2026-11-01' })
+  })
+
+  it('counts the last day of a midnight-to-midnight (date-only) listing', () => {
+    // Dec 19 00:00 to Dec 20 00:00 Pacific is listed as Dec 19 - Dec 20, so both days
+    const entry = eventToCalendarEntry({
+      ...baseEvent,
+      startDate: '2026-12-19T08:00:00.000Z',
+      endDate: '2026-12-20T08:00:00.000Z',
+    })
+    expect(entry.allDay).toEqual({ start: '2026-12-19', endExclusive: '2026-12-21' })
+    expect(entry.notes.join('\n')).not.toContain('End time not listed')
+  })
+
+  it('treats a midnight-to-midnight listing across spring-forward as date-only', () => {
+    // Mar 8 00:00 PST to Mar 9 00:00 PDT is only 23 hours
+    const entry = eventToCalendarEntry({
+      ...baseEvent,
+      startDate: '2026-03-08T08:00:00.000Z',
+      endDate: '2026-03-09T07:00:00.000Z',
+    })
+    expect(entry.allDay).toEqual({ start: '2026-03-08', endExclusive: '2026-03-10' })
   })
 
   it('treats a midnight start with no end as a one-day all-day entry, without the note', () => {
@@ -132,7 +154,8 @@ describe('eventToCalendarEntry', () => {
     })
     expect(entry.location).toBe('https://zoom.us/j/1')
     expect(entry.notes).toContain('Join online: https://zoom.us/j/1')
-    expect(entry.notes).not.toContain('Meet in the community room')
+    // Additional information shows on the event page for virtual events too
+    expect(entry.notes).toContain('Meet in the community room')
   })
 
   it('points at the external event URL when there is one', () => {
@@ -150,6 +173,12 @@ describe('courseToCalendarEntry', () => {
     expect(entry.allDay).toEqual({ start: '2026-12-01', endExclusive: '2026-12-04' })
     expect(entry.notes).toContain('Offered by Utah Mountain Guides')
     expect(entry.location).toBe('Cottonwood Canyons, UT')
+  })
+
+  it("points a course with no end time at the provider's page", () => {
+    const entry = courseToCalendarEntry({ ...baseCourse, endDate: null })
+    expect(entry.end).toBe('2026-12-01T18:00:00.000Z')
+    expect(entry.notes.at(-1)).toContain("Check the provider's course page for details.")
   })
 
   it('drops the INTL pseudo-state from the location', () => {
@@ -197,13 +226,30 @@ describe('buildIcs', () => {
     expect(ics).toContain('LOCATION:REI Seattle\\, 222 Yale Ave N\\, Seattle\\, WA 98109')
   })
 
-  it('writes all-day ranges as dates regardless of the server zone', () => {
+  it('writes all-day ranges as DATE values', () => {
     const allDay = buildIcs(courseToCalendarEntry(baseCourse), {
       origin: ORIGIN,
       prodId: 'Courses',
     })
     expect(allDay).toContain('DTSTART;VALUE=DATE:20261201')
     expect(allDay).toContain('DTEND;VALUE=DATE:20261204')
+  })
+
+  it('leaves out a URL that ical-generator would mangle, keeping it in the description', () => {
+    const url = 'https://ext.example/e?ids=1,2;sess=3'
+    const withCommas = buildIcs(eventToCalendarEntry({ ...baseEvent, externalEventUrl: url }), {
+      origin: ORIGIN,
+      prodId: 'NWAC',
+    })
+    expect(withCommas).not.toMatch(/^URL/m)
+    // Unfold continuation lines (CRLF + space) before searching the description
+    expect(withCommas.replace(/\r\n /g, '')).toContain(
+      'More info: https://ext.example/e?ids=1\\,2\\;sess=3',
+    )
+  })
+
+  it('writes a plain URL', () => {
+    expect(ics).toContain('URL;VALUE=URI:https://nwac.us/events/know-before-you-go')
   })
 })
 

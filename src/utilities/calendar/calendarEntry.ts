@@ -4,8 +4,8 @@ import { formatDateTime } from '@/utilities/formatDateTime'
 export const DEFAULT_DURATION_MS = 2 * 60 * 60 * 1000
 const DAY_MS = 24 * 60 * 60 * 1000
 
-export const endTimeNotListedNote = (listing: 'event page' | 'course listing') =>
-  `End time not listed (shown here as 2 hours). Check the ${listing} for details.`
+export const endTimeNotListedNote = (source: 'event page' | "provider's course page") =>
+  `End time not listed (shown here as 2 hours). Check the ${source} for details.`
 
 /** A calendar date range; `endExclusive` is the day after the last day, as iCalendar and Google expect. */
 export type AllDayRange = { start: string; endExclusive: string }
@@ -67,7 +67,7 @@ const addMs = (instant: string, ms: number) => new Date(Date.parse(instant) + ms
 
 /**
  * Anything lasting a day or more becomes an all-day range in its own zone, so a 3-day course isn't
- * a 3-day timed block. An end at exactly local midnight closes the previous day.
+ * a 3-day timed block. A timed end at exactly local midnight closes the previous day.
  */
 export const allDayRangeFor = (
   start: string,
@@ -87,6 +87,14 @@ const resolveTiming = (startDate: string, endDate: string | null | undefined, ti
 
   if (endDate && Date.parse(endDate) > Date.parse(startDate)) {
     const end = new Date(endDate).toISOString()
+    // Midnight to midnight is a date-only listing, and its last day counts, as the listing shows it
+    if (isLocalMidnight(start, timeZone) && isLocalMidnight(end, timeZone)) {
+      const allDay = {
+        start: localDate(start, timeZone),
+        endExclusive: nextDay(localDate(end, timeZone)),
+      }
+      return { start, end, allDay, endIsEstimated: false }
+    }
     return { start, end, allDay: allDayRangeFor(start, end, timeZone), endIsEstimated: false }
   }
 
@@ -125,7 +133,7 @@ export const eventToCalendarEntry = (event: EventInput): CalendarEntry => {
   const notes = [
     event.subtitle,
     event.description,
-    !isVirtual ? location?.extraInfo : null,
+    location?.extraInfo,
     virtualUrl ? `Join online: ${virtualUrl}` : null,
     event.registrationUrl ? `Register: ${event.registrationUrl}` : null,
     timing.endIsEstimated ? endTimeNotListedNote('event page') : null,
@@ -154,7 +162,7 @@ export const courseToCalendarEntry = (course: CourseInput): CalendarEntry => {
     course.subtitle,
     course.description,
     providerName ? `Offered by ${providerName}` : null,
-    timing.endIsEstimated ? endTimeNotListedNote('course listing') : null,
+    timing.endIsEstimated ? endTimeNotListedNote("provider's course page") : null,
   ].filter((note): note is string => !!note)
 
   return {
