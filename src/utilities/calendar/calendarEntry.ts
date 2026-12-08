@@ -79,6 +79,13 @@ export const allDayRangeFor = (
   return { start: localDate(start, timeZone), endExclusive: nextDay(lastDay) }
 }
 
+// e.g. "Thu, Dec 10, 8:00 AM MST"
+const NOTE_DATE_TIME = 'EEE, MMM d, p zzz'
+
+// An all-day range drops the clock times, so the notes carry them
+const startsAndEndsNote = (start: string, end: string, timeZone: string) =>
+  `Starts ${formatDateTime(start, timeZone, NOTE_DATE_TIME)}. Ends ${formatDateTime(end, timeZone, NOTE_DATE_TIME)}.`
+
 const isLocalMidnight = (instant: string, timeZone: string) =>
   formatDateTime(instant, timeZone, 'HH:mm:ss') === '00:00:00'
 
@@ -93,19 +100,22 @@ const resolveTiming = (startDate: string, endDate: string | null | undefined, ti
         start: localDate(start, timeZone),
         endExclusive: nextDay(localDate(end, timeZone)),
       }
-      return { start, end, allDay, endIsEstimated: false }
+      return { start, end, allDay, endIsEstimated: false, timesNote: null }
     }
-    return { start, end, allDay: allDayRangeFor(start, end, timeZone), endIsEstimated: false }
+    const allDay = allDayRangeFor(start, end, timeZone)
+    const timesNote = allDay ? startsAndEndsNote(start, end, timeZone) : null
+    return { start, end, allDay, endIsEstimated: false, timesNote }
   }
 
   // A start at local midnight with no end is a date-only listing, so it's a one-day all-day entry
   if (isLocalMidnight(start, timeZone)) {
     const day = localDate(start, timeZone)
     const allDay = { start: day, endExclusive: nextDay(day) }
-    return { start, end: addMs(start, DAY_MS), allDay, endIsEstimated: false }
+    return { start, end: addMs(start, DAY_MS), allDay, endIsEstimated: false, timesNote: null }
   }
 
-  return { start, end: addMs(start, DEFAULT_DURATION_MS), allDay: null, endIsEstimated: true }
+  const end = addMs(start, DEFAULT_DURATION_MS)
+  return { start, end, allDay: null, endIsEstimated: true, timesNote: null }
 }
 
 const joinPresent = (parts: (string | null | undefined)[], separator = ', ') =>
@@ -131,6 +141,7 @@ export const eventToCalendarEntry = (event: EventInput): CalendarEntry => {
   const virtualUrl = isVirtual ? location?.virtualUrl : null
 
   const notes = [
+    timing.timesNote,
     event.subtitle,
     event.description,
     location?.extraInfo,
@@ -159,6 +170,7 @@ export const courseToCalendarEntry = (course: CourseInput): CalendarEntry => {
     course.provider && typeof course.provider === 'object' ? course.provider.name : null
 
   const notes = [
+    timing.timesNote,
     course.subtitle,
     course.description,
     providerName ? `Offered by ${providerName}` : null,

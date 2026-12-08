@@ -67,6 +67,16 @@ describe('eventToCalendarEntry', () => {
     expect(entry.end).toBe('2026-12-11T04:00:00.000Z')
   })
 
+  it('adds no start and end note to a timed or date-only entry', () => {
+    const timed = eventToCalendarEntry(baseEvent)
+    const dateOnly = eventToCalendarEntry({
+      ...baseEvent,
+      startDate: '2026-12-19T08:00:00.000Z',
+      endDate: '2026-12-20T08:00:00.000Z',
+    })
+    expect([...timed.notes, ...dateOnly.notes].join('\n')).not.toContain('Starts ')
+  })
+
   it('keeps an evening event that ends after local midnight timed', () => {
     // 8 PM to 1 AM Pacific
     const entry = eventToCalendarEntry({
@@ -78,7 +88,7 @@ describe('eventToCalendarEntry', () => {
   })
 
   it('makes a multi-day event an all-day range in its own zone, end exclusive', () => {
-    // Oct 30 10 AM to Nov 1 4 PM Mountain
+    // Oct 30 10 AM MDT to Nov 1 3 PM MST (DST ends Nov 1)
     const entry = eventToCalendarEntry({
       ...baseEvent,
       startDate: '2026-10-30T16:00:00.000Z',
@@ -86,6 +96,8 @@ describe('eventToCalendarEntry', () => {
       startDate_tz: 'America/Denver',
     })
     expect(entry.allDay).toEqual({ start: '2026-10-30', endExclusive: '2026-11-02' })
+    // The all-day range drops the clock times, so the notes lead with them
+    expect(entry.notes[0]).toBe('Starts Fri, Oct 30, 10:00 AM MDT. Ends Sun, Nov 1, 3:00 PM MST.')
   })
 
   it('closes an all-day range on the previous day when a timed item ends at local midnight', () => {
