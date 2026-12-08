@@ -13,6 +13,7 @@ export const buildIcs = (
   const calendar = ical({ prodId: { company: 'AvyWeb', product: prodId, language: 'EN' } })
   const modifiedMs = Date.parse(entry.lastModified)
   const modified = Number.isNaN(modifiedMs) ? new Date() : new Date(modifiedMs)
+  const url = absoluteEntryUrl(entry, origin)
 
   calendar.createEvent({
     id: entry.uid,
@@ -26,7 +27,9 @@ export const buildIcs = (
     lastModified: modified,
     location: entry.location,
     description: describeCalendarEntry(entry, origin),
-    url: absoluteEntryUrl(entry, origin),
+    // ical-generator backslash-escapes `,` and `;` in URL values, which breaks the link; the
+    // description still carries it
+    url: url && !/[,;]/.test(url) ? url : null,
   })
 
   return calendar.toString()
