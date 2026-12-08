@@ -1,16 +1,13 @@
-'use client'
-
 import { eventTypesData } from '@/constants/eventTypes'
 import { cssVariables } from '@/cssVariables'
 import type { Event } from '@/payload-types'
-import { formatDateTime } from '@/utilities/formatDateTime'
 import { cn } from '@/utilities/ui'
-import { useEventTiming } from '@/utilities/useEventTiming'
 import Link from 'next/link'
 import { EventInfo } from '../EventInfo'
 import { ImageMedia } from '../Media/ImageMedia'
 import { Badge } from '../ui/badge'
 import { EventActions } from './EventActions'
+import { EventStartDate } from './EventStartDate'
 import { LocationPopover } from './LocationPopover'
 
 const { breakpoints } = cssVariables
@@ -29,26 +26,10 @@ const { breakpoints } = cssVariables
 const imageSizes = `(max-width: ${breakpoints.lg}px) 100vw, 256px`
 
 function EventDate({ startDate, startDate_tz }: Pick<Event, 'startDate' | 'startDate_tz'>) {
-  const { isPastEvent } = useEventTiming({ startDate })
   if (!startDate) return null
   return (
     <div className="hidden @xl:flex flex-col min-w-[80px] gap-1 items-center text-center">
-      <div
-        className={cn('flex flex-col pt-4', {
-          'text-muted-foreground italic': isPastEvent,
-        })}
-      >
-        <div className="text-2xl font-bold">{formatDateTime(startDate, startDate_tz, 'MMM')}</div>
-        <div className="text-2xl font-bold leading-none pb-1">
-          {formatDateTime(startDate, startDate_tz, 'd')}
-        </div>
-        <div className="text-sm pb-2">{formatDateTime(startDate, startDate_tz, 'yyyy')}</div>
-        {isPastEvent && (
-          <Badge variant="secondary" className="text-xs whitespace-nowrap not-italic">
-            Past Event
-          </Badge>
-        )}
-      </div>
+      <EventStartDate startDate={startDate} startDate_tz={startDate_tz} />
     </div>
   )
 }
@@ -121,7 +102,17 @@ export const EventPreview = (props: {
 
   if (!event) return null
 
-  const { slug, thumbnailImage, startDate, startDate_tz, endDate, skillLevel, location } = event
+  const {
+    slug,
+    thumbnailImage,
+    startDate,
+    startDate_tz,
+    endDate,
+    skillLevel,
+    location,
+    registrationDeadline,
+    registrationUrl,
+  } = event
   const eventUrl = `/events/${slug}`
 
   return (
@@ -148,7 +139,10 @@ export const EventPreview = (props: {
           </div>
         </div>
 
-        <EventActions event={event} className="flex @sm:flex-col @md:flex-row gap-3" />
+        <EventActions
+          event={{ slug, startDate, registrationDeadline, registrationUrl }}
+          className="flex @sm:flex-col @md:flex-row gap-3"
+        />
       </div>
       <EventThumbnail image={thumbnailImage} eventUrl={eventUrl} />
     </article>
