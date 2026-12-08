@@ -2,6 +2,7 @@
 // `(payload)/api/[...slug]` and `api/[center]` apart (see `danger-map/route.ts`).
 // fallow-ignore-file dynamic-segment-name-conflicts
 import { MAX_EVENTS_LIMIT } from '@/constants/defaults'
+import { SEARCH_PARAM } from '@/constants/search'
 import { parseBoxParam } from '@/utilities/geo/boxParam'
 import { parseNearParam } from '@/utilities/geo/nearParam'
 import { getEvents } from '@/utilities/queries/getEvents'
@@ -35,6 +36,7 @@ export async function GET(
     modesOfTravel: parseArrayParam(searchParams.get('modesOfTravel')),
     box: parseBoxParam(searchParams.get('bbox')),
     near: parseNearParam(searchParams.get('near')),
+    q: searchParams.get(SEARCH_PARAM),
     center,
   }
 
