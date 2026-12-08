@@ -58,7 +58,7 @@ sig = "592eed5d59dd9856"
 [[bindings]]
 doc = "CLAUDE.md"
 target = "docs/events-and-courses.md"
-sig = "a8ff1a7a6c2f6c37"
+sig = "a8b1b68a429b8af7"
 
 [[bindings]]
 doc = "CLAUDE.md"
@@ -78,7 +78,7 @@ sig = "d9ee416f159571ab"
 [[bindings]]
 doc = "CLAUDE.md"
 target = "docs/revalidation.md"
-sig = "b2e086ad2e599f7a"
+sig = "2cfa326eb2f40392"
 
 [[bindings]]
 doc = "CLAUDE.md"
@@ -1843,7 +1843,7 @@ sig = "234b17ee7160beec"
 [[bindings]]
 doc = "docs/events-and-courses.md"
 target = "src/components/EventPreview/EventActions.tsx"
-sig = "9ff88321b54164e7"
+sig = "776ed09121c8053a"
 
 [[bindings]]
 doc = "docs/events-and-courses.md"
@@ -1853,7 +1853,7 @@ sig = "54f0f5eb34c041da"
 [[bindings]]
 doc = "docs/events-and-courses.md"
 target = "src/components/EventPreview/index.tsx"
-sig = "2eb7e104b6ad5bbd"
+sig = "4501af051f4e2a55"
 
 [[bindings]]
 doc = "docs/events-and-courses.md"
