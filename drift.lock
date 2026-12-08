@@ -908,7 +908,7 @@ sig = "6c3a3a51ca5aed8f"
 [[bindings]]
 doc = "docs/afp-products/architecture.md"
 target = "src/utilities/getNativeProductFlag.ts"
-sig = "a3f681f6b63b3074"
+sig = "830f5ce3e18685af"
 
 [[bindings]]
 doc = "docs/afp-products/architecture.md"
@@ -1663,7 +1663,7 @@ sig = "6032ba50c3ac85a7"
 [[bindings]]
 doc = "docs/decisions/024-info-exchange-derived-from-nac-platforms.md"
 target = "src/services/nac/types/schemas.ts"
-sig = "6e4c5b6134af9155"
+sig = "3106a91bbd0e9205"
 
 [[bindings]]
 doc = "docs/decisions/025-admin-served-only-from-the-apex.md"
@@ -2068,7 +2068,7 @@ sig = "f3230eac010baa8c"
 [[bindings]]
 doc = "docs/migration-safety.md"
 target = "src/migrations/index.ts"
-sig = "b9182a6de6b5a475"
+sig = "73221def97c4b2ea"
 
 [[bindings]]
 doc = "docs/migration-safety.md"
@@ -2103,7 +2103,7 @@ sig = "747446da3a07baa4"
 [[bindings]]
 doc = "docs/not-found-report.md"
 target = "src/utilities/notFoundReport.ts"
-sig = "e2bc3d1fc9ea7841"
+sig = "650e1dd7c4be99f8"
 
 [[bindings]]
 doc = "docs/not-found-report.md"
@@ -2183,7 +2183,7 @@ sig = "8eb97b822b21e97b"
 [[bindings]]
 doc = "docs/onboarding.md"
 target = "src/services/nac/types/schemas.ts"
-sig = "6e4c5b6134af9155"
+sig = "3106a91bbd0e9205"
 
 [[bindings]]
 doc = "docs/onboarding.md"
@@ -2433,7 +2433,7 @@ sig = "857f945ccb91521e"
 [[bindings]]
 doc = "docs/testing.md"
 target = ".env.example"
-sig = "233652f66a4e90d4"
+sig = "45671776a19b87d2"
 
 [[bindings]]
 doc = "docs/testing.md"
@@ -2473,7 +2473,7 @@ sig = "93856d4c3ca3e5cd"
 [[bindings]]
 doc = "docs/troubleshooting.md"
 target = "src/endpoints/seed/index.ts"
-sig = "05e6f1769079b712"
+sig = "8f966797fa9fd734"
 
 [[bindings]]
 doc = "docs/troubleshooting.md"
