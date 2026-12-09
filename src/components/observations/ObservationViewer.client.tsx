@@ -59,6 +59,16 @@ function useServedPage(status: ListStatus, setList: (patch: Partial<ListState>) 
   }, [servedPage, setList])
 }
 
+/**
+ * Somewhere else on the map is a new set of results, so the list starts over from its first page,
+ * as the widget's does. A resize isn't counted as a move, so a phone's toolbar hiding keeps the page.
+ */
+function useFirstPageOnMove(moves: number, setList: (patch: Partial<ListState>) => void) {
+  useEffect(() => {
+    if (moves > 0) setList({ page: 1 })
+  }, [moves, setList])
+}
+
 /** The map, and everything drawn on it or fetched for it: markers, outlines, the list. */
 function useViewerMap(centerSlug: string, state: ViewerState, token: string | null) {
   const containerRef = useRef<HTMLDivElement>(null)
@@ -74,6 +84,7 @@ function useViewerMap(centerSlug: string, state: ViewerState, token: string | nu
     moving: view.moving,
   })
   useServedPage(status, state.setList)
+  useFirstPageOnMove(view.moves, state.setList)
 
   const hoveredZone = useZoneOutlines(view.map, view.styleReady, centerSlug, settings.allZones)
   const { tilesFailed } = useMarkerLayers({

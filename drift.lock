@@ -658,7 +658,7 @@ sig = "2d0a0b5bbcea86b1"
 [[bindings]]
 doc = "docs/afp-products/architecture.md"
 target = "src/components/observations/ObservationViewer.client.tsx"
-sig = "ffc047790bf80e89"
+sig = "72f16d5d2a48a0c7"
 
 [[bindings]]
 doc = "docs/afp-products/architecture.md"
@@ -668,7 +668,7 @@ sig = "c6b3d39b75ecb383"
 [[bindings]]
 doc = "docs/afp-products/architecture.md"
 target = "src/components/observations/map/useObservationMap.ts"
-sig = "c82981a9086a6056"
+sig = "5acf34393220f2fb"
 
 [[bindings]]
 doc = "docs/afp-products/architecture.md"

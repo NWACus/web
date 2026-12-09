@@ -67,6 +67,35 @@ test.describe('Native vs widget observations', () => {
     expect(errors).toEqual([])
   })
 
+  test('moving the map starts the list over from its first page', async ({ page }) => {
+    await stubMap(page)
+    // The mocked API answers page 1 whatever is asked; say the page asked for, as the real one does.
+    const asked: number[] = []
+    await page.route('**/api/*/observations/list?**', async (route) => {
+      const requested = Number(new URL(route.request().url()).searchParams.get('page') ?? 1)
+      asked.push(requested)
+      const response = await route.fetch()
+      await route.fulfill({ response, json: { ...(await response.json()), page: requested } })
+    })
+    await loadPage(page, `${tenant('nwac')}/observations`)
+    const pages = page.getByRole('navigation', { name: 'Pages' })
+
+    await pages.getByRole('button', { name: '2', exact: true }).click()
+    await expect(page).toHaveURL(/[?&]page=2/)
+    await expect(pages.getByRole('button', { name: '2', exact: true })).toHaveAttribute(
+      'aria-current',
+      'page',
+    )
+
+    await page.getByRole('button', { name: 'Zoom in' }).click()
+    await expect(page).not.toHaveURL(/[?&]page=/)
+    await expect(pages.getByRole('button', { name: '1', exact: true })).toHaveAttribute(
+      'aria-current',
+      'page',
+    )
+    expect(asked.at(-1)).toBe(1)
+  })
+
   test('the avalanches tab switches in place and counts avalanches', async ({ page }) => {
     await stubMap(page)
     await loadPage(page, `${tenant('nwac')}/observations`)

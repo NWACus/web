@@ -14,6 +14,9 @@
  *
  * In the phone layout the list rests over the bottom of the map, and that part is the map's camera
  * padding (`keepClearOfList`), so "the map" here always means what the reader can see of it.
+ *
+ * A viewport that changed because the map moved is counted (`moves`), which is what sends the
+ * list back to its first page; one that changed because the map's box was resized is not.
  */
 import type { Map as MapboxMap } from 'mapbox-gl'
 import mapboxgl from 'mapbox-gl'
@@ -82,6 +85,17 @@ function currentBBox(map: MapboxMap): BBox {
   const bounds = map.getBounds()
   if (!bounds) return [0, 0, 0, 0]
   return [bounds.getWest(), bounds.getSouth(), bounds.getEast(), bounds.getNorth()]
+}
+
+interface Viewport {
+  bbox: BBox
+  /** Times the map has moved since it opened, whoever moved it; a resize isn't a move. */
+  moves: number
+}
+
+function boxSize(map: MapboxMap): string {
+  const { clientWidth, clientHeight } = map.getContainer()
+  return `${clientWidth}x${clientHeight}`
 }
 
 export interface ObservationMapRefs {
@@ -164,7 +178,7 @@ export function useObservationMap(
 ) {
   const [map, setMap] = useState<MapboxMap | null>(null)
   const [unsupported, setUnsupported] = useState(false)
-  const [bbox, setBBox] = useState<BBox | null>(null)
+  const [viewport, setViewport] = useState<Viewport | null>(null)
   const [moving, setMoving] = useState(false)
 
   useEffect(() => {
@@ -193,7 +207,7 @@ export function useObservationMap(
   }, [token])
   const styleStatus = useStyleStatus(map)
 
-  useViewport(map, setBBox, setMoving)
+  useViewport(map, setViewport, setMoving)
   useMoveTimeout(moving, setMoving)
 
   // Without a map there is no viewport; the center's zones stand in for it, so the list still lists.
@@ -203,7 +217,8 @@ export function useObservationMap(
     styleReady: styleStatus === 'ready',
     styleFailed: styleStatus === 'failed',
     unsupported,
-    bbox: fallbackBBox ?? bbox,
+    bbox: fallbackBBox ?? viewport?.bbox ?? null,
+    moves: viewport?.moves ?? 0,
     moving: moving && !fallbackBBox,
     expectMove: useCallback(() => setMoving(true), []),
   }
@@ -252,21 +267,33 @@ function fallbackViewport(settings: ObservationViewerSettings): BBox | null {
   return center ? [center.lng - 2, center.lat - 2, center.lng + 2, center.lat + 2] : null
 }
 
+/** The viewport after a report: unchanged, or the new box, counted as a move unless `resized`. */
+function nextViewport(current: Viewport | null, bbox: BBox, resized: boolean): Viewport {
+  if (!current) return { bbox, moves: 0 }
+  if (sameBBox(current.bbox, bbox)) return current
+  return { bbox, moves: current.moves + (resized ? 0 : 1) }
+}
+
 function useViewport(
   map: MapboxMap | null,
-  setBBox: (update: (b: BBox | null) => BBox) => void,
+  setViewport: (update: (current: Viewport | null) => Viewport) => void,
   setMoving: (moving: boolean) => void,
 ) {
   useEffect(() => {
     if (!map) return
     let timer: number | undefined
+    let reportedSize: string | null = null
     const report = () => {
       window.clearTimeout(timer)
       timer = window.setTimeout(() => {
         // Mid-flight, the move's own `moveend` will report where it lands.
         if (map.isMoving()) return
-        const next = currentBBox(map)
-        setBBox((current) => (sameBBox(current, next) ? (current ?? next) : next))
+        const bbox = currentBBox(map)
+        // Mapbox reports a resize as a move too; the box's size tells them apart.
+        const size = boxSize(map)
+        const resized = size !== reportedSize
+        reportedSize = size
+        setViewport((current) => nextViewport(current, bbox, resized))
         setMoving(false)
       }, BOUNDS_DEBOUNCE_MS)
     }
@@ -278,7 +305,7 @@ function useViewport(
       map.off('moveend', report)
       map.off('resize', report)
     }
-  }, [map, setBBox, setMoving])
+  }, [map, setViewport, setMoving])
 }
 
 /** Frame zones, as choosing one in the zone filter does; clearing the choice does not move the map. */
