@@ -24,12 +24,12 @@ function isShown(item: MediaItem): boolean {
 
 /**
  * Adds a list's viewable items to the lightbox sequence and returns its gallery tiles, each
- * pointing at its own place in that sequence.
+ * pointing at its own place in that sequence. A caption is submitter text like the rest.
  */
 function collect(items: MediaItem[], lightbox: LightboxMedia[]): GalleryTile[] {
   return items.filter(isShown).map((item) => {
     if (!isViewable(item)) return { kind: 'media', item, lightboxIndex: null }
-    lightbox.push(toLightboxMedia(item))
+    lightbox.push(toLightboxMedia(item, sanitizeSubmittedHtml))
     return { kind: 'media', item, lightboxIndex: lightbox.length - 1 }
   })
 }

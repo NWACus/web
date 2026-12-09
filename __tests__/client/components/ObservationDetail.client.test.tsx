@@ -22,6 +22,7 @@ import { isPlainClick } from '@/components/observations/links'
 import { ObservationCard } from '@/components/observations/list/ObservationCard'
 import { countLine } from '@/components/observations/list/ObservationList'
 import { neighboursOf, resultCount } from '@/components/observations/useViewerState'
+import { MediaType } from '@/services/nac/model/forecast'
 import { avalancheCard, observationCard } from '@/services/nac/observations/cards'
 import { defaultFilters } from '@/services/nac/observations/filters'
 import { mapAvalanche, mapObservation } from '@/services/nac/sources/v2/observationMappers'
@@ -161,6 +162,20 @@ describe('submitterHtml', () => {
     expect(
       submitterHtml('<iframe src="https://www.youtube.com/embed/abcdefghijk"></iframe>x'),
     ).toBe('x')
+  })
+})
+
+describe('prepareObservationDetail', () => {
+  it('sanitizes a media caption as submitter text, like the rest of the record', () => {
+    const url = 'https://example.com/crown.jpg'
+    const captioned = {
+      type: MediaType.Image as const,
+      url: { large: url, medium: url, original: url, thumbnail: url },
+      caption:
+        '<span class="fixed inset-0" style="position:fixed">Crown</span><iframe src="https://www.youtube.com/embed/abcdefghijk"></iframe>',
+    }
+    const detail = prepareObservationDetail({ ...observation, media: [captioned] })
+    expect(detail.lightbox[0].captionHtml).toBe('<span>Crown</span>')
   })
 })
 

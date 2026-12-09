@@ -628,7 +628,7 @@ sig = "59a6d01aeae29a42"
 [[bindings]]
 doc = "docs/afp-products/architecture.md"
 target = "src/components/forecast/lightboxMedia.ts"
-sig = "436550932f50f6c6"
+sig = "d415213bfe4d2338"
 
 [[bindings]]
 doc = "docs/afp-products/architecture.md"
@@ -663,7 +663,7 @@ sig = "ffc047790bf80e89"
 [[bindings]]
 doc = "docs/afp-products/architecture.md"
 target = "src/components/observations/detail/prepareDetail.ts"
-sig = "38a9caa4030a064a"
+sig = "c6b3d39b75ecb383"
 
 [[bindings]]
 doc = "docs/afp-products/architecture.md"
