@@ -36,6 +36,15 @@ function cacheControl(platformsLoaded: boolean): string {
   return `public, max-age=0, s-maxage=${platformsLoaded ? 300 : 60}`
 }
 
+/** The native danger map draws this layer, and the native observation viewer outlines its zones. */
+async function hasNativeReader(center: string): Promise<boolean> {
+  const flags = await Promise.all([
+    getNativeProductFlag(center, 'dangerMap'),
+    getNativeProductFlag(center, 'observations'),
+  ])
+  return flags.includes(true)
+}
+
 /**
  * The danger map's data endpoint.
  *
@@ -58,7 +67,7 @@ export async function GET(
   // The root landing page lists every production center with a live map, whether or not the
   // center's own site has switched to the native map yet — so the directory skips the rollout flag.
   const directory = request.nextUrl.searchParams.get('directory') === 'true'
-  if (!directory && !(await getNativeProductFlag(center, 'dangerMap'))) {
+  if (!directory && !(await hasNativeReader(center))) {
     return productDisabledResponse()
   }
 
