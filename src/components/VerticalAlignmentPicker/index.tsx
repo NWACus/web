@@ -13,7 +13,7 @@ import { SelectFieldClientProps } from 'payload'
 
 export const alignmentOptions = [
   { label: 'Top', value: 'top', icon: AlignStartHorizontal },
-  { label: 'Middle', value: 'center', icon: AlignCenterHorizontal },
+  { label: 'Middle', value: 'middle', icon: AlignCenterHorizontal },
   { label: 'Bottom', value: 'bottom', icon: AlignEndHorizontal },
   { label: 'Equal height', value: 'equal-height', icon: StretchVertical },
 ]

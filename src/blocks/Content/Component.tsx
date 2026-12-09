@@ -43,7 +43,7 @@ export const ContentBlockComponent = (props: ContentBlockProps) => {
 
   const alignClasses: Record<string, string> = {
     top: 'items-start',
-    center: 'items-center',
+    middle: 'items-center',
     bottom: 'items-end',
     'equal-height': 'items-stretch',
   }

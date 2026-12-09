@@ -129,7 +129,7 @@ export const contentColumns: RequiredDataFromCollectionSlug<'pages'>['layout'] =
     blockType: 'content',
     backgroundColor: 'transparent',
     layout: '2_12',
-    verticalAlignment: 'center',
+    verticalAlignment: 'middle',
     blockName: null,
     columns: [
       {

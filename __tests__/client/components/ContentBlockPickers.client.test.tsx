@@ -143,7 +143,7 @@ describe('VerticalAlignmentPicker', () => {
 
     expect(screen.getByRole('radio', { name: 'Align top' })).toHaveAttribute('aria-checked', 'true')
     fireEvent.click(screen.getByRole('radio', { name: 'Align middle' }))
-    expect(mockSetValue).toHaveBeenCalledWith('center')
+    expect(mockSetValue).toHaveBeenCalledWith('middle')
   })
 
   it('renders nothing for a single column', () => {
@@ -230,7 +230,7 @@ describe('LayoutSummaryLabel', () => {
           type: 'select',
           options: [
             { label: 'Top', value: 'top' },
-            { label: 'Middle', value: 'center' },
+            { label: 'Middle', value: 'middle' },
           ],
         },
       ],
@@ -276,7 +276,7 @@ describe('LayoutSummaryLabel', () => {
   it('summarizes the Content block in field order', () => {
     mockFieldValues.set('layout.0.backgroundColor', 'brand-500')
     mockFieldValues.set('layout.0.layout', '2_21')
-    mockFieldValues.set('layout.0.verticalAlignment', 'center')
+    mockFieldValues.set('layout.0.verticalAlignment', 'middle')
     renderLabel(contentFields)
 
     expect(screen.getByText('· Brand 500 · 2:1 · Middle aligned')).toBeInTheDocument()
@@ -285,7 +285,7 @@ describe('LayoutSummaryLabel', () => {
   it('shows each setting as a chip with its swatch or icon', async () => {
     mockFieldValues.set('layout.0.backgroundColor', 'brand-500')
     mockFieldValues.set('layout.0.layout', '2_21')
-    mockFieldValues.set('layout.0.verticalAlignment', 'center')
+    mockFieldValues.set('layout.0.verticalAlignment', 'middle')
     const { container } = renderLabel(contentFields)
 
     expect(screen.getByText('Brand 500')).toBeInTheDocument()

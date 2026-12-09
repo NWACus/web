@@ -113,7 +113,7 @@ export const ContentBlock: Block = {
             defaultValue: 'top',
             options: [
               { label: 'Top', value: 'top' },
-              { label: 'Middle', value: 'center' },
+              { label: 'Middle', value: 'middle' },
               { label: 'Bottom', value: 'bottom' },
               { label: 'Equal height', value: 'equal-height' },
             ],
