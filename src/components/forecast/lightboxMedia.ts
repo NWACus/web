@@ -25,13 +25,19 @@ export interface LightboxMedia {
   captionHtml: string | null
 }
 
-/** One media item, with its caption sanitized. */
-export function toLightboxMedia(item: MediaItem): LightboxMedia {
+/**
+ * One media item, with its caption sanitized: as forecaster HTML unless the caller says who else
+ * wrote it (an observer's caption gets `sanitizeSubmittedHtml`).
+ */
+export function toLightboxMedia(
+  item: MediaItem,
+  sanitize: (html: string) => string = sanitizeHtml,
+): LightboxMedia {
   const caption = getCaption(item)
-  return { item, captionHtml: caption ? sanitizeHtml(caption) : null }
+  return { item, captionHtml: caption ? sanitize(caption) : null }
 }
 
 /** A product's displayable media, each item with its caption sanitized. */
 export function toLightboxMediaList(items: MediaItem[]): LightboxMedia[] {
-  return displayableMedia(items).map(toLightboxMedia)
+  return displayableMedia(items).map((item) => toLightboxMedia(item))
 }

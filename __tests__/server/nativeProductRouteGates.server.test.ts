@@ -130,6 +130,24 @@ it('danger-map answers the root directory even when the center has native danger
   })
 })
 
+it('danger-map answers a center with native observations on and the native map off', async () => {
+  // The observation viewer outlines the same zones.
+  mockGetNativeProductFlag.mockImplementation(
+    async (_center: string, product: string) => product === 'observations',
+  )
+  mockUpstream.mockResolvedValue({ features: [] })
+
+  const res = await dangerMap(new NextRequest('http://x/api/nwac/danger-map?allCenters=true'), {
+    params,
+  })
+
+  expect(res.status).toBe(200)
+  expect(mockUpstream).toHaveBeenCalledWith('mapLayer', 'nwac', {
+    day: undefined,
+    allCenters: true,
+  })
+})
+
 it('forecast-archive answers 502 rather than throwing when upstream fails', async () => {
   mockGetNativeProductFlag.mockResolvedValue(true)
   mockUpstream.mockRejectedValue(new Error('NAC down'))
