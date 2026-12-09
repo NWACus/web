@@ -6,6 +6,7 @@ import {
   readFilters,
   readListState,
   removeTag,
+  rollRangeForward,
   seasonLabel,
   seasonOptions,
   seasonRange,
@@ -51,6 +52,28 @@ describe('dates and seasons', () => {
     expect(selectedPreset(presetRange(TODAY, 7), TODAY)).toBe('Past Week')
     expect(selectedPreset({ from: '2025-09-01', to: TODAY }, TODAY)).toBe('This Season')
     expect(selectedPreset({ from: '2026-01-01', to: '2026-01-31' }, TODAY)).toBeNull()
+  })
+
+  it('rolls the default and the presets forward at midnight, and leaves a chosen range alone', () => {
+    const TOMORROW = '2026-02-21'
+    const rolled = (range: { from: string; to: string }) => {
+      const next = rollRangeForward({ ...defaultFilters(TODAY), ...range }, TODAY, TOMORROW)
+      return { from: next.from, to: next.to }
+    }
+    expect(rolled(defaultRange(TODAY))).toEqual(defaultRange(TOMORROW))
+    expect(rolled(presetRange(TODAY, 3))).toEqual(presetRange(TOMORROW, 3))
+    expect(rolled({ from: '2025-09-01', to: TODAY })).toEqual({ from: '2025-09-01', to: TOMORROW })
+    // Hand-picked dates, even ones ending today, and a past season.
+    expect(rolled({ from: '2026-02-11', to: TODAY })).toEqual({ from: '2026-02-11', to: TODAY })
+    expect(rolled(seasonRange(2025, TODAY))).toEqual(seasonRange(2025, TODAY))
+
+    // The other filters ride along, and the rolled default still reads as the default.
+    const filtered = { ...defaultFilters(TODAY), instability: true }
+    const next = rollRangeForward(filtered, TODAY, TOMORROW)
+    expect(next.instability).toBe(true)
+    expect(writeFilters('', next, readListState(''), { today: TOMORROW, centerId: 'NWAC' })).toBe(
+      writeFilters('', filtered, readListState(''), CONTEXT),
+    )
   })
 })
 

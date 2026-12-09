@@ -678,7 +678,7 @@ sig = "fba5abde94cd49dc"
 [[bindings]]
 doc = "docs/afp-products/architecture.md"
 target = "src/components/observations/useViewerFilters.ts"
-sig = "da469b48b38f1a44"
+sig = "af725fbd4618b7d4"
 
 [[bindings]]
 doc = "docs/afp-products/architecture.md"
@@ -773,7 +773,7 @@ sig = "1fd04f1c3bddf91d"
 [[bindings]]
 doc = "docs/afp-products/architecture.md"
 target = "src/services/nac/observations/filters.ts"
-sig = "2b5fbbb42fe0e771"
+sig = "e3c03317ce76219b"
 
 [[bindings]]
 doc = "docs/afp-products/architecture.md"

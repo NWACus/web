@@ -17,6 +17,7 @@ import type { ObservationZoneOption } from '@/services/nac/model/observation'
 import {
   readFilters,
   readListState,
+  rollRangeForward,
   writeFilters,
   zoneIdsForNames,
   type ListState,
@@ -26,10 +27,21 @@ import { readViewerPath } from '@/services/nac/observations/routes'
 
 const TODAY_TICK_MS = 60_000
 
-function useToday(timezone: string): string {
+/** The center's day, checked every minute; `onNewDay` runs with the change, in the same update. */
+function useToday(timezone: string, onNewDay: (previous: string, today: string) => void): string {
   const [today, setToday] = useState(() => todayInTimezone(timezone))
+  const todayRef = useRef(today)
+  const onNewDayRef = useRef(onNewDay)
+  onNewDayRef.current = onNewDay
   useEffect(() => {
-    const interval = window.setInterval(() => setToday(todayInTimezone(timezone)), TODAY_TICK_MS)
+    const interval = window.setInterval(() => {
+      const next = todayInTimezone(timezone)
+      const previous = todayRef.current
+      if (next === previous) return
+      todayRef.current = next
+      setToday(next)
+      onNewDayRef.current(previous, next)
+    }, TODAY_TICK_MS)
     return () => window.clearInterval(interval)
   }, [timezone])
   return today
@@ -62,9 +74,12 @@ function useFiltersFromHistory(onListEntry: () => void) {
 }
 
 export function useViewerFilters({ timezone, centerId, recordOpen, zones }: ViewerFiltersOptions) {
-  const today = useToday(timezone)
   const [filters, setFiltersState] = useState<ObservationFilters>(() =>
     filtersFromUrl(timezone, zones),
+  )
+  // A viewer left open past midnight keeps showing "the past two weeks", not yesterday's.
+  const today = useToday(timezone, (previous, next) =>
+    setFiltersState((current) => rollRangeForward(current, previous, next)),
   )
   const [list, setListState] = useState<ListState>(() => readListState(window.location.search))
   useFiltersFromHistory(() => {

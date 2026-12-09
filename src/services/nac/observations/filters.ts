@@ -166,6 +166,24 @@ export function selectedPreset(filters: Pick<ObservationFilters, 'from' | 'to'>,
   return DATE_PRESETS.find((preset) => preset.days === days)?.label ?? null
 }
 
+/**
+ * A range carried across midnight. One that ended "today" as the default or a preset still does a
+ * day on; a hand-picked range, or a past season, stays as chosen.
+ */
+export function rollRangeForward(
+  filters: ObservationFilters,
+  previousToday: string,
+  today: string,
+): ObservationFilters {
+  const preset = selectedPreset(filters, previousToday)
+  if (!preset) return filters
+  if (preset === 'This Season') {
+    return { ...filters, from: seasonStart(seasonOf(today)), to: today }
+  }
+  const days = DATE_PRESETS.find((candidate) => candidate.label === preset)?.days
+  return { ...filters, ...presetRange(today, days ?? DEFAULT_DURATION_DAYS) }
+}
+
 export function isDefaultRange(filters: Pick<ObservationFilters, 'from' | 'to'>, today: string) {
   const range = defaultRange(today)
   return filters.from === range.from && filters.to === range.to
