@@ -115,7 +115,7 @@ export const ContentBlock: Block = {
               { label: 'Top', value: 'top' },
               { label: 'Middle', value: 'center' },
               { label: 'Bottom', value: 'bottom' },
-              { label: 'Stretch', value: 'stretch' },
+              { label: 'Equal height', value: 'equal-height' },
             ],
             admin: {
               components: {

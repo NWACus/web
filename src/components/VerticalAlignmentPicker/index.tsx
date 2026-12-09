@@ -15,7 +15,7 @@ export const alignmentOptions = [
   { label: 'Top', value: 'top', icon: AlignStartHorizontal },
   { label: 'Middle', value: 'center', icon: AlignCenterHorizontal },
   { label: 'Bottom', value: 'bottom', icon: AlignEndHorizontal },
-  { label: 'Stretch', value: 'stretch', icon: StretchVertical },
+  { label: 'Equal height', value: 'equal-height', icon: StretchVertical },
 ]
 
 export const VerticalAlignmentPicker = (props: SelectFieldClientProps) => {

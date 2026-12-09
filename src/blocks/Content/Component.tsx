@@ -45,10 +45,10 @@ export const ContentBlockComponent = (props: ContentBlockProps) => {
     top: 'items-start',
     center: 'items-center',
     bottom: 'items-end',
-    stretch: 'items-stretch',
+    'equal-height': 'items-stretch',
   }
   const alignClass = alignClasses[verticalAlignment ?? 'top']
-  const isStretch = verticalAlignment === 'stretch'
+  const isEqualHeight = verticalAlignment === 'equal-height'
 
   return (
     <div className={cn(spacing.outer, spacing.bg)}>
@@ -59,7 +59,7 @@ export const ContentBlockComponent = (props: ContentBlockProps) => {
             return (
               <div
                 className={cn('col-span-6', colsSpanClass[index], textColor, {
-                  'flex flex-col': isStretch,
+                  'flex flex-col': isEqualHeight,
                 })}
                 key={index}
               >
@@ -70,7 +70,7 @@ export const ContentBlockComponent = (props: ContentBlockProps) => {
                     // Blocks render as divs and text as p, so the last block (not Lexical's trailing
                     // empty paragraph) grows to make side-by-side callouts end flush
                     className={cn({
-                      'flex-1 flex flex-col [&>div:last-of-type]:flex-1': isStretch,
+                      'flex-1 flex flex-col [&>div:last-of-type]:flex-1': isEqualHeight,
                     })}
                   />
                 )}

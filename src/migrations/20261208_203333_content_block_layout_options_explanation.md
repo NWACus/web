@@ -4,7 +4,7 @@ Adds a `vertical_alignment` column, `text DEFAULT 'top'`, to `pages_blocks_conte
 
 ## What caused these changes
 
-The Content block's new "Vertical alignment" select (Top, Middle, Bottom, Stretch). It defaults to Top. Before this, columns stretched to the row's height but had no visible fill, so Top looks the same as existing pages.
+The Content block's new "Vertical alignment" select (Top, Middle, Bottom, Equal height). It defaults to Top. Before this, columns stretched to the row's height but had no visible fill, so Top looks the same as existing pages.
 
 ## Data backfill
 

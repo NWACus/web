@@ -39,7 +39,7 @@ const summaries: Record<string, Summarize> = {
   verticalAlignment: (value, field, values) =>
     isColumnLayout(values.layout) &&
     !values.layout.startsWith('1_') &&
-    (value === 'stretch' ? 'Stretched' : `${optionLabel(field, value) ?? 'Top'} aligned`),
+    (value === 'equal-height' ? 'Equal height' : `${optionLabel(field, value) ?? 'Top'} aligned`),
   alignContent: (value) => typeof value === 'string' && `Aligned ${value}`,
   fullWidthColor: (value) => value === true && 'Full width',
   imageLayout: (value) => typeof value === 'string' && `Image ${value}`,
