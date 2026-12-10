@@ -2,6 +2,7 @@
 
 import { Input } from '@/components/ui/input'
 import { SEARCH_PARAM, SEARCH_QUERY_MAX_LENGTH } from '@/constants/search'
+import { cn } from '@/utilities/ui'
 import { Search, X } from 'lucide-react'
 import { parseAsString, useQueryState } from 'nuqs'
 import { useEffect, useRef, useState } from 'react'
@@ -63,7 +64,8 @@ export const SearchFilter = ({
   }
 
   return (
-    <div role="search" className={className}>
+    // pt-1 leaves room for the focus ring where the filters scroll and would clip it
+    <div role="search" className={cn('pt-1', className)}>
       {/* Wraps only the input, so the icons center on it whatever padding the caller adds */}
       <div className="relative">
         <Search
