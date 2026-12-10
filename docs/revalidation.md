@@ -74,7 +74,7 @@ Collections that generate frontend routes implement comprehensive revalidation:
 #### Posts (`src/collections/Posts/hooks/revalidatePost.ts`)
 - **Path revalidation**: `/blog/{slug}` and `/{center}/blog/{slug}`
 - **Tag revalidation**: `posts-sitemap-{center}`, `navigation-{center}`
-- **Reference revalidation**: Calls `revalidateDocumentReferences()`
+- **Reference revalidation**: Awaits `revalidateDocumentReferences()`. On Vercel the function can stop once the hook returns, cutting off a walk that isn't awaited. Events (`src/collections/Events/hooks/revalidateEvent.ts`) do the same
 - **Previous version handling**: Handles slug changes and status changes
 
 #### HomePages (`src/collections/HomePages/hooks/revalidateHomePage.ts`)

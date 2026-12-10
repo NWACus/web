@@ -40,7 +40,7 @@ export const revalidateEvent: CollectionAfterChangeHook<Event> = async ({
   const tenant = await resolveTenant(doc.tenant)
 
   if (doc._status === 'published') {
-    revalidate({ docId: doc.id, slug: doc.slug, tenantSlug: tenant.slug, payload })
+    await revalidate({ docId: doc.id, slug: doc.slug, tenantSlug: tenant.slug, payload })
   }
 
   // If the event was previously published, and it is no longer published or the slug has changed
@@ -50,7 +50,7 @@ export const revalidateEvent: CollectionAfterChangeHook<Event> = async ({
     (doc._status !== 'published' || previousDoc.slug !== doc.slug)
   ) {
     payload.logger.info('Revalidating old event')
-    revalidate({ docId: doc.id, slug: previousDoc.slug, tenantSlug: tenant.slug, payload })
+    await revalidate({ docId: doc.id, slug: previousDoc.slug, tenantSlug: tenant.slug, payload })
   }
 }
 
@@ -62,5 +62,5 @@ export const revalidateEventDelete: CollectionAfterDeleteHook<Event> = async ({
 
   const tenant = await resolveTenant(doc.tenant)
 
-  revalidate({ docId: doc.id, slug: doc.slug, tenantSlug: tenant.slug, payload })
+  await revalidate({ docId: doc.id, slug: doc.slug, tenantSlug: tenant.slug, payload })
 }
