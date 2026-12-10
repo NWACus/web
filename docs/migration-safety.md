@@ -44,7 +44,7 @@ Potentially dangerous patterns it detects:
 
 ## Database Diff Across Migrations
 
-`pnpm db:diff` reports what migrations do to existing data. CI runs it in the `development` deploy (push to `main`) and the nightly `Sync Production to Dev`: clone prod into `payloadcms-dev`, snapshot, `pnpm migrate`, diff. It's warn-only and skips itself when nothing is pending. When the `development` run finds something undeclared, or the diff couldn't run, it comments the public summary on the PR that the push merged, so the author and reviewers get a GitHub notification. The nightly sync only repeats what that comment said, so it doesn't comment.
+`pnpm db:diff` reports what migrations do to existing data. CI runs it in the `development` deploy (push to `main`) and the nightly `Sync Production to Dev`: clone prod into `payloadcms-dev`, snapshot, `pnpm migrate`, diff. It's warn-only and skips itself when nothing is pending. When the `development` run finds something undeclared, or the diff couldn't run, and the PR that the push merged adds a migration, it comments the public summary on that PR and @mentions its author (unless a bot opened it). Unreleased migrations re-run on every push to `main` until release, so other pushes, and the nightly sync, only show findings in the run's annotations and job summary.
 
 It flags deleted or changed rows, dropped tables, columns, indexes or constraints, altered columns, new foreign key violations, and tables it couldn't read. Additions aren't flagged. `_rels`-style tables are matched by content, since `payload.update` re-inserts them with new ids; volatile tables (`payload_kv`, `payload_preferences*`, `payload_locked_documents*`, `users_sessions`) compare row counts only.
 

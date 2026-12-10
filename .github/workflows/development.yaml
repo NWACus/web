@@ -218,14 +218,29 @@ jobs:
       contents: read
       pull-requests: write
     steps:
-      - name: Comment on the PR this push merged
+      - name: Comment on the PR this push merged, if it adds a migration
         env:
           GH_TOKEN: ${{ github.token }}
           COMMENT: ${{ needs.deploy.outputs.db-diff-comment }}
         run: |
-          pr=$(gh api "repos/${GITHUB_REPOSITORY}/commits/${GITHUB_SHA}/pulls" --jq '.[0].number // empty')
+          if ! merged=$(gh api "repos/${GITHUB_REPOSITORY}/commits/${GITHUB_SHA}/pulls" \
+            --jq '.[0] // empty | "\(.number) \(.user.login) \(.user.type)"'); then
+            echo "::warning::Couldn't look up the pull request for ${GITHUB_SHA}; not commenting."
+            exit 0
+          fi
+          read -r pr author author_type <<< "$merged"
           if [ -z "$pr" ]; then
             echo "::notice::No pull request is associated with ${GITHUB_SHA}; not commenting."
             exit 0
           fi
-          printf '%s\n' "$COMMENT" | gh pr comment "$pr" --repo "$GITHUB_REPOSITORY" --body-file -
+          # Unreleased migrations re-run on every push to main, so only the PR that adds one hears about them.
+          # Matches migration files directly in src/migrations, other than index.ts.
+          migrations=$(gh api --paginate "repos/${GITHUB_REPOSITORY}/pulls/${pr}/files" \
+            --jq '.[] | select(.status == "added") | .filename | select(test("^src/migrations/[^/]+\\.ts$")) | select(. != "src/migrations/index.ts")')
+          if [ -z "$migrations" ]; then
+            echo "::notice::#${pr} adds no migration; the findings are in this run's summary only."
+            exit 0
+          fi
+          mention=""
+          [ "$author_type" = "Bot" ] || mention="@${author} "
+          printf '%s%s\n' "$mention" "$COMMENT" | gh pr comment "$pr" --repo "$GITHUB_REPOSITORY" --body-file -
