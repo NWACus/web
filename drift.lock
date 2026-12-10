@@ -58,7 +58,7 @@ sig = "592eed5d59dd9856"
 [[bindings]]
 doc = "CLAUDE.md"
 target = "docs/events-and-courses.md"
-sig = "96b24e67541e7b5d"
+sig = "05084d41137e581c"
 
 [[bindings]]
 doc = "CLAUDE.md"
@@ -133,7 +133,7 @@ sig = "75c2b5ba3463fd29"
 [[bindings]]
 doc = "docs/a3-embeds.md"
 target = "src/components/CoursePreviewSmallRow.tsx"
-sig = "0e0023089b47262f"
+sig = "d2ea4165f298ed11"
 
 [[bindings]]
 doc = "docs/a3-embeds.md"
@@ -1048,7 +1048,7 @@ sig = "0e75a2cb2892ef7b"
 [[bindings]]
 doc = "docs/decisions/011-incremental-static-regeneration.md"
 target = "src/app/(frontend)/[center]/events/[slug]/page.tsx"
-sig = "7ea87f473e77fe0e"
+sig = "9c0dc78faddd1800"
 
 [[bindings]]
 doc = "docs/decisions/011-incremental-static-regeneration.md"
@@ -1788,7 +1788,7 @@ sig = "f6a234fa14253fbe"
 [[bindings]]
 doc = "docs/events-and-courses.md"
 target = "src/app/(frontend)/[center]/events/[slug]/page.tsx"
-sig = "7ea87f473e77fe0e"
+sig = "9c0dc78faddd1800"
 
 [[bindings]]
 doc = "docs/events-and-courses.md"
@@ -1853,12 +1853,12 @@ sig = "94e4ae6312ce47e0"
 [[bindings]]
 doc = "docs/events-and-courses.md"
 target = "src/components/AddToCalendar/index.tsx"
-sig = "bceb54b937f232dd"
+sig = "48d46da1c24b957f"
 
 [[bindings]]
 doc = "docs/events-and-courses.md"
 target = "src/components/CoursePreviewSmallRow.tsx"
-sig = "0e0023089b47262f"
+sig = "d2ea4165f298ed11"
 
 [[bindings]]
 doc = "docs/events-and-courses.md"
@@ -1883,7 +1883,7 @@ sig = "75679af25b42d100"
 [[bindings]]
 doc = "docs/events-and-courses.md"
 target = "src/components/EventPreviewSmallRow.tsx"
-sig = "60a619c18459fb0f"
+sig = "305c615fb960c802"
 
 [[bindings]]
 doc = "docs/events-and-courses.md"
@@ -2038,12 +2038,12 @@ sig = "cbed357de2b735d8"
 [[bindings]]
 doc = "docs/events-and-courses.md"
 target = "src/utilities/calendar/buildIcs.ts"
-sig = "ec150aef93e0d2c9"
+sig = "173c3a9d22ef9dee"
 
 [[bindings]]
 doc = "docs/events-and-courses.md"
 target = "src/utilities/calendar/calendarEntry.ts"
-sig = "835f165ea1b02330"
+sig = "54068317ef6bc968"
 
 [[bindings]]
 doc = "docs/events-and-courses.md"
@@ -2328,7 +2328,7 @@ sig = "0e75a2cb2892ef7b"
 [[bindings]]
 doc = "docs/revalidation.md"
 target = "src/app/(frontend)/[center]/events/[slug]/page.tsx"
-sig = "7ea87f473e77fe0e"
+sig = "9c0dc78faddd1800"
 
 [[bindings]]
 doc = "docs/revalidation.md"

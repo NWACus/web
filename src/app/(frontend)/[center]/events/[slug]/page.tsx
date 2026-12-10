@@ -76,7 +76,7 @@ export default async function Event({ params: paramsPromise }: Args) {
     redirect(event.externalEventUrl)
   }
 
-  const isPastEvent = new Date(event.startDate) < new Date()
+  const isPastEvent = !!event.startDate && new Date(event.startDate) < new Date()
 
   return (
     <>
@@ -109,6 +109,7 @@ export default async function Event({ params: paramsPromise }: Args) {
                 skillLevel={event.skillLevel}
                 showLabels={true}
                 dateAction={
+                  event.startDate &&
                   !isPastEvent && (
                     <AddToCalendar
                       entry={eventToCalendarEntry(event)}

@@ -1,6 +1,7 @@
 'use client'
 
 import { CalendarPlus, ChevronDown } from 'lucide-react'
+import { useRef, useState } from 'react'
 
 import {
   DropdownMenu,
@@ -39,14 +40,27 @@ export const AddToCalendar = ({
   const track = (calendar: CalendarTarget) =>
     capture('add_to_calendar', { calendar, kind, placement })
 
+  // Radix opens the menu on pointerdown, so a finger that starts a scroll on the trigger would open
+  // it. Touch and pen open it on click instead.
+  const [open, setOpen] = useState(false)
+  const lastPointerType = useRef('')
+
   return (
-    <DropdownMenu>
+    <DropdownMenu open={open} onOpenChange={setOpen}>
       <DropdownMenuTrigger
+        onPointerDown={(event) => {
+          lastPointerType.current = event.pointerType
+          if (event.pointerType !== 'mouse') event.preventDefault()
+        }}
+        onClick={() => {
+          if (lastPointerType.current !== 'mouse') setOpen((wasOpen) => !wasOpen)
+          lastPointerType.current = ''
+        }}
         className={cn(
           'inline-flex items-center gap-1 rounded-sm py-1 text-sm font-medium text-primary hover:underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
           className,
         )}
-        aria-label={`Add ${entry.title} to calendar`}
+        aria-label={`Add to calendar: ${entry.title}`}
       >
         <CalendarPlus className="h-3.5 w-3.5 flex-shrink-0" />
         Add to calendar
