@@ -68,7 +68,7 @@ export function EventThumbnail({ event }: { event: Event }) {
     <Link href={`/events/${event.slug}`} tabIndex={-1} aria-hidden className="shrink-0">
       <ImageMedia
         resource={event.thumbnailImage}
-        pictureClassName="block h-16 w-16 overflow-hidden rounded"
+        pictureClassName="my-2 block h-16 w-16 overflow-hidden rounded"
         imgClassName="h-full w-full object-cover"
         sizes="64px"
       />

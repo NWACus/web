@@ -100,7 +100,7 @@ function EventThumbnail({ image, eventUrl }: { image: Event['thumbnailImage']; e
           <ImageMedia
             imgClassName="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
             resource={image}
-            pictureClassName="w-full h-full overflow-hidden rounded"
+            pictureClassName="my-2 w-full h-full overflow-hidden rounded"
             sizes={imageSizes}
           />
         )}

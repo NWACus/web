@@ -32,6 +32,7 @@ function CenterRow({ center }: { center: DirectoryCenter }) {
           {center.logo && (
             <ImageMedia
               resource={center.logo}
+              pictureClassName="my-2"
               imgClassName="h-16 w-auto max-w-[240px] object-contain md:h-20"
               sizes={getImageWidthFromMaxHeight(center.logo, LOGO_HEIGHT)}
             />
