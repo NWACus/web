@@ -49,7 +49,7 @@ Main events listing page with:
 
 Individual event page showing:
 - Event metadata (date, location, cost, capacity, skill level)
-- Registration button with deadline awareness
+- Registration button with deadline awareness, decided in the browser (`EventRegistration`) because the page is cached for a day
 - Rich text content
 - Redirects to `externalEventUrl` if set
 

@@ -1,4 +1,7 @@
+'use client'
+
 import type { Event } from '@/payload-types'
+import { useEventTiming } from '@/utilities/useEventTiming'
 import { ExternalLink } from 'lucide-react'
 import { ButtonLink } from '../ButtonLink'
 import { Button } from '../ui/button'
@@ -16,17 +19,11 @@ const SIZES = {
 
 type ActionsSize = keyof typeof SIZES
 
-function isRegistrationOpen({ startDate, registrationDeadline }: ActionsEvent): boolean {
-  const now = new Date()
-  const isPastEvent = startDate && new Date(startDate) < now
-  const isRegistrationClosed = registrationDeadline && new Date(registrationDeadline) < now
-  return !isPastEvent && !isRegistrationClosed
-}
-
 function RegisterButton({ event, size }: { event: ActionsEvent; size: ActionsSize }) {
   const { button, icon } = SIZES[size]
+  const { isPastEvent, isRegistrationClosed } = useEventTiming(event)
   if (!event.registrationUrl) return null
-  if (!isRegistrationOpen(event)) {
+  if (isPastEvent || isRegistrationClosed) {
     return (
       <Button className={button} size="sm" variant="default" disabled>
         Registration Closed
