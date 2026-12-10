@@ -1793,7 +1793,7 @@ sig = "54f0f5eb34c041da"
 [[bindings]]
 doc = "docs/events-and-courses.md"
 target = "src/components/EventPreview/index.tsx"
-sig = "f1f614c8bf0d0970"
+sig = "2eb7e104b6ad5bbd"
 
 [[bindings]]
 doc = "docs/events-and-courses.md"
