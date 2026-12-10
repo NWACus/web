@@ -1,8 +1,9 @@
 name: development
-# Runs destroy and re-clone the shared dev database, so they must never overlap.
-# Cancelling one mid-clone is the failure being prevented, hence cancel-in-progress: false.
+# Runs destroy and re-clone the shared dev database, so they must never overlap, including with
+# sync-prod-to-dev.yml, which shares this group. Cancelling one mid-clone is the failure being
+# prevented, hence cancel-in-progress: false.
 concurrency:
-  group: ${{ github.workflow }}
+  group: payloadcms-dev
   cancel-in-progress: false
 env:
   VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
@@ -15,6 +16,8 @@ jobs:
   deploy:
     runs-on: blacksmith-2vcpu-ubuntu-2404
     environment: Dev
+    outputs:
+      db-diff-comment: ${{ steps.db-diff-comment.outputs.body }}
     env:
       NODE_ENV: production
     steps:
@@ -80,12 +83,50 @@ jobs:
         run: echo -n "${{ steps.generate-sync-password.outputs.password }}" | vercel env add NON_PROD_SYNC_PASSWORD preview main --no-sensitive --force --token=${{ secrets.VERCEL_TOKEN }}
       - name: Pull Vercel Environment Variables into .env file
         run: vercel env pull --yes --environment=preview --git-branch=main --token=${{ secrets.VERCEL_TOKEN }} .env
+      - name: Snapshot database before migrations
+        id: db-diff-before
+        # Warn-only: the diff reports what migrations changed but never blocks the deploy.
+        # Output is public, so the report leaves out row ids and table sizes (see docs/migration-safety.md).
+        continue-on-error: true
+        timeout-minutes: 10
+        run: pnpm db:diff before "${RUNNER_TEMP}/db-diff"
+        env:
+          DATABASE_URI: '${{ steps.connection.outputs.uri }}'
+          DATABASE_AUTH_TOKEN: '${{ steps.connection.outputs.token }}'
       - name: Run database migrations
         run: pnpm migrate
         env:
           DATABASE_URI: '${{ steps.connection.outputs.uri }}'
           DATABASE_AUTH_TOKEN: '${{ steps.connection.outputs.token }}'
           PAYLOAD_SECRET: '${{ secrets.PAYLOAD_SECRET }}'
+      - name: Diff database after migrations
+        id: db-diff-after
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        timeout-minutes: 10
+        run: pnpm db:diff after "${RUNNER_TEMP}/db-diff"
+        env:
+          DATABASE_URI: '${{ steps.connection.outputs.uri }}'
+          DATABASE_AUTH_TOKEN: '${{ steps.connection.outputs.token }}'
+      - name: Pass database diff findings to the PR comment job
+        id: db-diff-comment
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        env:
+          BEFORE: ${{ steps.db-diff-before.outcome }}
+          AFTER: ${{ steps.db-diff-after.outcome }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          comment="${RUNNER_TEMP}/db-diff/pr-comment.md"
+          # db:diff writes its own comment, except when the step timed out and killed it first.
+          if [ ! -f "$comment" ] && { [ "$BEFORE" = failure ] || [ "$AFTER" = failure ]; }; then
+            mkdir -p "$(dirname "$comment")"
+            echo "The database diff in the [dev deploy run]($RUN_URL) after this merge didn't finish, so the pending migrations weren't checked for changes to existing data." > "$comment"
+          fi
+          [ -f "$comment" ] || exit 0
+          # A random heredoc delimiter, so no line of the comment can end the output early.
+          delimiter="EOF_$(openssl rand -hex 8)"
+          { echo "body<<$delimiter"; cat "$comment"; echo "$delimiter"; } >> "$GITHUB_OUTPUT"
       - name: Sanitize database
         id: sanitize
         run: pnpm sanitize
@@ -165,3 +206,41 @@ jobs:
           VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
           VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+
+  # A separate job so the deploy job, which holds the database and Vercel credentials, never gets
+  # write access to pull requests.
+  db-diff-comment:
+    name: Comment database diff findings on the merged PR
+    needs: deploy
+    if: ${{ !cancelled() && needs.deploy.outputs.db-diff-comment != '' }}
+    runs-on: blacksmith-2vcpu-ubuntu-2404
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - name: Comment on the PR this push merged, if it adds a migration
+        env:
+          GH_TOKEN: ${{ github.token }}
+          COMMENT: ${{ needs.deploy.outputs.db-diff-comment }}
+        run: |
+          if ! merged=$(gh api "repos/${GITHUB_REPOSITORY}/commits/${GITHUB_SHA}/pulls" \
+            --jq '.[0] // empty | "\(.number) \(.user.login) \(.user.type)"'); then
+            echo "::warning::Couldn't look up the pull request for ${GITHUB_SHA}; not commenting."
+            exit 0
+          fi
+          read -r pr author author_type <<< "$merged"
+          if [ -z "$pr" ]; then
+            echo "::notice::No pull request is associated with ${GITHUB_SHA}; not commenting."
+            exit 0
+          fi
+          # Unreleased migrations re-run on every push to main, so only the PR that adds one hears about them.
+          # Matches migration files directly in src/migrations, other than index.ts.
+          migrations=$(gh api --paginate "repos/${GITHUB_REPOSITORY}/pulls/${pr}/files" \
+            --jq '.[] | select(.status == "added") | .filename | select(test("^src/migrations/[^/]+\\.ts$")) | select(. != "src/migrations/index.ts")')
+          if [ -z "$migrations" ]; then
+            echo "::notice::#${pr} adds no migration; the findings are in this run's summary only."
+            exit 0
+          fi
+          mention=""
+          [ "$author_type" = "Bot" ] || mention="@${author} "
+          printf '%s%s\n' "$mention" "$COMMENT" | gh pr comment "$pr" --repo "$GITHUB_REPOSITORY" --body-file -

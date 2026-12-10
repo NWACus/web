@@ -68,7 +68,7 @@ sig = "93e588f55d89ff59"
 [[bindings]]
 doc = "CLAUDE.md"
 target = "docs/migration-safety.md"
-sig = "aed73099bb43561f"
+sig = "cbf9f7aafb17d6de"
 
 [[bindings]]
 doc = "CLAUDE.md"
@@ -1982,6 +1982,16 @@ sig = "0e2f8f4ace6eff67"
 
 [[bindings]]
 doc = "docs/migration-safety.md"
+target = ".github/workflows/development.yaml"
+sig = "d9243013cb0c39f8"
+
+[[bindings]]
+doc = "docs/migration-safety.md"
+target = ".github/workflows/sync-prod-to-dev.yml"
+sig = "5db7b731ee57129b"
+
+[[bindings]]
+doc = "docs/migration-safety.md"
 target = ".husky/check-migrations"
 sig = "f3230eac010baa8c"
 
@@ -1999,6 +2009,31 @@ sig = "d4ffb46dc41c80e0"
 doc = "docs/migration-safety.md"
 target = "src/scripts/check-migrations.ts"
 sig = "a4824faf89f4051e"
+
+[[bindings]]
+doc = "docs/migration-safety.md"
+target = "src/scripts/db-diff/diffSnapshots.ts"
+sig = "adbd33be4706f498"
+
+[[bindings]]
+doc = "docs/migration-safety.md"
+target = "src/scripts/db-diff/expectations.ts"
+sig = "b1e83d5e5172f0cc"
+
+[[bindings]]
+doc = "docs/migration-safety.md"
+target = "src/scripts/db-diff/formatReport.ts"
+sig = "1bc1434cb7014722"
+
+[[bindings]]
+doc = "docs/migration-safety.md"
+target = "src/scripts/db-diff/index.ts"
+sig = "40e2502f3d7dfb30"
+
+[[bindings]]
+doc = "docs/migration-safety.md"
+target = "src/scripts/db-diff/snapshot.ts"
+sig = "1c7c4676470c29cc"
 
 [[bindings]]
 doc = "docs/not-found-report.md"
