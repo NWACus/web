@@ -91,6 +91,8 @@ Pre-filtered to show only Washington and Oregon providers:
 
 Displays a paginated, filterable list of upcoming avalanche courses with infinite scroll.
 
+Each upcoming course has an "Add to calendar" link beside its dates, opening a menu (Google Calendar; Apple, Outlook & others); see [Add to Calendar](./events-and-courses.md#add-to-calendar). Its items open in a new tab, so a host page that sandboxes the iframe needs `allow-popups` (and `allow-popups-to-escape-sandbox`) for them to work. The snippets below don't use `sandbox`.
+
 ### Query Parameters
 
 | Parameter | Type | Default | Description |

@@ -1,8 +1,10 @@
 import { eventTypesData } from '@/constants/eventTypes'
 import { cssVariables } from '@/cssVariables'
 import type { Event } from '@/payload-types'
+import { eventToCalendarEntry } from '@/utilities/calendar/calendarEntry'
 import { cn } from '@/utilities/ui'
 import Link from 'next/link'
+import { AddToCalendar } from '../AddToCalendar'
 import { EventInfo } from '../EventInfo'
 import { ImageMedia } from '../Media/ImageMedia'
 import { Badge } from '../ui/badge'
@@ -73,6 +75,19 @@ function EventWhere({ location }: { location: Event['location'] }) {
   return location ? <LocationPopover location={location} /> : null
 }
 
+function EventCalendarAction({ event, eventUrl }: { event: Event; eventUrl: string }) {
+  if (!event.slug) return null
+  return (
+    <AddToCalendar
+      hideAfter={event.startDate}
+      entry={eventToCalendarEntry(event)}
+      icsHref={`${eventUrl}/event.ics`}
+      kind="event"
+      placement="card"
+    />
+  )
+}
+
 function EventThumbnail({ image, eventUrl }: { image: Event['thumbnailImage']; eventUrl: string }) {
   return (
     <div className="flex flex-col @lg:items-end gap-1 mb-2 @lg:mb-0">
@@ -134,6 +149,7 @@ export const EventPreview = (props: {
               endDate={endDate}
               skillLevel={skillLevel}
               className="flex flex-col gap-1"
+              dateAction={<EventCalendarAction event={event} eventUrl={eventUrl} />}
             />
             <EventWhere location={location} />
           </div>
