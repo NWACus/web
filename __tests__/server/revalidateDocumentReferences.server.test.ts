@@ -411,6 +411,26 @@ describe('revalidateDocumentReferences', () => {
       ])
     })
 
+    it('recurses through a non-routable document that embeds a post', async () => {
+      // Team 8 embeds post 1 and is shown on page 3; post 2 references team 8 but sits past the
+      // embed step's one level, so nothing embedding post 2 is looked up
+      useGraph({
+        'biographies:14': [post(1)],
+        'posts:1': [{ collection: 'teams', id: 8, slug: '', tenant: 1 }],
+        'teams:8': [page(3), post(2)],
+        'posts:2': [page(9)],
+      })
+
+      await revalidateDocumentReferences({ collection: 'biographies', id: 14 }, deps)
+
+      expect(revalidatedKeys()).toEqual(['pages:3', 'posts:1', 'posts:2'])
+      expect(lookups()).toEqual([
+        { collection: 'biographies', id: 14 },
+        { collection: 'posts', id: [1] },
+        { collection: 'teams', id: 8 },
+      ])
+    })
+
     it('does not look past the posts that list a saved post as related', async () => {
       useGraph({
         'posts:1': [page(3), post(2)],
