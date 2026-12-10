@@ -2,6 +2,7 @@ import type { Block, Field } from 'payload'
 
 import { buttonField } from '@/fields/button'
 import colorPickerField from '@/fields/color'
+import { layoutField } from '@/fields/layout'
 import { titleField } from '@/fields/title'
 import { getImageTypeFilter } from '@/utilities/collectionFilters'
 import {
@@ -33,6 +34,7 @@ export const LinkPreviewBlock: Block = {
   interfaceName: 'LinkPreviewBlock',
   imageURL: '/thumbnail/LinkPreviewThumbnail.jpg',
   fields: [
+    layoutField([colorPickerField('Background color')]),
     {
       name: 'header',
       type: 'richText',
@@ -51,7 +53,6 @@ export const LinkPreviewBlock: Block = {
         },
       }),
     },
-    colorPickerField('Background color'),
     {
       name: 'cards',
       label: '',

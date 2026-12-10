@@ -474,6 +474,7 @@ export interface Page {
  * via the `definition` "BlogListBlock".
  */
 export interface BlogListBlock {
+  backgroundColor: string;
   heading?: string | null;
   /**
    * Optional content to display below the heading and above the blog list.
@@ -493,7 +494,6 @@ export interface BlogListBlock {
     };
     [k: string]: unknown;
   } | null;
-  backgroundColor: string;
   postOptions: 'dynamic' | 'static';
   dynamicOptions?: {
     /**
@@ -712,7 +712,8 @@ export interface Biography {
  */
 export interface ContentBlock {
   backgroundColor: string;
-  layout: '1_1' | '2_11' | '3_111' | '2_12' | '2_21' | '4_1111' | '3_112' | '3_121' | '3_211';
+  layout: '1_1' | '2_11' | '3_111' | '2_21' | '2_12' | '4_1111' | '3_211' | '3_121' | '3_112';
+  verticalAlignment: 'top' | 'middle' | 'bottom' | 'equal-height';
   columns: {
     richText?: {
       root: {
@@ -1319,12 +1320,12 @@ export interface Form {
  * via the `definition` "FormEmbedBlock".
  */
 export interface FormEmbedBlock {
+  backgroundColor: string;
+  alignContent?: ('left' | 'center' | 'right') | null;
   /**
    * For donation and form widgets that ship their own scripts (DonorBox, Classy/GoFundMe, Eventbrite, etc.). Paste the provider embed code, including any <script> tags. This code runs in the page itself so that checkout flows and their pop-over payment forms work, so only paste code from a provider you trust. Helpful tip: <iframe> tags should have hardcoded height and width. You can use relative (100%) or pixel values (600px) for width. You must use pixel values for height.
    */
   html: string;
-  backgroundColor: string;
-  alignContent?: ('left' | 'center' | 'right') | null;
   id?: string | null;
   blockName?: string | null;
   blockType: 'formEmbed';
@@ -1334,9 +1335,9 @@ export interface FormEmbedBlock {
  * via the `definition` "GalleryBlock".
  */
 export interface GalleryBlock {
-  gallery: number | Gallery;
   layout: 'grid' | 'masonry';
   columns: '2' | '3' | '4';
+  gallery: number | Gallery;
   /**
    * Optional rich text shown above the gallery. Supports links.
    */
@@ -1417,12 +1418,12 @@ export interface Gallery {
  * via the `definition` "GenericEmbedBlock".
  */
 export interface GenericEmbedBlock {
+  backgroundColor: string;
+  alignContent?: ('left' | 'center' | 'right') | null;
   /**
    * For arbitrary HTML/iframe embeds. For videos use the Video Embed block, and for donation or form widgets (DonorBox, etc.) use the Form Embed block. Helpful tip: <iframe> tags should have hardcoded height and width. You can use relative (100%) or pixel values (600px) for width. You must use pixel values for height.
    */
   html: string;
-  backgroundColor: string;
-  alignContent?: ('left' | 'center' | 'right') | null;
   id?: string | null;
   blockName?: string | null;
   blockType: 'genericEmbed';
@@ -1432,6 +1433,7 @@ export interface GenericEmbedBlock {
  * via the `definition` "HeaderBlock".
  */
 export interface HeaderBlock {
+  backgroundColor: string;
   richText: {
     root: {
       type: string;
@@ -1447,7 +1449,6 @@ export interface HeaderBlock {
     };
     [k: string]: unknown;
   };
-  backgroundColor: string;
   id?: string | null;
   blockName?: string | null;
   blockType: 'headerBlock';
@@ -1553,11 +1554,11 @@ export interface StationPage {
 export interface ImageTextBlock {
   backgroundColor: string;
   imageLayout: 'left' | 'right';
-  image: number | Media;
   /**
    * Text will flow around the image instead of being in a separate column
    */
   textWrap?: boolean | null;
+  image: number | Media;
   richText: {
     root: {
       type: string;
@@ -1582,6 +1583,7 @@ export interface ImageTextBlock {
  * via the `definition` "LinkPreviewBlock".
  */
 export interface LinkPreviewBlock {
+  backgroundColor: string;
   /**
    * Leave blank if you do not want a title
    */
@@ -1600,7 +1602,6 @@ export interface LinkPreviewBlock {
     };
     [k: string]: unknown;
   } | null;
-  backgroundColor: string;
   cards?:
     | {
         image: number | Media;
@@ -1645,6 +1646,8 @@ export interface LinkPreviewBlock {
  * via the `definition` "MediaBlock".
  */
 export interface MediaBlock {
+  backgroundColor: string;
+  alignContent?: ('left' | 'center' | 'right') | null;
   /**
    * The shared library holds photos and videos that every avalanche center can use.
    */
@@ -1669,8 +1672,6 @@ export interface MediaBlock {
     };
     [k: string]: unknown;
   } | null;
-  backgroundColor: string;
-  alignContent?: ('left' | 'center' | 'right') | null;
   /**
    * Controls the maximum width of the image with responsive behavior. Original uses the image's natural size. Sizes automatically adapt for different screen sizes.
    */
@@ -1900,12 +1901,12 @@ export interface Team {
  * via the `definition` "VideoEmbedBlock".
  */
 export interface VideoEmbedBlock {
+  backgroundColor: string;
+  alignContent?: ('left' | 'center' | 'right') | null;
   /**
    * Paste the embed code (<iframe>) from a video provider such as YouTube or Vimeo. Scripts are not executed in this block. Helpful tip: <iframe> tags should have hardcoded height and width. You can use relative (100%) or pixel values (600px) for width. You must use pixel values for height.
    */
   html: string;
-  backgroundColor: string;
-  alignContent?: ('left' | 'center' | 'right') | null;
   id?: string | null;
   blockName?: string | null;
   blockType: 'videoEmbed';
@@ -3933,9 +3934,9 @@ export interface HomePagesSelect<T extends boolean = true> {
  * via the `definition` "BlogListBlock_select".
  */
 export interface BlogListBlockSelect<T extends boolean = true> {
+  backgroundColor?: T;
   heading?: T;
   belowHeadingContent?: T;
-  backgroundColor?: T;
   postOptions?: T;
   dynamicOptions?:
     | T
@@ -3959,6 +3960,7 @@ export interface BlogListBlockSelect<T extends boolean = true> {
 export interface ContentBlockSelect<T extends boolean = true> {
   backgroundColor?: T;
   layout?: T;
+  verticalAlignment?: T;
   columns?:
     | T
     | {
@@ -4044,9 +4046,9 @@ export interface FormBlockSelect<T extends boolean = true> {
  * via the `definition` "FormEmbedBlock_select".
  */
 export interface FormEmbedBlockSelect<T extends boolean = true> {
-  html?: T;
   backgroundColor?: T;
   alignContent?: T;
+  html?: T;
   id?: T;
   blockName?: T;
 }
@@ -4055,9 +4057,9 @@ export interface FormEmbedBlockSelect<T extends boolean = true> {
  * via the `definition` "GalleryBlock_select".
  */
 export interface GalleryBlockSelect<T extends boolean = true> {
-  gallery?: T;
   layout?: T;
   columns?: T;
+  gallery?: T;
   description?: T;
   id?: T;
   blockName?: T;
@@ -4067,9 +4069,9 @@ export interface GalleryBlockSelect<T extends boolean = true> {
  * via the `definition` "GenericEmbedBlock_select".
  */
 export interface GenericEmbedBlockSelect<T extends boolean = true> {
-  html?: T;
   backgroundColor?: T;
   alignContent?: T;
+  html?: T;
   id?: T;
   blockName?: T;
 }
@@ -4078,9 +4080,9 @@ export interface GenericEmbedBlockSelect<T extends boolean = true> {
  * via the `definition` "HeaderBlock_select".
  */
 export interface HeaderBlockSelect<T extends boolean = true> {
-  richText?: T;
   backgroundColor?: T;
   fullWidthColor?: T;
+  richText?: T;
   id?: T;
   blockName?: T;
 }
@@ -4114,8 +4116,8 @@ export interface ImageLinkGridBlockSelect<T extends boolean = true> {
 export interface ImageTextBlockSelect<T extends boolean = true> {
   backgroundColor?: T;
   imageLayout?: T;
-  image?: T;
   textWrap?: T;
+  image?: T;
   richText?: T;
   id?: T;
   blockName?: T;
@@ -4125,8 +4127,8 @@ export interface ImageTextBlockSelect<T extends boolean = true> {
  * via the `definition` "LinkPreviewBlock_select".
  */
 export interface LinkPreviewBlockSelect<T extends boolean = true> {
-  header?: T;
   backgroundColor?: T;
+  header?: T;
   cards?:
     | T
     | {
@@ -4153,12 +4155,12 @@ export interface LinkPreviewBlockSelect<T extends boolean = true> {
  * via the `definition` "MediaBlock_select".
  */
 export interface MediaBlockSelect<T extends boolean = true> {
+  backgroundColor?: T;
+  alignContent?: T;
   source?: T;
   media?: T;
   sharedMedia?: T;
   caption?: T;
-  backgroundColor?: T;
-  alignContent?: T;
   imageSize?: T;
   id?: T;
   blockName?: T;
@@ -4242,9 +4244,9 @@ export interface TeamBlockSelect<T extends boolean = true> {
  * via the `definition` "VideoEmbedBlock_select".
  */
 export interface VideoEmbedBlockSelect<T extends boolean = true> {
-  html?: T;
   backgroundColor?: T;
   alignContent?: T;
+  html?: T;
   id?: T;
   blockName?: T;
 }

@@ -1,3 +1,4 @@
+import { layoutField } from '@/fields/layout'
 import { getTenantFilter } from '@/utilities/collectionFilters'
 import type { Block } from 'payload'
 
@@ -10,6 +11,34 @@ export const GalleryBlock: Block = {
     plural: 'Media Galleries',
   },
   fields: [
+    layoutField([
+      {
+        type: 'row',
+        fields: [
+          {
+            name: 'layout',
+            type: 'select',
+            required: true,
+            defaultValue: 'grid',
+            options: [
+              { label: 'Grid', value: 'grid' },
+              { label: 'Masonry', value: 'masonry' },
+            ],
+          },
+          {
+            name: 'columns',
+            type: 'select',
+            required: true,
+            defaultValue: '4',
+            options: [
+              { label: '2', value: '2' },
+              { label: '3', value: '3' },
+              { label: '4', value: '4' },
+            ],
+          },
+        ],
+      },
+    ]),
     {
       name: 'gallery',
       type: 'relationship',
@@ -17,32 +46,6 @@ export const GalleryBlock: Block = {
       hasMany: false,
       required: true,
       filterOptions: getTenantFilter,
-    },
-    {
-      type: 'row',
-      fields: [
-        {
-          name: 'layout',
-          type: 'select',
-          required: true,
-          defaultValue: 'grid',
-          options: [
-            { label: 'Grid', value: 'grid' },
-            { label: 'Masonry', value: 'masonry' },
-          ],
-        },
-        {
-          name: 'columns',
-          type: 'select',
-          required: true,
-          defaultValue: '4',
-          options: [
-            { label: '2', value: '2' },
-            { label: '3', value: '3' },
-            { label: '4', value: '4' },
-          ],
-        },
-      ],
     },
     {
       name: 'description',
