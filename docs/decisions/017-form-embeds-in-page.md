@@ -6,7 +6,7 @@ Status: accepted
 
 ## Context
 
-The three embed blocks (`genericEmbed`, `videoEmbed`, `formEmbed`) all rendered tenant-authored HTML inside a sandboxed iframe via `EmbedFrame`. When the snippet contains a `<script>`, `EmbedFrame` builds the document as a `blob:` URL, because Chromium will not re-execute `srcdoc` scripts after an SPA navigation.
+The three embed blocks (`genericEmbed`, `videoEmbed`, `formEmbed`) all rendered tenant-authored HTML inside a sandboxed iframe via `EmbedFrame`. When the snippet contains a `<script>`, `EmbedFrame` builds the document as a `blob:` URL in Chromium, because Chromium did not re-execute `srcdoc` scripts after an SPA navigation (#816). Other browsers get `srcdoc`, because DuckDuckGo on iOS leaves a `blob:` frame blank.
 
 NWAC's Donate & Membership page embeds the GoFundMe Pro (Classy) checkout SDK. Clicking **Donate** did nothing. The SDK's `modal.open()` calls `nav.setClassyParams()` → `history.pushState()` before it publishes its open event, and the push throws:
 
