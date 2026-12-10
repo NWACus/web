@@ -28,7 +28,7 @@ export const EventsFilters = ({
 }) => {
   return (
     <>
-      <SearchFilter placeholder="Search events" className="py-3" />
+      <SearchFilter placeholder="Search events" className="pb-3" />
       {/* Remounted on a date change, so dates picked in the map view's bar show here too. */}
       <DateRangeFilter
         key={`${startDate}|${endDate}`}

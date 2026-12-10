@@ -43,7 +43,6 @@ function ViewButtons({ view, onChange }: { view: View; onChange: (view: View) =>
     <ToggleGroup
       type="single"
       variant="outline"
-      size="sm"
       value={view}
       aria-label="Show events as"
       onValueChange={(value) => {

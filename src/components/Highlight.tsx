@@ -7,7 +7,7 @@ export const Highlight = ({ text, query }: { text: string; query?: string | null
     <>
       {highlightSegments(text, query).map((segment, i) =>
         segment.match ? (
-          <mark key={i} className="rounded-sm bg-yellow-100 text-inherit">
+          <mark key={i} className="rounded-sm bg-zinc-200 text-foreground">
             {segment.text}
           </mark>
         ) : (

@@ -29,7 +29,7 @@ export const CoursesFilters = ({
 }) => {
   return (
     <>
-      <SearchFilter placeholder="Search courses" className="py-3" />
+      <SearchFilter placeholder="Search courses" className="pb-3" />
       <DateRangeFilter
         startDate={startDate}
         endDate={endDate}

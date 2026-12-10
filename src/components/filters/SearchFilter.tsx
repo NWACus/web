@@ -2,7 +2,6 @@
 
 import { Input } from '@/components/ui/input'
 import { SEARCH_PARAM, SEARCH_QUERY_MAX_LENGTH } from '@/constants/search'
-import { cn } from '@/utilities/ui'
 import { Search, X } from 'lucide-react'
 import { parseAsString, useQueryState } from 'nuqs'
 import { useEffect, useRef, useState } from 'react'
@@ -64,31 +63,34 @@ export const SearchFilter = ({
   }
 
   return (
-    <div role="search" className={cn('relative', className)}>
-      <Search
-        className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
-        aria-hidden="true"
-      />
-      <Input
-        ref={inputRef}
-        type="search"
-        value={query}
-        onChange={(event) => search(event.target.value)}
-        placeholder={placeholder}
-        aria-label={placeholder}
-        maxLength={SEARCH_QUERY_MAX_LENGTH}
-        className="pl-9 pr-9 [&::-webkit-search-cancel-button]:hidden"
-      />
-      {query && (
-        <button
-          type="button"
-          className="absolute right-1 top-1/2 -translate-y-1/2 p-2 text-muted-foreground hover:text-foreground"
-          onClick={clear}
-        >
-          <X className="h-4 w-4" aria-hidden="true" />
-          <span className="sr-only">Clear search</span>
-        </button>
-      )}
+    <div role="search" className={className}>
+      {/* Wraps only the input, so the icons center on it whatever padding the caller adds */}
+      <div className="relative">
+        <Search
+          className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+          aria-hidden="true"
+        />
+        <Input
+          ref={inputRef}
+          type="search"
+          value={query}
+          onChange={(event) => search(event.target.value)}
+          placeholder={placeholder}
+          aria-label={placeholder}
+          maxLength={SEARCH_QUERY_MAX_LENGTH}
+          className="pl-9 pr-9 [&::-webkit-search-cancel-button]:hidden"
+        />
+        {query && (
+          <button
+            type="button"
+            className="absolute right-1 top-1/2 -translate-y-1/2 p-2 text-muted-foreground hover:text-foreground"
+            onClick={clear}
+          >
+            <X className="h-4 w-4" aria-hidden="true" />
+            <span className="sr-only">Clear search</span>
+          </button>
+        )}
+      </div>
     </div>
   )
 }

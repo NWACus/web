@@ -166,7 +166,6 @@ function SortTrigger({ origin, floating }: { origin: NearOrigin | null; floating
     <PopoverTrigger asChild>
       <Button
         variant="outline"
-        size="sm"
         className={cn('min-w-0 gap-2', ICON_SIZE, floating && FLOATING_BUTTON)}
       >
         <Icon />

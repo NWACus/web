@@ -125,9 +125,9 @@ export default async function Page({ params, searchParams }: Args) {
           </div>
 
           <EventsFiltersColumn>
-            {/* Stays in view as the page scrolls; the offsets center the first heading on the List/Map
+            {/* Stays in view as the page scrolls; the offsets center the search box on the List/Map
                 buttons. Filters taller than the window scroll on their own. */}
-            <div className="-mt-1.5 sticky top-2.5 max-h-[calc(100dvh-1.25rem)] overflow-y-auto -mx-1 px-1">
+            <div className="-mt-0.5 sticky top-2.5 max-h-[calc(100dvh-1.25rem)] overflow-y-auto -mx-1 px-1">
               <EventsFilters
                 startDate={startDate}
                 endDate={endDate}
