@@ -91,9 +91,10 @@ function EventWhere({
 }
 
 function EventCalendarAction({ event, eventUrl }: { event: Event; eventUrl: string }) {
-  if (!event.slug || !event.startDate || new Date(event.startDate) < new Date()) return null
+  if (!event.slug) return null
   return (
     <AddToCalendar
+      hideAfter={event.startDate}
       entry={eventToCalendarEntry(event)}
       icsHref={`${eventUrl}/event.ics`}
       kind="event"

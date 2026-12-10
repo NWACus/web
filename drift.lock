@@ -28,7 +28,7 @@ sig = "9af7916a93a6f2e5"
 [[bindings]]
 doc = "CLAUDE.md"
 target = "docs/decisions/011-incremental-static-regeneration.md"
-sig = "294b5b21d6bef805"
+sig = "6e83e7b6927031c9"
 
 [[bindings]]
 doc = "CLAUDE.md"
@@ -58,7 +58,7 @@ sig = "592eed5d59dd9856"
 [[bindings]]
 doc = "CLAUDE.md"
 target = "docs/events-and-courses.md"
-sig = "6368535bda19f2ac"
+sig = "b32638b10d6b74f8"
 
 [[bindings]]
 doc = "CLAUDE.md"
@@ -78,7 +78,7 @@ sig = "d9ee416f159571ab"
 [[bindings]]
 doc = "CLAUDE.md"
 target = "docs/revalidation.md"
-sig = "cfcbf0c95ea9dd59"
+sig = "87a3dead5d96f8ee"
 
 [[bindings]]
 doc = "CLAUDE.md"
@@ -133,7 +133,7 @@ sig = "75c2b5ba3463fd29"
 [[bindings]]
 doc = "docs/a3-embeds.md"
 target = "src/components/CoursePreviewSmallRow.tsx"
-sig = "d2ea4165f298ed11"
+sig = "427b676771be1782"
 
 [[bindings]]
 doc = "docs/a3-embeds.md"
@@ -1048,7 +1048,7 @@ sig = "0e75a2cb2892ef7b"
 [[bindings]]
 doc = "docs/decisions/011-incremental-static-regeneration.md"
 target = "src/app/(frontend)/[center]/events/[slug]/page.tsx"
-sig = "9c0dc78faddd1800"
+sig = "f271d28ac2835a55"
 
 [[bindings]]
 doc = "docs/decisions/011-incremental-static-regeneration.md"
@@ -1788,7 +1788,7 @@ sig = "f6a234fa14253fbe"
 [[bindings]]
 doc = "docs/events-and-courses.md"
 target = "src/app/(frontend)/[center]/events/[slug]/page.tsx"
-sig = "9c0dc78faddd1800"
+sig = "f271d28ac2835a55"
 
 [[bindings]]
 doc = "docs/events-and-courses.md"
@@ -1853,12 +1853,12 @@ sig = "94e4ae6312ce47e0"
 [[bindings]]
 doc = "docs/events-and-courses.md"
 target = "src/components/AddToCalendar/index.tsx"
-sig = "48d46da1c24b957f"
+sig = "30f2580e62460bcc"
 
 [[bindings]]
 doc = "docs/events-and-courses.md"
 target = "src/components/CoursePreviewSmallRow.tsx"
-sig = "d2ea4165f298ed11"
+sig = "427b676771be1782"
 
 [[bindings]]
 doc = "docs/events-and-courses.md"
@@ -1878,12 +1878,12 @@ sig = "54f0f5eb34c041da"
 [[bindings]]
 doc = "docs/events-and-courses.md"
 target = "src/components/EventPreview/index.tsx"
-sig = "75679af25b42d100"
+sig = "26e0151677b1dd9f"
 
 [[bindings]]
 doc = "docs/events-and-courses.md"
 target = "src/components/EventPreviewSmallRow.tsx"
-sig = "305c615fb960c802"
+sig = "eb0bf7d096d0b6af"
 
 [[bindings]]
 doc = "docs/events-and-courses.md"
@@ -2117,6 +2117,11 @@ sig = "c0d4ee860e7f1502"
 
 [[bindings]]
 doc = "docs/events-and-courses.md"
+target = "src/utilities/useHasPassed.ts"
+sig = "305528c1ad128def"
+
+[[bindings]]
+doc = "docs/events-and-courses.md"
 target = "src/utilities/useSpinDelay.ts"
 sig = "20ad24c8de26e977"
 
@@ -2328,7 +2333,7 @@ sig = "0e75a2cb2892ef7b"
 [[bindings]]
 doc = "docs/revalidation.md"
 target = "src/app/(frontend)/[center]/events/[slug]/page.tsx"
-sig = "9c0dc78faddd1800"
+sig = "f271d28ac2835a55"
 
 [[bindings]]
 doc = "docs/revalidation.md"
@@ -2499,6 +2504,11 @@ sig = "b486cf5a246d42a4"
 doc = "docs/revalidation.md"
 target = "src/utilities/useEventTiming.ts"
 sig = "9b30444f6fb7d9b8"
+
+[[bindings]]
+doc = "docs/revalidation.md"
+target = "src/utilities/useHasPassed.ts"
+sig = "305528c1ad128def"
 
 [[bindings]]
 doc = "docs/shared-content.md"

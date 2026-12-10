@@ -13,10 +13,13 @@ import type { CalendarEntry } from '@/utilities/calendar/calendarEntry'
 import { googleCalendarUrl } from '@/utilities/calendar/googleCalendarUrl'
 import { cn } from '@/utilities/ui'
 import { useAnalytics } from '@/utilities/useAnalytics'
+import { useHasPassed } from '@/utilities/useHasPassed'
 
 type CalendarTarget = 'google' | 'ics'
 
 type AddToCalendarProps = {
+  /** Hidden from this time on, by the reader's clock, so a cached page drops it once the item starts */
+  hideAfter: string | null | undefined
   entry: CalendarEntry
   /** Site-relative URL of the .ics route */
   icsHref: string
@@ -28,14 +31,20 @@ type AddToCalendarProps = {
 }
 
 /** A link-styled menu trigger meant to sit beside an item's date. */
-export const AddToCalendar = ({
+export const AddToCalendar = ({ hideAfter, ...menuProps }: AddToCalendarProps) => {
+  const hasPassed = useHasPassed(hideAfter)
+  if (!hideAfter || hasPassed) return null
+  return <AddToCalendarMenu {...menuProps} />
+}
+
+const AddToCalendarMenu = ({
   entry,
   icsHref,
   kind,
   placement,
   openInNewTab = false,
   className,
-}: AddToCalendarProps) => {
+}: Omit<AddToCalendarProps, 'hideAfter'>) => {
   const { capture } = useAnalytics()
   const track = (calendar: CalendarTarget) =>
     capture('add_to_calendar', { calendar, kind, placement })
