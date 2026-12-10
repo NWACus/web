@@ -67,8 +67,10 @@ export const CoursePreviewSmallRow = (props: {
   const hasExternalUrl = !!courseUrl
   const isExpandable = !hasExternalUrl && (description || registrationDeadline)
 
-  const content = (
-    <article className={cn('flex flex-col gap-1', className)}>
+  // When there's a course URL, the title link stretches over the whole row, so other
+  // controls in the row can sit beside it instead of nesting inside a link.
+  return (
+    <article className={cn('group relative flex flex-col gap-1', className)}>
       <div className="flex items-start justify-between gap-2">
         <div className="flex flex-col gap-1 flex-1">
           {courseTypeDisplay && (
@@ -81,7 +83,18 @@ export const CoursePreviewSmallRow = (props: {
               titleClassName,
             )}
           >
-            <Highlight text={title} query={highlight} />
+            {hasExternalUrl ? (
+              <Link
+                href={courseUrl}
+                className="after:absolute after:inset-0"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <Highlight text={title} query={highlight} />
+              </Link>
+            ) : (
+              <Highlight text={title} query={highlight} />
+            )}
           </h3>
           {providerName && (
             <p className="text-sm text-muted-foreground">
@@ -148,19 +161,4 @@ export const CoursePreviewSmallRow = (props: {
       )}
     </article>
   )
-
-  if (hasExternalUrl) {
-    return (
-      <Link
-        href={courseUrl}
-        className={cn('group block', className)}
-        target="_blank"
-        rel="noopener noreferrer"
-      >
-        {content}
-      </Link>
-    )
-  }
-
-  return <div className={className}>{content}</div>
 }

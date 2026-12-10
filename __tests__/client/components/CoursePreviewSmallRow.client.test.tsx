@@ -1,5 +1,5 @@
 import '@testing-library/jest-dom'
-import { fireEvent, render, screen, within } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 
 jest.mock('next/link', () => ({
   __esModule: true,
@@ -75,9 +75,12 @@ describe('CoursePreviewSmallRow subtitle', () => {
     }
     render(<CoursePreviewSmallRow doc={doc} />)
 
-    const link = screen.getByRole('link')
-    const subtitle = within(link).getByText('3-day comprehensive avalanche course')
-    expect(subtitle).toBeInTheDocument()
+    // The title link stretches over the row, so the subtitle sits beside it rather than inside it
+    const link = screen.getByRole('link', { name: 'AIARE Recreational Level 1' })
+    expect(link).toHaveAttribute('href', 'https://example.com/register')
+    const subtitle = screen.getByText('3-day comprehensive avalanche course')
+    expect(link.closest('article')).toContainElement(subtitle)
+    expect(link.compareDocumentPosition(subtitle) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
   })
 
   it('does not render an empty gap when no subtitle is provided', () => {

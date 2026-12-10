@@ -48,14 +48,11 @@ export const EventPreviewSmallRow = (props: { className?: string; doc?: Event })
 
   const locationText = getLocationText()
 
+  // The title link stretches over the whole row, so other controls in the row can sit
+  // beside it instead of nesting inside a link.
   return (
-    <Link
-      href={eventUrl}
-      className={cn('group', className)}
-      target={isExternal ? '_blank' : undefined}
-      rel={isExternal ? 'noopener noreferrer' : undefined}
-    >
-      <article className={cn('flex gap-3', className)}>
+    <div className={cn('group', className)}>
+      <article className={cn('relative flex gap-3', className)}>
         <div className="flex-shrink-0 overflow-hidden">
           {thumbnailImage && typeof thumbnailImage !== 'number' ? (
             <ImageMedia
@@ -74,7 +71,16 @@ export const EventPreviewSmallRow = (props: { className?: string; doc?: Event })
           {eventTypeDisplay && (
             <div className="text-xs text-muted-foreground">{eventTypeDisplay}</div>
           )}
-          <h3 className="text-lg leading-tight group-hover:underline">{title}</h3>
+          <h3 className="text-lg leading-tight group-hover:underline">
+            <Link
+              href={eventUrl}
+              className="after:absolute after:inset-0"
+              target={isExternal ? '_blank' : undefined}
+              rel={isExternal ? 'noopener noreferrer' : undefined}
+            >
+              {title}
+            </Link>
+          </h3>
           <div className="flex flex-col">
             {startDate && (
               <div className="flex items-start flex-wrap gap-0.5 text-sm text-muted-foreground">
@@ -102,6 +108,6 @@ export const EventPreviewSmallRow = (props: { className?: string; doc?: Event })
           </div>
         </div>
       </article>
-    </Link>
+    </div>
   )
 }
