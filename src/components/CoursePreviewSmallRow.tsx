@@ -10,6 +10,7 @@ import { StartAndEndDateDisplay } from '@/components/StartAndEndDateDisplay'
 import { courseTypesData } from '@/constants/courseTypes'
 import { courseToCalendarEntry } from '@/utilities/calendar/calendarEntry'
 import { formatDateTime } from '@/utilities/formatDateTime'
+import { useHasPassed } from '@/utilities/useHasPassed'
 import { ChevronDown, ChevronUp, MapPin } from 'lucide-react'
 import { AddToCalendar } from './AddToCalendar'
 import { Badge } from './ui/badge'
@@ -21,6 +22,8 @@ export const CoursePreviewSmallRow = (props: {
 }) => {
   const { className, titleClassName, doc } = props
   const [isExpanded, setIsExpanded] = useState(false)
+  // Past once it ends (or starts, with no end date), by the reader's clock after hydration
+  const isPastCourse = useHasPassed(doc?.endDate ?? doc?.startDate)
 
   if (!doc) return null
 
@@ -38,11 +41,6 @@ export const CoursePreviewSmallRow = (props: {
     registrationDeadline_tz,
     provider,
   } = doc
-
-  // Check if course is past based on endDate (or startDate if no endDate)
-  const isPastCourse = endDate
-    ? new Date(endDate) < new Date()
-    : startDate && new Date(startDate) < new Date()
 
   const courseTypeDisplay = courseType
     ? courseTypesData.find((ct) => ct.value === courseType)?.label
@@ -103,16 +101,15 @@ export const CoursePreviewSmallRow = (props: {
                 endDate={endDate}
                 showTime={false}
               />
-              {!isPastCourse && (
-                <AddToCalendar
-                  entry={courseToCalendarEntry(doc)}
-                  icsHref={`/api/courses/${doc.id}/course.ics`}
-                  kind="course"
-                  placement="row"
-                  openInNewTab
-                  className="relative z-10"
-                />
-              )}
+              <AddToCalendar
+                hideAfter={endDate ?? startDate}
+                entry={courseToCalendarEntry(doc)}
+                icsHref={`/api/courses/${doc.id}/course.ics`}
+                kind="course"
+                placement="row"
+                openInNewTab
+                className="relative z-10"
+              />
             </div>
           )}
           {locationText && (

@@ -76,8 +76,6 @@ export default async function Event({ params: paramsPromise }: Args) {
     redirect(event.externalEventUrl)
   }
 
-  const isPastEvent = !!event.startDate && new Date(event.startDate) < new Date()
-
   return (
     <>
       <Breadcrumbs center={center} path={url} title={event.title} />
@@ -109,15 +107,13 @@ export default async function Event({ params: paramsPromise }: Args) {
                 skillLevel={event.skillLevel}
                 showLabels={true}
                 dateAction={
-                  event.startDate &&
-                  !isPastEvent && (
-                    <AddToCalendar
-                      entry={eventToCalendarEntry(event)}
-                      icsHref={`${url}/event.ics`}
-                      kind="event"
-                      placement="detail"
-                    />
-                  )
+                  <AddToCalendar
+                    hideAfter={event.startDate}
+                    entry={eventToCalendarEntry(event)}
+                    icsHref={`${url}/event.ics`}
+                    kind="event"
+                    placement="detail"
+                  />
                 }
                 className="columns-1 sm:columns-2"
                 itemsClassName="break-inside-avoid mb-4"

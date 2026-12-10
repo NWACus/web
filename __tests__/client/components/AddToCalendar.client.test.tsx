@@ -1,5 +1,8 @@
 import '@testing-library/jest-dom'
 import { act, fireEvent, render, screen } from '@testing-library/react'
+import type { ReactElement } from 'react'
+import { hydrateRoot } from 'react-dom/client'
+import { renderToString } from 'react-dom/server'
 
 const mockCapture = jest.fn()
 jest.mock('../../../src/utilities/useAnalytics', () => ({
@@ -26,6 +29,7 @@ jest.mock('next/link', () => ({
 import { CoursePreviewSmallRow } from '@/components/CoursePreviewSmallRow'
 import { EventPreviewSmallRow } from '@/components/EventPreviewSmallRow'
 import type { Course, Event } from '@/payload-types'
+import { RenderedAtProvider } from '@/providers/RenderedAtProvider'
 
 // jsdom has no PointerEvent, so fireEvent.pointerDown would drop pointerType
 class TestPointerEvent extends MouseEvent {
@@ -162,5 +166,63 @@ describe('AddToCalendar in a course row', () => {
     )
 
     expect(screen.queryByRole('button', { name: /^Add to calendar/ })).not.toBeInTheDocument()
+  })
+})
+
+describe("AddToCalendar on a cached page, by the reader's clock", () => {
+  const triggerName = /Add to calendar/
+
+  // Server-renders `tree`, then hydrates it with Date.now() at `readerNow`
+  const serveThenHydrate = async (tree: ReactElement, readerNow: number) => {
+    const container = document.createElement('div')
+    container.innerHTML = renderToString(tree)
+    const serverHtml = container.innerHTML
+
+    jest.spyOn(Date, 'now').mockReturnValue(readerNow)
+    const onRecoverableError = jest.fn()
+    await act(async () => {
+      hydrateRoot(container, tree, { onRecoverableError })
+    })
+    return { container, serverHtml, onRecoverableError }
+  }
+
+  afterEach(() => jest.restoreAllMocks())
+
+  it('drops the menu from an event row built before the event started', async () => {
+    const startDate = daysFromNow(1)
+    const builtAt = Date.now()
+    const tree = (
+      <RenderedAtProvider renderedAt={builtAt}>
+        <EventPreviewSmallRow doc={{ ...upcomingEvent, startDate }} />
+      </RenderedAtProvider>
+    )
+
+    const { container, serverHtml, onRecoverableError } = await serveThenHydrate(
+      tree,
+      builtAt + 2 * DAY_MS,
+    )
+
+    expect(serverHtml).toMatch(triggerName)
+    expect(onRecoverableError).not.toHaveBeenCalled()
+    expect(container.textContent).not.toMatch(triggerName)
+    expect(container).toHaveTextContent('Past Event')
+  })
+
+  it('hydrates a course row that ended since the server rendered it without a mismatch', async () => {
+    const endDate = daysFromNow(1)
+    const tree = (
+      <CoursePreviewSmallRow doc={{ ...upcomingCourse, startDate: daysFromNow(-1), endDate }} />
+    )
+
+    const { container, serverHtml, onRecoverableError } = await serveThenHydrate(
+      tree,
+      Date.now() + 2 * DAY_MS,
+    )
+
+    expect(serverHtml).toMatch(triggerName)
+    expect(serverHtml).not.toMatch('Past Course')
+    expect(onRecoverableError).not.toHaveBeenCalled()
+    expect(container.textContent).not.toMatch(triggerName)
+    expect(container).toHaveTextContent('Past Course')
   })
 })

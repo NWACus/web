@@ -227,7 +227,7 @@ The window is stale-while-revalidate: the first request after it still gets the 
 
 #### Reading the clock in a client component
 
-A date that has to be prompt is read in the browser. `[center]/layout.tsx` wraps the page in `RenderedAtProvider` with the server's clock at render, and `useNow` returns that until the component mounts and the reader's clock after. The cached HTML is right as built, hydration matches it, and the browser then corrects it. `useEventTiming` (event started, registration closed) and the blog list's relative dates use it.
+A date that has to be prompt is read in the browser. `[center]/layout.tsx` wraps the page in `RenderedAtProvider` with the server's clock at render, and `useNow` returns that until the component mounts and the reader's clock after. The cached HTML is right as built, hydration matches it, and the browser then corrects it. `useEventTiming` (event started, registration closed), `useHasPassed` (the "Add to calendar" menu and the course row's Past Course badge) and the blog list's relative dates use it.
 
 Never call `Date.now()` or `new Date()` while rendering a client component on these routes. The HTML can be a day old, so the two renders disagree and React discards the server's markup.
 

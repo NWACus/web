@@ -93,8 +93,9 @@ export const EventPreviewSmallRow = (props: { className?: string; doc?: Event })
               />
             </div>
           )}
-          {!isPastEvent && slug && (
+          {slug && (
             <AddToCalendar
+              hideAfter={startDate}
               entry={eventToCalendarEntry(doc)}
               icsHref={`/events/${slug}/event.ics`}
               kind="event"
