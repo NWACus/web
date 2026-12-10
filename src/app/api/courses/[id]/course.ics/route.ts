@@ -9,6 +9,7 @@ type Args = { params: Promise<{ id: string }> }
 
 export async function GET(request: Request, { params }: Args) {
   const { id } = await params
+  // Digits only: course ids are integers, so anything else is a 404 before querying
   if (!/^\d+$/.test(id)) return new Response('Not found', { status: 404 })
 
   const payload = await getPayload({ config: configPromise })
