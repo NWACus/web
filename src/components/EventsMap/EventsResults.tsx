@@ -1,6 +1,7 @@
 'use client'
 
 import { EventsList } from '@/components/EventsList'
+import { SearchResultsSummary } from '@/components/filters/SearchResultsSummary'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import type { Event } from '@/payload-types'
 import { cn } from '@/utilities/ui'
@@ -42,7 +43,6 @@ function ViewButtons({ view, onChange }: { view: View; onChange: (view: View) =>
     <ToggleGroup
       type="single"
       variant="outline"
-      size="sm"
       value={view}
       aria-label="Show events as"
       onValueChange={(value) => {
@@ -204,6 +204,7 @@ export function EventsResults({ center, filterMenus, ...listProps }: EventsResul
 
       {/* The list stays mounted under the map so it keeps tracking filter changes. */}
       <div className={view === 'map' ? 'hidden' : undefined}>
+        <SearchResultsSummary docLabel="events" docLabelSingular="event" className="mb-6" />
         <EventsList center={center} {...listProps} />
       </div>
       {view === 'map' && (

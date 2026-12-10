@@ -82,7 +82,6 @@ function MenuButton({
     // Active, it matches the sidebar's selected date button rather than the center's accent color.
     <Button
       variant={active ? 'default' : 'outline'}
-      size="sm"
       className={cn('gap-1.5 [&_svg]:size-4', active && 'border border-primary')}
       {...props}
     >
