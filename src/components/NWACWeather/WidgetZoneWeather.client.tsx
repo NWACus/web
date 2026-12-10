@@ -46,7 +46,8 @@ function shadowMount(place: (host: HTMLElement) => void): HTMLElement {
   place(host)
   const root = host.attachShadow({ mode: 'open' })
   document.head.querySelectorAll('link[rel="stylesheet"], style').forEach((sheet) => {
-    if (sheet instanceof HTMLLinkElement && new URL(sheet.href).origin !== location.origin) return
+    // Not `new URL(href)`: it throws on a link a browser extension added without an address.
+    if (sheet instanceof HTMLLinkElement && !sheet.href.startsWith(`${location.origin}/`)) return
     root.append(sheet.cloneNode(true))
   })
   const mount = document.createElement('div')
