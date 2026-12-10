@@ -69,23 +69,17 @@ export const CoursePreviewSmallRow = (props: {
   // When there's a course URL, the title link stretches over the whole row, so other
   // controls in the row can sit beside it instead of nesting inside a link.
   return (
-    <article className={cn('group relative flex flex-col gap-1', className)}>
+    <article className={cn('relative flex flex-col gap-1', className)}>
       <div className="flex items-start justify-between gap-2">
         <div className="flex flex-col gap-1 flex-1">
           {courseTypeDisplay && (
             <div className="text-xs text-muted-foreground">{courseTypeDisplay}</div>
           )}
-          <h3
-            className={cn(
-              'text-lg leading-tight',
-              hasExternalUrl && 'group-hover:underline',
-              titleClassName,
-            )}
-          >
+          <h3 className={cn('text-lg leading-tight', titleClassName)}>
             {hasExternalUrl ? (
               <Link
                 href={courseUrl}
-                className="after:absolute after:inset-0"
+                className="hover:underline after:absolute after:inset-0"
                 target="_blank"
                 rel="noopener noreferrer"
               >

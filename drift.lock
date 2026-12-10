@@ -133,7 +133,7 @@ sig = "75c2b5ba3463fd29"
 [[bindings]]
 doc = "docs/a3-embeds.md"
 target = "src/components/CoursePreviewSmallRow.tsx"
-sig = "8df7712ff1639054"
+sig = "81752f317e6753b3"
 
 [[bindings]]
 doc = "docs/a3-embeds.md"
@@ -1848,12 +1848,12 @@ sig = "94e4ae6312ce47e0"
 [[bindings]]
 doc = "docs/events-and-courses.md"
 target = "src/components/AddToCalendar/index.tsx"
-sig = "bceb54b937f232dd"
+sig = "48d46da1c24b957f"
 
 [[bindings]]
 doc = "docs/events-and-courses.md"
 target = "src/components/CoursePreviewSmallRow.tsx"
-sig = "8df7712ff1639054"
+sig = "81752f317e6753b3"
 
 [[bindings]]
 doc = "docs/events-and-courses.md"
@@ -1863,7 +1863,7 @@ sig = "1bfed27cab59a7e8"
 [[bindings]]
 doc = "docs/events-and-courses.md"
 target = "src/components/EventPreviewSmallRow.tsx"
-sig = "38d56f8c9a95dfc2"
+sig = "6380771e29e5c901"
 
 [[bindings]]
 doc = "docs/events-and-courses.md"
@@ -2008,12 +2008,12 @@ sig = "cbed357de2b735d8"
 [[bindings]]
 doc = "docs/events-and-courses.md"
 target = "src/utilities/calendar/buildIcs.ts"
-sig = "ec150aef93e0d2c9"
+sig = "173c3a9d22ef9dee"
 
 [[bindings]]
 doc = "docs/events-and-courses.md"
 target = "src/utilities/calendar/calendarEntry.ts"
-sig = "835f165ea1b02330"
+sig = "54068317ef6bc968"
 
 [[bindings]]
 doc = "docs/events-and-courses.md"
