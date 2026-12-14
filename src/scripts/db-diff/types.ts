@@ -70,3 +70,35 @@ export type DbDiffReport = {
   newForeignKeyViolations: string[]
   failures: (SnapshotError & { snapshot: 'before' | 'after' })[]
 }
+
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value)
+
+const hasArrays = (value: Record<string, unknown>, keys: string[]) =>
+  keys.every((key) => Array.isArray(value[key]))
+
+/** A shape check for a saved snapshot, so a stale or foreign file fails loudly instead of diffing as empty. */
+export function isDbSnapshot(value: unknown): value is DbSnapshot {
+  return (
+    isRecord(value) &&
+    isRecord(value.tables) &&
+    hasArrays(value, ['pendingMigrations', 'schemaObjects', 'errors'])
+  )
+}
+
+export function isDbDiffReport(value: unknown): value is DbDiffReport {
+  return (
+    isRecord(value) &&
+    hasArrays(value, [
+      'migrations',
+      'addedTables',
+      'droppedTables',
+      'addedObjects',
+      'droppedObjects',
+      'alteredObjects',
+      'tables',
+      'newForeignKeyViolations',
+      'failures',
+    ])
+  )
+}

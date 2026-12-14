@@ -15,7 +15,7 @@ import { diffSnapshots } from './diffSnapshots'
 import { EXPECTATIONS_DIR, expectationsFor, loadExpectations } from './expectations'
 import { findingsFor, formatReport, prComment, type PrCommentContent } from './formatReport'
 import { findPendingMigrations, takeSnapshot, toSnapshotError } from './snapshot'
-import type { DbDiffReport, DbSnapshot } from './types'
+import { isDbDiffReport, isDbSnapshot, type DbDiffReport } from './types'
 
 const MIGRATION_DIR = path.resolve(process.cwd(), 'src/migrations')
 
@@ -79,12 +79,10 @@ async function before(dir: string) {
   fs.writeFileSync(path.join(dir, 'before.json'), JSON.stringify(snapshot))
 }
 
-function readSnapshot(file: string): DbSnapshot {
-  return JSON.parse(fs.readFileSync(file, 'utf8'))
-}
-
-function readReport(file: string): DbDiffReport {
-  return JSON.parse(fs.readFileSync(file, 'utf8'))
+function readJson<T>(file: string, isValid: (value: unknown) => value is T): T {
+  const value: unknown = JSON.parse(fs.readFileSync(file, 'utf8'))
+  if (!isValid(value)) throw new Error(`${file} isn't a file db:diff wrote; re-run "before"`)
+  return value
 }
 
 async function after(dir: string) {
@@ -94,7 +92,7 @@ async function after(dir: string) {
     return
   }
   const snapshot = await timed('Snapshot taken', () => takeSnapshot(connect(), []))
-  const report = diffSnapshots(readSnapshot(beforeFile), snapshot)
+  const report = diffSnapshots(readJson(beforeFile, isDbSnapshot), snapshot)
   const expectations = loadExpectations(MIGRATION_DIR, report.migrations)
   const markdown = formatReport(report, { detailed, expectations })
   fs.writeFileSync(path.join(dir, 'report.json'), JSON.stringify(report, null, 2))
@@ -120,7 +118,7 @@ function pickMigration(report: DbDiffReport, migration?: string): string {
 
 /** Records what a run changed as the expectations of one pending migration, the newest by default. */
 async function recordExpectations(dir: string, migration?: string) {
-  const report = readReport(path.join(dir, 'report.json'))
+  const report = readJson(path.join(dir, 'report.json'), isDbDiffReport)
   const target = pickMigration(report, migration)
   const existing = loadExpectations(MIGRATION_DIR, [target])
   if (existing.errors.length) throw new Error(existing.errors.join('; '))

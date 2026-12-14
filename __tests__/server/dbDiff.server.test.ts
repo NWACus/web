@@ -11,7 +11,13 @@ import {
   type Expectations,
 } from '@/scripts/db-diff/expectations'
 import { findingsFor, formatReport, prComment } from '@/scripts/db-diff/formatReport'
-import type { ColumnInfo, DbSnapshot, TableSnapshot } from '@/scripts/db-diff/types'
+import {
+  isDbDiffReport,
+  isDbSnapshot,
+  type ColumnInfo,
+  type DbSnapshot,
+  type TableSnapshot,
+} from '@/scripts/db-diff/types'
 import fs from 'fs'
 import os from 'os'
 import path from 'path'
@@ -759,6 +765,26 @@ describe('expectations', () => {
       expect(() =>
         parseExpectations(file, fs.readFileSync(path.join(dir, file), 'utf8')),
       ).not.toThrow()
+    }
+  })
+})
+
+describe('saved file shape checks', () => {
+  const roundTrip = (value: unknown): unknown => JSON.parse(JSON.stringify(value))
+  const savedSnapshot = roundTrip(snapshot({ tables: { pages } }))
+  const savedReport = roundTrip(diffSnapshots(snapshot(), snapshot({ tables: { pages } })))
+
+  it('accepts the files db:diff writes', () => {
+    expect(isDbSnapshot(savedSnapshot)).toBe(true)
+    expect(isDbDiffReport(savedReport)).toBe(true)
+  })
+
+  it('rejects one in place of the other, and anything else', () => {
+    expect(isDbSnapshot(savedReport)).toBe(false)
+    expect(isDbDiffReport(savedSnapshot)).toBe(false)
+    for (const value of [null, [], 'snapshot', {}]) {
+      expect(isDbSnapshot(value)).toBe(false)
+      expect(isDbDiffReport(value)).toBe(false)
     }
   })
 })
