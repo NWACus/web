@@ -48,7 +48,7 @@ Potentially dangerous patterns it detects:
 
 It flags deleted or changed rows, dropped tables, columns, indexes or constraints, altered columns, new foreign key violations, and tables it couldn't read. Additions aren't flagged. `_rels`-style tables are matched by content, since `payload.update` re-inserts them with new ids; volatile tables (`payload_kv`, `payload_preferences*`, `payload_locked_documents*`, `users_sessions`) compare row counts only.
 
-Snapshots store hashes, not values. CI output is public, so it shows only names, kinds of change and row deltas; run it locally for row ids and errors.
+Snapshots store hashes, not values. CI output is public, so it shows only names, kinds of change and row deltas; run it locally for row ids, table sizes and errors.
 
 ### Running it locally
 

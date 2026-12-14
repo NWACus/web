@@ -141,7 +141,8 @@ function findings(report: DbDiffReport, expectations: Expectations): Finding[] {
       detail: message,
     })),
     ...report.droppedTables.map(({ table, rows: count }) => ({
-      summary: `\`${table}\`: table dropped (${rows(count)})`,
+      summary: `\`${table}\`: table dropped`,
+      detail: `had ${rows(count)}`,
       expected: isExpected({ field: 'dropped', table }),
     })),
     ...report.tables.flatMap((diff) => tableFindings(diff, expectations)),
@@ -193,10 +194,12 @@ function findingsSection(report: DbDiffReport, detailed: boolean, expectations: 
   ]
 }
 
-function schemaSection(report: DbDiffReport): string[] {
+function schemaSection(report: DbDiffReport, detailed: boolean): string[] {
   const code = (value: string) => `\`${value}\``
+  const addedTable = ({ table, rows: n }: { table: string; rows: number }) =>
+    detailed ? `${code(table)} (${rows(n)})` : code(table)
   const lines = [
-    ['Tables added', report.addedTables.map(({ table, rows: n }) => `${code(table)} (${rows(n)})`)],
+    ['Tables added', report.addedTables.map(addedTable)],
     [
       'Columns added',
       report.tables.flatMap((diff) => diff.addedColumns.map((c) => code(`${diff.table}.${c}`))),
@@ -278,7 +281,7 @@ export function formatReport(
     ['## Database diff across migrations'],
     [`Migrations pending before the run: ${migrations || 'none'}`],
     findingsSection(report, detailed, expectations),
-    schemaSection(report),
+    schemaSection(report, detailed),
     rowCountSection(report, detailed),
   ]
   return `${sections

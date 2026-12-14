@@ -177,7 +177,7 @@ describe('diffSnapshots', () => {
 
     expect(report.addedTables).toEqual([{ table: 'glossary_terms', rows: 1 }])
     expect(report.droppedTables).toEqual([{ table: 'pages', rows: 2 }])
-    expect(findingsFor(report)).toEqual(['`pages`: table dropped (2 rows)'])
+    expect(findingsFor(report)).toEqual(['`pages`: table dropped'])
   })
 
   it('compares only row counts for volatile tables', () => {
@@ -463,6 +463,22 @@ describe('formatReport', () => {
     expect(markdown).not.toContain('deleted ids')
     expect(markdown).not.toContain('Before')
     expect(markdown).not.toContain('secret detail')
+  })
+
+  it('shows the size of added and dropped tables only in detailed output', () => {
+    const report = diffSnapshots(
+      snapshot({ tables: { pages } }),
+      snapshot({ tables: { glossary_terms: table(['id'], { 1: ['h-1'] }) } }),
+    )
+
+    const publicMarkdown = formatReport(report, { detailed: false })
+    expect(publicMarkdown).toContain('- `pages`: table dropped\n')
+    expect(publicMarkdown).toContain('- Tables added: `glossary_terms`\n')
+    expect(publicMarkdown).not.toMatch(/\d rows?\b/)
+
+    const detailedMarkdown = formatReport(report, { detailed: true })
+    expect(detailedMarkdown).toContain('  - had 2 rows')
+    expect(detailedMarkdown).toContain('- Tables added: `glossary_terms` (1 row)')
   })
 })
 

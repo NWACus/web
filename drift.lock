@@ -68,7 +68,7 @@ sig = "93e588f55d89ff59"
 [[bindings]]
 doc = "CLAUDE.md"
 target = "docs/migration-safety.md"
-sig = "cbf9f7aafb17d6de"
+sig = "a672d52dd45b1f69"
 
 [[bindings]]
 doc = "CLAUDE.md"
@@ -1843,7 +1843,7 @@ sig = "b1e83d5e5172f0cc"
 [[bindings]]
 doc = "docs/migration-safety.md"
 target = "src/scripts/db-diff/formatReport.ts"
-sig = "1bc1434cb7014722"
+sig = "e654eee3f2bc2cae"
 
 [[bindings]]
 doc = "docs/migration-safety.md"
