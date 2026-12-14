@@ -11,7 +11,7 @@ The repo vendors 13 skills from mattpocock/skills (plus the skills they referenc
 - `prototype`
 - `tdd`, `diagnosing-bugs` (upstream's rename of `diagnose`), `improve-codebase-architecture`, `codebase-design` (the deep-module vocabulary `tdd` and `improve-codebase-architecture` load via the Skill tool)
 
-The rest of the mattpocock/skills set (`code-review`, `pr`, `research`, etc.) is installed globally by the owner (`~/.agents/skills`) and is intentionally not vendored here. Non-mattpocock skills (`payload` from payloadcms/skills, and the repo-local `draft-release-notes`) are unaffected by this split.
+The rest of the mattpocock/skills set (`code-review`, `pr`, `research`, etc.) is installed globally by the owner (`~/.agents/skills`) and is intentionally not vendored here. Non-mattpocock skills (`payload` from payloadcms/skills, and the repo-local `draft-release-notes` and `center-analytics-report`) are unaffected by this split.
 
 To re-install or update the vendored set, from the repo root:
 
