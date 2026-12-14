@@ -68,7 +68,7 @@ sig = "93e588f55d89ff59"
 [[bindings]]
 doc = "CLAUDE.md"
 target = "docs/migration-safety.md"
-sig = "c4ece11818ddbae8"
+sig = "047c7529199a3343"
 
 [[bindings]]
 doc = "CLAUDE.md"
@@ -1838,17 +1838,17 @@ sig = "f2b1fb7ca81b6dbc"
 [[bindings]]
 doc = "docs/migration-safety.md"
 target = "src/scripts/db-diff/expectations.ts"
-sig = "f8c0f297d10d9cf2"
+sig = "3c1c69721f39ccd7"
 
 [[bindings]]
 doc = "docs/migration-safety.md"
 target = "src/scripts/db-diff/formatReport.ts"
-sig = "898434cccfc70842"
+sig = "013eb56e1665fd4a"
 
 [[bindings]]
 doc = "docs/migration-safety.md"
 target = "src/scripts/db-diff/index.ts"
-sig = "03e0800a8ae827c0"
+sig = "23ed0b2e7d419181"
 
 [[bindings]]
 doc = "docs/migration-safety.md"

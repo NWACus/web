@@ -133,7 +133,7 @@ async function recordExpectations(dir: string, migration?: string) {
   console.log(`Wrote ${path.relative(process.cwd(), file)}`)
   for (const { table, rows } of skippedDeletions) {
     console.log(
-      `Not recorded: ${plural(rows, 'deleted row')} in \`${table}\`. If that's intended, add "deletedRows": { "max": ${rows} } under "${table}" by hand.`,
+      `Not recorded: ${plural(rows, 'deleted row')} in \`${table}\`. If that's intended, add "deletedRows": { "count": ${rows} } under "${table}" by hand.`,
     )
   }
 }

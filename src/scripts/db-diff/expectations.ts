@@ -19,7 +19,7 @@ type ObjectList = (typeof OBJECT_LISTS)[number]
 
 /**
  * One change to something that existed before the run, in the vocabulary of an expectations file.
- * `rows` is the number deleted in a report, and the declared maximum in an expectation.
+ * `rows` is the number deleted, in a report and in an expectation alike.
  */
 export type Change =
   | { field: 'dropped'; table: string }
@@ -37,7 +37,7 @@ const fileSchema = z
         z
           .object({
             dropped: z.literal(true).optional(),
-            deletedRows: z.object({ max: z.number().int().positive() }).strict().optional(),
+            deletedRows: z.object({ count: z.number().int().positive() }).strict().optional(),
             alteredColumns: names,
             changedColumns: names,
             droppedColumns: names,
@@ -72,7 +72,7 @@ export const changeKey = (change: Change) =>
 
 const DESCRIPTIONS: Record<Change['field'], (value: string) => string> = {
   dropped: () => 'table dropped',
-  deletedRows: (max) => `up to ${max} rows deleted`,
+  deletedRows: (count) => `rows deleted: ${count}`,
   alteredColumns: (column) => `column \`${column}\` altered`,
   changedColumns: (column) => `existing values changed in \`${column}\``,
   droppedColumns: (column) => `column \`${column}\` dropped`,
@@ -125,7 +125,7 @@ export function toChanges(file: ExpectationFile): Change[] {
     )
     if (expected.dropped) changes.unshift({ field: 'dropped', table })
     if (expected.deletedRows) {
-      changes.push({ field: 'deletedRows', table, rows: expected.deletedRows.max })
+      changes.push({ field: 'deletedRows', table, rows: expected.deletedRows.count })
     }
     return changes
   })
@@ -143,7 +143,7 @@ function addChange(file: ExpectationFile, change: Change) {
   const tables = (file.tables ??= {})
   const entry = (tables[change.table] ??= {})
   if ('value' in change) entry[change.field] = [...(entry[change.field] ?? []), change.value]
-  else if ('rows' in change) entry.deletedRows = { max: change.rows }
+  else if ('rows' in change) entry.deletedRows = { count: change.rows }
   else entry.dropped = true
 }
 
@@ -187,11 +187,8 @@ export function loadExpectations(migrationDir: string, migrations: string[]): Ex
   return expectations
 }
 
-/**
- * The most rows the pending migrations allow a table to lose, summed across their files, or
- * undefined if none declares deletions there.
- */
-export function deletionLimit(expectations: Expectations, table: string): number | undefined {
+/** The rows the pending migrations declare a table loses, summed across files; undefined if none do. */
+export function declaredDeletions(expectations: Expectations, table: string): number | undefined {
   const declared = expectations.changes.flatMap((change) =>
     change.field === 'deletedRows' && change.table === table ? [change.rows] : [],
   )
@@ -202,7 +199,7 @@ export function isExpectedBy(expectations: Expectations): (change: Change) => bo
   const keys = new Set(expectations.changes.map(changeKey))
   return (change) => {
     if (change.field !== 'deletedRows') return keys.has(changeKey(change))
-    return change.rows <= (deletionLimit(expectations, change.table) ?? 0)
+    return change.rows === declaredDeletions(expectations, change.table)
   }
 }
 
@@ -214,7 +211,7 @@ export function unmetExpectations(report: DbDiffReport, expectations: Expectatio
 
 /**
  * One migration's expectation file from a report, minus what other pending migrations expect.
- * Deletions keep the existing file's max, so allowing lost rows always takes a deliberate edit.
+ * Deletions keep the existing file's count, so allowing lost rows always takes a deliberate edit.
  */
 export function expectationsFor(
   report: DbDiffReport,
