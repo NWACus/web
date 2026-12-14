@@ -1713,7 +1713,7 @@ sig = "deb012e789e16033"
 [[bindings]]
 doc = "docs/events-and-courses.md"
 target = "src/app/(frontend)/[center]/events/EventsFilters.tsx"
-sig = "73331765baece96a"
+sig = "2f64cac3c9f90f55"
 
 [[bindings]]
 doc = "docs/events-and-courses.md"

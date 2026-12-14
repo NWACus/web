@@ -28,7 +28,8 @@ export const EventsFilters = ({
 }) => {
   return (
     <>
-      <SearchFilter placeholder="Search events" className="pb-3" />
+      {/* With the heading's py-3, a 16px gap like the date buttons' */}
+      <SearchFilter placeholder="Search events" className="pb-1" />
       {/* Remounted on a date change, so dates picked in the map view's bar show here too. */}
       <DateRangeFilter
         key={`${startDate}|${endDate}`}
