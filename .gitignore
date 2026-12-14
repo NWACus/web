@@ -37,6 +37,9 @@ tsconfig.tsbuildinfo
 # Conductor per-workspace ports (regenerated each launch; keep settings.toml tracked)
 .conductor/ports.env
 
+# Scratch space for local runs and agent notes (db:diff snapshots, PR drafts)
+.context/
+
 # AI
 .cursor
 .claude/*
