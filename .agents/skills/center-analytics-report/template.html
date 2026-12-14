@@ -296,6 +296,47 @@
         font-weight: 700;
         justify-content: center;
       }
+      .trend {
+        display: flex;
+        align-items: flex-end;
+        gap: 4px;
+        height: 220px;
+        border-bottom: 1px solid var(--rule);
+      }
+      .trend div {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
+        align-items: center;
+        height: 100%;
+      }
+      .trend i {
+        display: block;
+        width: 100%;
+        background: var(--menu);
+        border-radius: 2px 2px 0 0;
+      }
+      .trend .part i {
+        background: var(--oth);
+      }
+      .trend b {
+        font-size: 12px;
+        margin-bottom: 4px;
+        font-variant-numeric: tabular-nums;
+      }
+      .trend-x {
+        display: flex;
+        gap: 4px;
+        margin-top: 6px;
+      }
+      .trend-x span {
+        flex: 1;
+        text-align: center;
+        font-size: 12px;
+        color: var(--mut);
+        white-space: nowrap;
+      }
       .small {
         font-size: 14px;
         color: var(--mut);
@@ -452,9 +493,11 @@
     <!--
   Center report template, from .agents/skills/center-analytics-report.
   Replace every TODO, including the data arrays in the script, and delete the components you don't use.
-  Components: key figures (.figs, each optionally with a .via route bar or an .insight line),
-  flow diagram (#flow), bar rows (.rows, with a .nest under one row), stacked bar (.stack),
-  mini stacks (#mini), route table (#routes), insight line (.insight), callouts, method (<details>).
+  Any report: key figures (.figs, each optionally with a .via bar or an .insight line), bar rows
+  (.rows, with a .nest under one row), stacked bar (.stack), trend chart (#trend), callouts,
+  insight line (.insight), method (<details>).
+  Journey reports: flow diagram (#flow), route table (#routes), mini stacks (#mini).
+  The sections below show one way to arrange them; order them by the questions the report answers.
 -->
     <header>
       <div class="wrap">
@@ -559,6 +602,22 @@
       </section>
 
       <section>
+        <h2>TODO A finding about the trend, stated as the heading</h2>
+        <p class="lede">
+          TODO What each bar counts, per day, week or month, and in which timezone.
+        </p>
+        <div
+          class="trend"
+          id="trend"
+          role="img"
+          aria-label="TODO Visits per week, from x to y"
+        ></div>
+        <div class="trend-x" id="trend-x"></div>
+        <p class="small">Grey bars are partial weeks at the edges of the window.</p>
+        <p class="insight"><span>TODO What the trend means for the center.</span></p>
+      </section>
+
+      <section>
         <div class="cols">
           <div class="side">
             <h2>TODO A finding, stated as the heading</h2>
@@ -625,7 +684,7 @@
         const top = [
           [
             'TODO Weather stations list',
-            16.8,
+            20,
             null,
             {
               cap: 'TODO Opened next, as a share of the N visits to the list',
@@ -636,7 +695,7 @@
               ],
             },
           ],
-          ['TODO Zone', 8.3, 'var(--map)'],
+          ['TODO Zone', 10, 'var(--map)'],
         ]
 
         // Route table: [next page, visits, map, menu, quick links, other or none]
@@ -644,6 +703,13 @@
 
         // Mini stacks: [label, visits, [menu %, map %, quick links %, other %]]
         const mini = [['TODO Phone, never scrolled', 1000, [60, 35, 1, 4]]]
+
+        // Trend: [label, value, partial?]. Partial buckets (edge weeks) draw grey.
+        const trend = [
+          ['TODO Nov 9', 100, true],
+          ['Nov 16', 400],
+          ['Nov 23', 500],
+        ]
 
         // ---- Renderers ----
         const fmt = (n) => n.toLocaleString('en-US')
@@ -924,6 +990,39 @@
             })
             .join(''),
         )
+
+        const trendEl = document.getElementById('trend')
+        const drawTrend = () => {
+          const trendMax = Math.max(...trend.map((t) => t[1]))
+          const barWidth = trendEl.clientWidth / trend.length
+          // Values sit on bars wide enough to hold them; dates are spaced about 64px apart
+          const every = Math.ceil(64 / barWidth)
+          fill(
+            'trend',
+            trend
+              .map(
+                (t) =>
+                  '<div class="' +
+                  (t[2] ? 'part' : '') +
+                  '" title="' +
+                  esc(t[0]) +
+                  ': ' +
+                  fmt(t[1]) +
+                  '">' +
+                  (barWidth >= 40 ? '<b>' + fmt(t[1]) + '</b>' : '') +
+                  '<i style="height:' +
+                  (t[1] / trendMax) * 85 +
+                  '%"></i></div>',
+              )
+              .join(''),
+          )
+          fill(
+            'trend-x',
+            trend.map((t, i) => '<span>' + (i % every === 0 ? esc(t[0]) : '') + '</span>').join(''),
+          )
+        }
+        const trendObserver = new ResizeObserver(drawTrend)
+        if (trendEl) trendObserver.observe(trendEl)
 
         // Lightbulb icon on every insight line
         const bulb =
