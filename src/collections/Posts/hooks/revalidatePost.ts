@@ -40,7 +40,7 @@ export const revalidatePost: CollectionAfterChangeHook<Post> = async ({
   const tenant = await resolveTenant(doc.tenant)
 
   if (doc._status === 'published') {
-    revalidate({ docId: doc.id, slug: doc.slug, tenantSlug: tenant.slug, payload })
+    await revalidate({ docId: doc.id, slug: doc.slug, tenantSlug: tenant.slug, payload })
   }
 
   // If the post was previously published, and it is no longer published or the slug has changed
@@ -50,7 +50,7 @@ export const revalidatePost: CollectionAfterChangeHook<Post> = async ({
     (doc._status !== 'published' || previousDoc.slug !== doc.slug)
   ) {
     payload.logger.info('Revalidating old post')
-    revalidate({ docId: doc.id, slug: previousDoc.slug, tenantSlug: tenant.slug, payload })
+    await revalidate({ docId: doc.id, slug: previousDoc.slug, tenantSlug: tenant.slug, payload })
   }
 }
 
@@ -62,5 +62,5 @@ export const revalidatePostDelete: CollectionAfterDeleteHook<Post> = async ({
 
   const tenant = await resolveTenant(doc.tenant)
 
-  revalidate({ docId: doc.id, slug: doc.slug, tenantSlug: tenant.slug, payload })
+  await revalidate({ docId: doc.id, slug: doc.slug, tenantSlug: tenant.slug, payload })
 }

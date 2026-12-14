@@ -78,7 +78,7 @@ sig = "d9ee416f159571ab"
 [[bindings]]
 doc = "CLAUDE.md"
 target = "docs/revalidation.md"
-sig = "69381753d34136f7"
+sig = "b2e086ad2e599f7a"
 
 [[bindings]]
 doc = "CLAUDE.md"
@@ -1523,7 +1523,7 @@ sig = "e16ff47b3c70164e"
 [[bindings]]
 doc = "docs/decisions/022-shared-content.md"
 target = "src/utilities/findDocumentsWithReferences.ts"
-sig = "c006a41800eab981"
+sig = "75fb8751ec495a8e"
 
 [[bindings]]
 doc = "docs/decisions/022-shared-content.md"
@@ -2147,6 +2147,11 @@ sig = "b920b03ac8fd82e9"
 
 [[bindings]]
 doc = "docs/revalidation.md"
+target = "src/collections/Events/hooks/revalidateEvent.ts"
+sig = "976bfba489d337ea"
+
+[[bindings]]
+doc = "docs/revalidation.md"
 target = "src/collections/GlossaryTerms/hooks/revalidateGlossary.ts"
 sig = "c3a544f89a3307fd"
 
@@ -2168,7 +2173,7 @@ sig = "fdbfad9d5a8c9667"
 [[bindings]]
 doc = "docs/revalidation.md"
 target = "src/collections/Posts/hooks/revalidatePost.ts"
-sig = "451f20e9ac806646"
+sig = "7116fe0368ab653c"
 
 [[bindings]]
 doc = "docs/revalidation.md"
@@ -2223,7 +2228,7 @@ sig = "4ac8868f8d8d2ba3"
 [[bindings]]
 doc = "docs/revalidation.md"
 target = "src/utilities/findDocumentsWithReferences.ts"
-sig = "c006a41800eab981"
+sig = "75fb8751ec495a8e"
 
 [[bindings]]
 doc = "docs/revalidation.md"
@@ -2253,7 +2258,7 @@ sig = "6f8054bf1acd2807"
 [[bindings]]
 doc = "docs/revalidation.md"
 target = "src/utilities/revalidateDocumentReferences.ts"
-sig = "038b5e9395031f94"
+sig = "b486cf5a246d42a4"
 
 [[bindings]]
 doc = "docs/shared-content.md"

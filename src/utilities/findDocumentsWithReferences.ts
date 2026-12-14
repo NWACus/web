@@ -5,7 +5,8 @@ import { DocumentReference } from './revalidateDocument'
 
 export interface ReferenceQuery {
   collection: string
-  id: number
+  /** Several ids find the documents referencing any of them, in one query per collection */
+  id: number | number[]
 }
 
 export interface FindDocumentsWithReferencesOptions {
@@ -45,7 +46,11 @@ function buildWhere(
     collection.hasDrafts && !includeDrafts ? [{ _status: { equals: 'published' } }] : []
   conditions.push(
     { 'documentReferences.collection': { equals: reference.collection } },
-    { 'documentReferences.docId': { equals: reference.id } },
+    {
+      'documentReferences.docId': Array.isArray(reference.id)
+        ? { in: reference.id }
+        : { equals: reference.id },
+    },
   )
   return { and: conditions }
 }
