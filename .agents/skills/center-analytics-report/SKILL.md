@@ -58,7 +58,7 @@ Open `index.html` in a browser at a desktop width and a phone width, in light an
 
 Publish `index.html` as `index.html` with the `claude-artifacts` MCP `publish_files` tool, with a title like "NWAC homepage journey" and the icon `chart`. Write the returned `slug`, `version` and `url` to `artifact.json`, and give the user the link.
 
-The artifact starts private to whoever published it, and these tools can't change that. End by telling the user how to share it: open the link on claude.ai and use the artifact's share menu to either invite the center's staff by email, or turn on a link anyone can open. Inviting named people keeps the center's numbers off a forwardable link; a public link suits a report meant to be passed around. Either way works for people outside the Avy organization, once claude.ai has finished reviewing the published page, which takes a few minutes.
+The artifact starts private to whoever published it, and these tools can't change that. End by telling the user how to share it: open the link on claude.ai and use the artifact's share menu to either invite the center's staff by email, or turn on a link anyone can open. Inviting named people keeps the center's numbers off a forwardable link; a public link suits a report meant to be passed around. Either way works for people outside the Avy organization, once claude.ai has reviewed the published page for outside sharing.
 
 ### Revising a published report
 
