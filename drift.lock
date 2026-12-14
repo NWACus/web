@@ -28,7 +28,7 @@ sig = "9af7916a93a6f2e5"
 [[bindings]]
 doc = "CLAUDE.md"
 target = "docs/decisions/011-incremental-static-regeneration.md"
-sig = "871de66754582d1b"
+sig = "294b5b21d6bef805"
 
 [[bindings]]
 doc = "CLAUDE.md"
@@ -78,7 +78,7 @@ sig = "d9ee416f159571ab"
 [[bindings]]
 doc = "CLAUDE.md"
 target = "docs/revalidation.md"
-sig = "2cfa326eb2f40392"
+sig = "cfcbf0c95ea9dd59"
 
 [[bindings]]
 doc = "CLAUDE.md"
@@ -1053,7 +1053,7 @@ sig = "77bfc11fc9702397"
 [[bindings]]
 doc = "docs/decisions/011-incremental-static-regeneration.md"
 target = "src/app/(frontend)/[center]/page.tsx"
-sig = "cc17615fb1982ab6"
+sig = "b01bdc9fe9dde327"
 
 [[bindings]]
 doc = "docs/decisions/011-incremental-static-regeneration.md"
@@ -1077,13 +1077,18 @@ sig = "4ac8868f8d8d2ba3"
 
 [[bindings]]
 doc = "docs/decisions/011-incremental-static-regeneration.md"
+target = "src/utilities/notFoundError.ts"
+sig = "0cbd7aba6c902eb3"
+
+[[bindings]]
+doc = "docs/decisions/011-incremental-static-regeneration.md"
 target = "src/utilities/publishedFilter.ts"
 sig = "e56ed71938bffe73"
 
 [[bindings]]
 doc = "docs/decisions/011-incremental-static-regeneration.md"
 target = "src/utilities/rebuildSoon.ts"
-sig = "14f07397f9e0f3d5"
+sig = "7ec2b2dcacd92b62"
 
 [[bindings]]
 doc = "docs/decisions/011-incremental-static-regeneration.md"
@@ -1093,7 +1098,7 @@ sig = "6f8054bf1acd2807"
 [[bindings]]
 doc = "docs/decisions/011-incremental-static-regeneration.md"
 target = "src/utilities/useEventTiming.ts"
-sig = "2d69188e0e520dee"
+sig = "9b30444f6fb7d9b8"
 
 [[bindings]]
 doc = "docs/decisions/012-non-rbac-access-patterns.md"
@@ -2228,7 +2233,7 @@ sig = "f8b4544cf095ed7f"
 [[bindings]]
 doc = "docs/onboarding.md"
 target = "src/components/Header/Header.tsx"
-sig = "bd9ddb9add1877e7"
+sig = "44976317e6a1b2e6"
 
 [[bindings]]
 doc = "docs/onboarding.md"
@@ -2293,7 +2298,7 @@ sig = "79d2edbc133b14b9"
 [[bindings]]
 doc = "docs/revalidation.md"
 target = "src/app/(frontend)/[center]/page.tsx"
-sig = "cc17615fb1982ab6"
+sig = "b01bdc9fe9dde327"
 
 [[bindings]]
 doc = "docs/revalidation.md"
@@ -2362,13 +2367,18 @@ sig = "e6cf116c6510d7a3"
 
 [[bindings]]
 doc = "docs/revalidation.md"
+target = "src/components/EventsTable/index.tsx"
+sig = "0a3b84dd521e0c5f"
+
+[[bindings]]
+doc = "docs/revalidation.md"
 target = "src/components/Header/Header.tsx"
-sig = "bd9ddb9add1877e7"
+sig = "44976317e6a1b2e6"
 
 [[bindings]]
 doc = "docs/revalidation.md"
 target = "src/components/Header/utils.ts"
-sig = "365e630c76db975f"
+sig = "21aeaa52354f18d9"
 
 [[bindings]]
 doc = "docs/revalidation.md"
@@ -2408,12 +2418,17 @@ sig = "75fb8751ec495a8e"
 [[bindings]]
 doc = "docs/revalidation.md"
 target = "src/utilities/getCachedHomePage.ts"
-sig = "3b9b1daf53f8e500"
+sig = "7e74e6f45ee69372"
 
 [[bindings]]
 doc = "docs/revalidation.md"
 target = "src/utilities/getCenterSettings.ts"
 sig = "f80468b6e850657f"
+
+[[bindings]]
+doc = "docs/revalidation.md"
+target = "src/utilities/notFoundError.ts"
+sig = "0cbd7aba6c902eb3"
 
 [[bindings]]
 doc = "docs/revalidation.md"
@@ -2423,7 +2438,7 @@ sig = "d08bd35888f4d468"
 [[bindings]]
 doc = "docs/revalidation.md"
 target = "src/utilities/rebuildSoon.ts"
-sig = "14f07397f9e0f3d5"
+sig = "7ec2b2dcacd92b62"
 
 [[bindings]]
 doc = "docs/revalidation.md"
@@ -2443,7 +2458,7 @@ sig = "b486cf5a246d42a4"
 [[bindings]]
 doc = "docs/revalidation.md"
 target = "src/utilities/useEventTiming.ts"
-sig = "2d69188e0e520dee"
+sig = "9b30444f6fb7d9b8"
 
 [[bindings]]
 doc = "docs/shared-content.md"
