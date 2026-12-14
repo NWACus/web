@@ -15,6 +15,8 @@ Keep each report's working files in `.context/reports/<center>-<topic>/`, which 
 
 Whoever revises the report later starts from these three files.
 
+The work needs three sets of MCP tools: PostHog (the "Avy" project), `avyweb-payload-prod` (set up as in `CLAUDE.md`), and `claude-artifacts` (the Claude desktop app or claude.ai). If PostHog or Payload is missing, tell the user which one before starting. Without `claude-artifacts`, stop after step 6 and hand over `index.html`.
+
 ## Steps
 
 ### 1. Pin the question
