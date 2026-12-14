@@ -9,6 +9,7 @@ import { Header } from '@/components/Header/Header'
 import { PostHogCenterRegister } from '@/components/PostHogCenterRegister.client'
 import { AvalancheCenterProvider } from '@/providers/AvalancheCenterProvider'
 import { NACWidgetsConfigProvider } from '@/providers/NACWidgetsConfigProvider'
+import { RenderedAtProvider } from '@/providers/RenderedAtProvider'
 import { TenantProvider } from '@/providers/TenantProvider'
 import { getAvalancheCenterMetadata, getAvalancheCenterPlatforms } from '@/services/nac/nac'
 import { getCenterSettings } from '@/utilities/getCenterSettings'
@@ -81,7 +82,9 @@ export default async function RootLayout({ children, params }: Args) {
             <Announcements center={center}>
               <Header center={center} />
             </Announcements>
-            <main className="flex-grow">{children}</main>
+            <main className="flex-grow">
+              <RenderedAtProvider renderedAt={Date.now()}>{children}</RenderedAtProvider>
+            </main>
             <Footer center={center} />
           </div>
         </NACWidgetsConfigProvider>

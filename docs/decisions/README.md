@@ -19,7 +19,7 @@ Each record loosely follows the [ADR format](https://adr.github.io/) (Context, D
 | [008](008-edge-config-tenant-lookup.md)        | Edge Config Tenant Lookup                           | 2025-07-26 | superseded by [013](013-hardcoded-tenant-lookup.md) |
 | [009](009-built-in-pages.md)                   | Truth behind Built-In Pages                         | 2025-09-20 | accepted                                           |
 | [010](010-remove-multi-tenant-plugin.md)       | Removal of Multi-Tenant Plugin dependency           | 2025-10-06 | accepted                                           |
-| [011](011-incremental-static-regeneration.md)  | ISR (Incremental Static Regeneration)               | 2025-10-09 | accepted                                           |
+| [011](011-incremental-static-regeneration.md)  | ISR (Incremental Static Regeneration)               | 2025-10-09 | accepted (amended 2026-12-01)                      |
 | [012](012-non-rbac-access-patterns.md)         | Moving from pure RBAC to a hybrid permission model  | 2025-11-02 | accepted                                           |
 | [013](013-hardcoded-tenant-lookup.md)          | Hardcoded Tenant Lookup                             | 2026-01-22 | accepted                                           |
 | [014](014-built-in-pages-drive-navigation.md)  | Built-in pages drive navigation (at provision-time) | 2026-05-04 | accepted                                           |
