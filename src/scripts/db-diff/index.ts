@@ -35,7 +35,7 @@ function connect() {
 const escapeCommand = (text: string) =>
   text.replaceAll('%', '%25').replaceAll('\r', '%0D').replaceAll('\n', '%0A')
 
-/** Read by the workflow, which posts it on the merged PR. Only written in CI, and only when there's something to look at. */
+/** Read by the workflow, which posts it on the merged PRs that add a migration. Only written in CI, and only when there's something to look at. */
 const PR_COMMENT_FILE = 'pr-comment.md'
 
 function writePrComment(dir: string, content: PrCommentContent) {

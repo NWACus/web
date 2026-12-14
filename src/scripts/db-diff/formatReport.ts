@@ -292,7 +292,7 @@ export function formatReport(
 
 type PrCommentLinks = { runUrl: string; docsUrl: string }
 
-/** What the dev deploy posts on the merged PR: the public report, or that the diff never ran. */
+/** What the dev deploy posts on a merged PR that adds a migration: the public report, or that the diff never ran. */
 export type PrCommentContent =
   | { kind: 'findings'; report: string }
   | { kind: 'failed'; code: string }

@@ -213,7 +213,7 @@ jobs:
   # A separate job so the deploy job, which holds the database and Vercel credentials, never gets
   # write access to pull requests.
   db-diff-comment:
-    name: Comment database diff findings on the merged PR
+    name: Comment database diff findings on the merged PRs
     needs: deploy
     if: ${{ !cancelled() && needs.deploy.outputs.db-diff-comment != '' }}
     runs-on: blacksmith-2vcpu-ubuntu-2404
@@ -221,29 +221,50 @@ jobs:
       contents: read
       pull-requests: write
     steps:
-      - name: Comment on the PR this push merged, if it adds a migration
+      - name: Comment on each PR this push merged that adds a migration
         env:
           GH_TOKEN: ${{ github.token }}
+          BEFORE: ${{ github.event.before }}
           COMMENT: ${{ needs.deploy.outputs.db-diff-comment }}
         run: |
-          if ! merged=$(gh api "repos/${GITHUB_REPOSITORY}/commits/${GITHUB_SHA}/pulls" \
-            --jq '.[0] // empty | "\(.number) \(.user.login) \(.user.type)"'); then
-            echo "::warning::Couldn't look up the pull request for ${GITHUB_SHA}; not commenting."
+          # The merge queue can land several PRs in one push: one first-parent commit each. Walking only
+          # first parents skips branch commits, which can belong to PRs merged into feature branches.
+          # shellcheck disable=SC2016 # $parent is a jq variable
+          if ! shas=$(gh api "repos/${GITHUB_REPOSITORY}/compare/${BEFORE}...${GITHUB_SHA}" --jq '
+            (.commits | map({key: .sha, value: .parents[0].sha}) | from_entries) as $parent
+            | def mainline($sha): if $parent | has($sha) then $sha, mainline($parent[$sha]) else empty end;
+            mainline(env.GITHUB_SHA)'); then
+            echo "::warning::Couldn't list the commits in this push; checking ${GITHUB_SHA} only."
+            shas=$GITHUB_SHA
+          fi
+          merged=""
+          for sha in $shas; do
+            if ! found=$(gh api "repos/${GITHUB_REPOSITORY}/commits/${sha}/pulls" \
+              --jq '.[] | select(.merged_at != null) | "\(.number) \(.user.login) \(.user.type)"'); then
+              echo "::warning::Couldn't look up the pull requests for ${sha}."
+              continue
+            fi
+            merged+="${found}"$'\n'
+          done
+          merged=$(printf '%s' "$merged" | sort -u | sed '/^$/d')
+          if [ -z "$merged" ]; then
+            echo "::notice::No merged pull request is associated with this push; not commenting."
             exit 0
           fi
-          read -r pr author author_type <<< "$merged"
-          if [ -z "$pr" ]; then
-            echo "::notice::No pull request is associated with ${GITHUB_SHA}; not commenting."
-            exit 0
-          fi
-          # Unreleased migrations re-run on every push to main, so only the PR that adds one hears about them.
-          # Matches migration files directly in src/migrations, other than index.ts.
-          migrations=$(gh api --paginate "repos/${GITHUB_REPOSITORY}/pulls/${pr}/files" \
-            --jq '.[] | select(.status == "added") | .filename | select(test("^src/migrations/[^/]+\\.ts$")) | select(. != "src/migrations/index.ts")')
-          if [ -z "$migrations" ]; then
-            echo "::notice::#${pr} adds no migration; the findings are in this run's summary only."
-            exit 0
-          fi
-          mention=""
-          [ "$author_type" = "Bot" ] || mention="@${author} "
-          printf '%s%s\n' "$mention" "$COMMENT" | gh pr comment "$pr" --repo "$GITHUB_REPOSITORY" --body-file -
+          while read -r pr author author_type <&3; do
+            # Unreleased migrations re-run on every push to main, so only a PR that adds one hears about them.
+            # Matches migration files directly in src/migrations, other than index.ts.
+            if ! migrations=$(gh api --paginate "repos/${GITHUB_REPOSITORY}/pulls/${pr}/files" \
+              --jq '.[] | select(.status == "added") | .filename | select(test("^src/migrations/[^/]+\\.ts$")) | select(. != "src/migrations/index.ts")'); then
+              echo "::warning::Couldn't list the files of #${pr}; not commenting on it."
+              continue
+            fi
+            if [ -z "$migrations" ]; then
+              echo "::notice::#${pr} adds no migration; the findings are in this run's summary only."
+              continue
+            fi
+            mention=""
+            [ "$author_type" = "Bot" ] || mention="@${author} "
+            printf '%s%s\n' "$mention" "$COMMENT" | gh pr comment "$pr" --repo "$GITHUB_REPOSITORY" --body-file - ||
+              echo "::warning::Couldn't comment on #${pr}."
+          done 3<<< "$merged"
