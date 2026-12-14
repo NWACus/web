@@ -38,7 +38,7 @@ export default async function Page({ params }: Args) {
   // The miss is never cached, so the next regeneration retries the database and this repairs itself.
   const homePage = await getCachedHomePage(center, draft)().catch(async (err) => {
     payload.logger.error({ err }, `Rendering home page for ${center} without CMS content`)
-    await rebuildSoon()
+    await rebuildSoon(err)
     return undefined
   })
 

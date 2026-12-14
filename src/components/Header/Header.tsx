@@ -38,7 +38,7 @@ export async function Header({ center }: { center: string }) {
   const { topLevelNavItems } = await getCachedTopLevelNavItems(center, draft)().catch(
     async (err) => {
       payload.logger.error({ err }, `Rendering header for ${center} without navigation`)
-      await rebuildSoon()
+      await rebuildSoon(err)
       return { topLevelNavItems: [] }
     },
   )

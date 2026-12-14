@@ -1,6 +1,7 @@
 import { Navigation } from '@/payload-types'
 import { getAvalancheCenterPlatforms } from '@/services/nac/nac'
 import { AvalancheCenterPlatforms } from '@/services/nac/types/schemas'
+import { NotFoundError } from '@/utilities/notFoundError'
 import { rebuildSoon } from '@/utilities/rebuildSoon'
 import configPromise from '@payload-config'
 import { unstable_cache } from 'next/cache'
@@ -116,7 +117,9 @@ const loadTopLevelNavItems = cache((center: string, draft: boolean) =>
 
       if (!navigation) {
         // Returning an empty nav would cache the miss for a year. See getCachedHomePage.
-        throw new Error(`Navigation for tenant "${center}" missing. Refusing to cache the miss.`)
+        throw new NotFoundError(
+          `Navigation for tenant "${center}" missing. Refusing to cache the miss.`,
+        )
       }
 
       const avalancheCenterPlatforms = await getAvalancheCenterPlatforms(center)
@@ -154,7 +157,7 @@ export async function getCanonicalUrlForSlug(center: string, slug: string): Prom
       error,
     )
     // A null here renders a 404 or drops a canonical URL, which must not be cached for a day
-    await rebuildSoon()
+    await rebuildSoon(error)
     return null
   }
 }
@@ -176,7 +179,7 @@ export async function getCanonicalUrlForPath(center: string, path: string): Prom
       error,
     )
     // A null here renders a 404 or drops a canonical URL, which must not be cached for a day
-    await rebuildSoon()
+    await rebuildSoon(error)
     return null
   }
 }
