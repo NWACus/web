@@ -58,11 +58,13 @@ Open `index.html` in a browser at a desktop width and a phone width, in light an
 
 Publish `index.html` as `index.html` with the `claude-artifacts` MCP `publish_files` tool, with a title like "NWAC homepage journey" and the icon `chart`. Write the returned `slug`, `version` and `url` to `artifact.json`, and give the user the link.
 
-The artifact starts private to whoever published it. To share it with a center, its owner opens it on claude.ai and shares the link; this tool can't change sharing.
+The artifact starts private to whoever published it, and these tools can't change that. End by telling the user how to share it: open the link on claude.ai and use the artifact's share menu to either invite the center's staff by email, or turn on a link anyone can open. Inviting named people keeps the center's numbers off a forwardable link; a public link suits a report meant to be passed around. Either way works for people outside the Avy organization, once claude.ai has finished reviewing the published page, which takes a few minutes.
 
 ### Revising a published report
 
-Re-query what the feedback needs, edit `index.html`, and repeat step 6. Then republish to the same `slug`, with `base_version` set to the `version` in `artifact.json`, and save the new version. The link stays the same.
+Re-query what the feedback needs, edit `index.html`, and repeat step 6. Then call `get_artifact` for the live `version` and its `read` mode, and republish to the same `slug` with that `base_version`. If `read` is `users`, `org` or `public`, the report is shared: pass it as `shared_live` (with `artifact_title` too when it's `public`). Save the new version to `artifact.json`.
+
+The link stays the same, but people it was shared with keep seeing the version they were given. Tell the user to move the shared version forward from the share menu on claude.ai.
 
 ## Writing the report
 
