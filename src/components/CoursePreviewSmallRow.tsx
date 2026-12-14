@@ -8,8 +8,11 @@ import type { Course } from '@/payload-types'
 
 import { StartAndEndDateDisplay } from '@/components/StartAndEndDateDisplay'
 import { courseTypesData } from '@/constants/courseTypes'
+import { courseToCalendarEntry } from '@/utilities/calendar/calendarEntry'
 import { formatDateTime } from '@/utilities/formatDateTime'
+import { useHasPassed } from '@/utilities/useHasPassed'
 import { ChevronDown, ChevronUp, MapPin } from 'lucide-react'
+import { AddToCalendar } from './AddToCalendar'
 import { Highlight } from './Highlight'
 import { Badge } from './ui/badge'
 
@@ -22,6 +25,8 @@ export const CoursePreviewSmallRow = (props: {
 }) => {
   const { className, titleClassName, doc, highlight } = props
   const [isExpanded, setIsExpanded] = useState(false)
+  // Past once it ends (or starts, with no end date), by the reader's clock after hydration
+  const isPastCourse = useHasPassed(doc?.endDate ?? doc?.startDate)
 
   if (!doc) return null
 
@@ -39,11 +44,6 @@ export const CoursePreviewSmallRow = (props: {
     registrationDeadline_tz,
     provider,
   } = doc
-
-  // Check if course is past based on endDate (or startDate if no endDate)
-  const isPastCourse = endDate
-    ? new Date(endDate) < new Date()
-    : startDate && new Date(startDate) < new Date()
 
   const courseTypeDisplay = courseType
     ? courseTypesData.find((ct) => ct.value === courseType)?.label
@@ -67,21 +67,28 @@ export const CoursePreviewSmallRow = (props: {
   const hasExternalUrl = !!courseUrl
   const isExpandable = !hasExternalUrl && (description || registrationDeadline)
 
-  const content = (
-    <article className={cn('flex flex-col gap-1', className)}>
+  // When there's a course URL, the title link stretches over the whole row, so other
+  // controls in the row can sit beside it instead of nesting inside a link.
+  return (
+    <article className={cn('relative flex flex-col gap-1', className)}>
       <div className="flex items-start justify-between gap-2">
         <div className="flex flex-col gap-1 flex-1">
           {courseTypeDisplay && (
             <div className="text-xs text-muted-foreground">{courseTypeDisplay}</div>
           )}
-          <h3
-            className={cn(
-              'text-lg leading-tight',
-              hasExternalUrl && 'group-hover:underline',
-              titleClassName,
+          <h3 className={cn('text-lg leading-tight', titleClassName)}>
+            {hasExternalUrl ? (
+              <Link
+                href={courseUrl}
+                className="hover:underline after:absolute after:inset-0"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <Highlight text={title} query={highlight} />
+              </Link>
+            ) : (
+              <Highlight text={title} query={highlight} />
             )}
-          >
-            <Highlight text={title} query={highlight} />
           </h3>
           {providerName && (
             <p className="text-sm text-muted-foreground">
@@ -95,14 +102,23 @@ export const CoursePreviewSmallRow = (props: {
             </p>
           )}
           {startDate && (
-            <p className="text-sm text-muted-foreground">
+            <div className="flex flex-wrap items-center gap-x-3 text-sm text-muted-foreground">
               <StartAndEndDateDisplay
                 startDate={startDate}
                 startDate_tz={startDate_tz}
                 endDate={endDate}
                 showTime={false}
               />
-            </p>
+              <AddToCalendar
+                hideAfter={endDate ?? startDate}
+                entry={courseToCalendarEntry(doc)}
+                icsHref={`/api/courses/${doc.id}/course.ics`}
+                kind="course"
+                placement="row"
+                openInNewTab
+                className="relative z-10"
+              />
+            </div>
           )}
           {locationText && (
             <div className="flex items-center gap-0.5 text-sm text-muted-foreground">
@@ -148,19 +164,4 @@ export const CoursePreviewSmallRow = (props: {
       )}
     </article>
   )
-
-  if (hasExternalUrl) {
-    return (
-      <Link
-        href={courseUrl}
-        className={cn('group block', className)}
-        target="_blank"
-        rel="noopener noreferrer"
-      >
-        {content}
-      </Link>
-    )
-  }
-
-  return <div className={className}>{content}</div>
 }
