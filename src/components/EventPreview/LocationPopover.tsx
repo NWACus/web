@@ -7,13 +7,16 @@ import type { Event } from '@/payload-types'
 import { ChevronDown, ExternalLink, MapPin } from 'lucide-react'
 import { useState } from 'react'
 import { CopyButton } from '../CopyButton'
+import { Highlight } from '../Highlight'
 import { Popover, PopoverContent, PopoverTrigger } from '../ui/popover'
 
 type LocationPopoverProps = {
   location: NonNullable<Event['location']>
+  /** A free-text search whose matching words are marked in the place, city and state. */
+  highlight?: string | null
 }
 
-export const LocationPopover = ({ location }: LocationPopoverProps) => {
+export const LocationPopover = ({ location, highlight }: LocationPopoverProps) => {
   const [isLocationOpen, setIsLocationOpen] = useState(false)
 
   const cityState = [location.city, location.state].filter(Boolean).join(', ')
@@ -25,7 +28,7 @@ export const LocationPopover = ({ location }: LocationPopoverProps) => {
           <div className="flex items-center gap-1.5 min-w-0 text-muted-foreground">
             <MapPin className="h-4 w-4 mt-0.5 " />
             <p className="whitespace-nowrap overflow-hidden text-ellipsis min-w-0 text-sm ">
-              {location.placeName}
+              {location.placeName && <Highlight text={location.placeName} query={highlight} />}
             </p>
             <ChevronDown
               className={cn(
@@ -41,7 +44,7 @@ export const LocationPopover = ({ location }: LocationPopoverProps) => {
       </Popover>
       {cityState && (
         <p className="text-sm text-muted-foreground pl-[22px] whitespace-nowrap overflow-hidden text-ellipsis">
-          {cityState}
+          <Highlight text={cityState} query={highlight} />
         </p>
       )}
     </div>

@@ -1,6 +1,10 @@
 'use client'
 
+import { SEARCH_PARAM } from '@/constants/search'
 import { useFiltersTotalContext } from '@/contexts/FiltersTotalContext'
+import { normalizeSearchQuery } from '@/utilities/fuzzySearch'
+import { cn } from '@/utilities/ui'
+import { useSpinDelay } from '@/utilities/useSpinDelay'
 import { AlertCircle, Loader2 } from 'lucide-react'
 import { useSearchParams } from 'next/navigation'
 import { Dispatch, ReactNode, RefObject, SetStateAction, useEffect, useRef, useState } from 'react'
@@ -132,7 +136,7 @@ const useInfiniteList = <T extends ListItem, R extends ListResult>({
   const previousFilterQueryRef = useRef(initialQuery)
   const [loadedQuery, setLoadedQuery] = useState(initialQuery)
   const requestRef = useRef<AbortController | null>(null)
-  const { setTotal } = useFiltersTotalContext()
+  const { setTotal, setIsUpdating, setTotalCounts } = useFiltersTotalContext()
   const { ref, inView } = useInView({ threshold: 0, triggerOnce: false })
 
   useEffect(
@@ -149,7 +153,9 @@ const useInfiniteList = <T extends ListItem, R extends ListResult>({
     previousFilterQueryRef.current = filterQuery
 
     const resetAndFetch = async () => {
+      const search = normalizeSearchQuery(new URLSearchParams(filterQuery).get(SEARCH_PARAM))
       const request = startRequest(requestRef, setIsLoading)
+      setIsUpdating(true)
       setError(null)
       try {
         const result = await fetchPage<R>(endpoint, filterQuery, 0, request.signal)
@@ -159,6 +165,7 @@ const useInfiniteList = <T extends ListItem, R extends ListResult>({
           setItems([])
           setHasMoreData(false)
           setTotal(0)
+          setTotalCounts({ search, failed: true })
           return
         }
         const page = itemsOf(result)
@@ -167,16 +174,20 @@ const useInfiniteList = <T extends ListItem, R extends ListResult>({
         setHasMoreData(result.hasMore)
         setTotal(result.total)
         setLoadedQuery(filterQuery)
+        setTotalCounts({ search, failed: false })
       } catch (_error) {
         if (request.signal.aborted) return
         setError('An unexpected error occurred. Please try again.')
+        setTotalCounts({ search, failed: true })
       } finally {
+        // A newer reset that aborted this one is still updating
+        if (requestRef.current === request) setIsUpdating(false)
         endRequest(requestRef, request, setIsLoading)
       }
     }
 
     resetAndFetch()
-  }, [endpoint, filterQuery, itemsOf, setTotal])
+  }, [endpoint, filterQuery, itemsOf, setTotal, setIsUpdating, setTotalCounts])
 
   useEffect(() => {
     // The ref catches a reset started earlier in this same commit, before isLoading re-renders
@@ -230,6 +241,9 @@ export const InfiniteList = <T extends ListItem, R extends ListResult>({
   ...options
 }: InfiniteListProps<T, R>) => {
   const { items, loadedQuery, hasMoreData, isLoading, error, ref } = useInfiniteList(options)
+  const { isUpdating } = useFiltersTotalContext()
+  // Fade the old results only once a refetch for new filters takes long enough to notice
+  const isRefetchSlow = useSpinDelay(isUpdating)
 
   if (error) {
     return <ListError itemsLabel={options.itemsLabel} error={error} />
@@ -246,7 +260,10 @@ export const InfiniteList = <T extends ListItem, R extends ListResult>({
   }
 
   return (
-    <div className={className}>
+    <div
+      className={cn(className, 'transition-opacity', isRefetchSlow && 'opacity-50')}
+      aria-busy={isUpdating}
+    >
       {items.map((item, index) => renderItem(item, index, { items, loadedQuery }))}
 
       {hasMoreData && (

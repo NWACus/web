@@ -2,15 +2,18 @@
 
 import { EventActions } from '@/components/EventPreview/EventActions'
 import { Button } from '@/components/ui/button'
+import { SEARCH_PARAM } from '@/constants/search'
 import type { Event } from '@/payload-types'
 import type { BoundingBox } from '@/utilities/geo/distance'
 import { cn } from '@/utilities/ui'
 import { Filter, FilterX, List, Loader2, Map as MapIcon, X } from 'lucide-react'
 import dynamic from 'next/dynamic'
 import { useSearchParams } from 'next/navigation'
-import { useEffect, useId, useRef, useState, type RefObject } from 'react'
+import { parseAsString, useQueryState } from 'nuqs'
+import { useEffect, useId, useRef, useState, type ReactNode, type RefObject } from 'react'
 import type { FocusRequest, Insets } from './EventsMap.client'
 import {
+  countWithSearch,
   eventCount,
   EventsMapList,
   EventSummary,
@@ -38,7 +41,15 @@ const LIST_TOP = 0.6
 const CARD_GAP = 12
 
 /** The filters the page's Filters button marks as in use. */
-const FILTER_PARAMS = ['types', 'startDate', 'endDate', 'groups', 'tags', 'modesOfTravel']
+const FILTER_PARAMS = [
+  'types',
+  'startDate',
+  'endDate',
+  'groups',
+  'tags',
+  'modesOfTravel',
+  SEARCH_PARAM,
+]
 
 const scrollBehavior = (): ScrollBehavior =>
   window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
@@ -184,11 +195,23 @@ function MapBar({ onShowList }: { onShowList: () => void }) {
 
 function listHeading(state: EventsState, searchingArea: boolean): string {
   if (!state.events) return 'Loading events…'
-  const count = eventCount(state.events.length, state.total)
+  const count = countWithSearch(state.events, state.total, state.search)
   const online = state.events.filter((event) => event.location?.isVirtual).length
   return [searchingArea ? `${count} in this area` : count, online && `${online} online`]
     .filter(Boolean)
     .join(' · ')
+}
+
+function ClearButton({ onClick, children }: { onClick: () => void; children: ReactNode }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className="inline-flex shrink-0 items-center gap-1 text-sm text-primary hover:underline"
+    >
+      <X className="h-3.5 w-3.5" /> {children}
+    </button>
+  )
 }
 
 function ListHeader({
@@ -200,6 +223,8 @@ function ListHeader({
   searchingArea: boolean
   onClearArea: () => void
 }) {
+  // The search box is in the Filters drawer, so the search can be cleared from here too
+  const [search, setSearch] = useQueryState(SEARCH_PARAM, parseAsString.withDefault(''))
   return (
     // Sticks under the floating bar once the list covers the map.
     <div className="sticky top-16 z-10 -mx-4 rounded-t-2xl bg-background px-4 pt-2 pb-3">
@@ -209,15 +234,10 @@ function ListHeader({
           {listHeading(state, searchingArea)}
           {state.loading && <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />}
         </h2>
-        {searchingArea && (
-          <button
-            type="button"
-            onClick={onClearArea}
-            className="inline-flex items-center gap-1 text-sm text-primary hover:underline"
-          >
-            <X className="h-3.5 w-3.5" /> Clear area
-          </button>
-        )}
+        <div className="flex flex-wrap justify-end gap-x-3">
+          {search && <ClearButton onClick={() => setSearch(null)}>Clear search</ClearButton>}
+          {searchingArea && <ClearButton onClick={onClearArea}>Clear area</ClearButton>}
+        </div>
       </div>
     </div>
   )
@@ -281,12 +301,12 @@ function CoveredMapControls({ shown, onShowMap }: { shown: boolean; onShowMap: (
   )
 }
 
-function PlaceEvent({ event }: { event: Event }) {
+function PlaceEvent({ event, highlight }: { event: Event; highlight: string }) {
   return (
     <li className="flex gap-3">
       <EventThumbnail event={event} />
       <div className="min-w-0 flex-1">
-        <EventSummary event={event} />
+        <EventSummary event={event} highlight={highlight} />
         <EventActions event={event} size="compact" className="mt-2 flex flex-wrap gap-2" />
       </div>
     </li>
@@ -298,11 +318,13 @@ function PlaceCard({
   place,
   cardRef,
   takeFocus,
+  highlight,
   onClose,
 }: {
   place: EventPlace
   cardRef: RefObject<HTMLElement | null>
   takeFocus: boolean
+  highlight: string
   onClose: () => void
 }) {
   const headingId = useId()
@@ -336,7 +358,7 @@ function PlaceCard({
       </div>
       <ul className="flex flex-col gap-4 overflow-y-auto overscroll-contain px-4 pb-4">
         {place.events.map((event) => (
-          <PlaceEvent key={event.id} event={event} />
+          <PlaceEvent key={event.id} event={event} highlight={highlight} />
         ))}
       </ul>
     </section>
@@ -437,6 +459,7 @@ export function PhoneMapView({
           place={place}
           cardRef={cardRef}
           takeFocus={returnFocusRef.current === place.key}
+          highlight={state.events ? state.search : ''}
           onClose={selection.close}
         />
       )}

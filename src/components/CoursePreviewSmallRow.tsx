@@ -10,14 +10,17 @@ import { StartAndEndDateDisplay } from '@/components/StartAndEndDateDisplay'
 import { courseTypesData } from '@/constants/courseTypes'
 import { formatDateTime } from '@/utilities/formatDateTime'
 import { ChevronDown, ChevronUp, MapPin } from 'lucide-react'
+import { Highlight } from './Highlight'
 import { Badge } from './ui/badge'
 
 export const CoursePreviewSmallRow = (props: {
   className?: string
   titleClassName?: string
   doc?: Course
+  /** A free-text search whose matching words are marked in the text the search reads. */
+  highlight?: string | null
 }) => {
-  const { className, titleClassName, doc } = props
+  const { className, titleClassName, doc, highlight } = props
   const [isExpanded, setIsExpanded] = useState(false)
 
   if (!doc) return null
@@ -78,14 +81,19 @@ export const CoursePreviewSmallRow = (props: {
               titleClassName,
             )}
           >
-            {title}
+            <Highlight text={title} query={highlight} />
           </h3>
           {providerName && (
             <p className="text-sm text-muted-foreground">
-              <span className="font-medium">Provided by:</span> {providerName}
+              <span className="font-medium">Provided by:</span>{' '}
+              <Highlight text={providerName} query={highlight} />
             </p>
           )}
-          {subtitle && <p className="text-sm text-muted-foreground">{subtitle}</p>}
+          {subtitle && (
+            <p className="text-sm text-muted-foreground">
+              <Highlight text={subtitle} query={highlight} />
+            </p>
+          )}
           {startDate && (
             <p className="text-sm text-muted-foreground">
               <StartAndEndDateDisplay
@@ -99,7 +107,9 @@ export const CoursePreviewSmallRow = (props: {
           {locationText && (
             <div className="flex items-center gap-0.5 text-sm text-muted-foreground">
               <MapPin className="h-3.5 w-3.5 flex-shrink-0" />
-              <span>{locationText}</span>
+              <span>
+                <Highlight text={locationText} query={highlight} />
+              </span>
             </div>
           )}
           <div className="flex gap-2 items-center">
@@ -123,7 +133,11 @@ export const CoursePreviewSmallRow = (props: {
 
       {isExpanded && isExpandable && (
         <div className="mt-2 pt-2 border-t space-y-2 text-sm">
-          {description && <p className="text-muted-foreground">{description}</p>}
+          {description && (
+            <p className="text-muted-foreground">
+              <Highlight text={description} query={highlight} />
+            </p>
+          )}
           {registrationDeadline && (
             <p className="text-sm">
               <span className="font-medium">Registration Deadline:</span>{' '}

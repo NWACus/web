@@ -5,6 +5,7 @@ import { CheckboxFilter } from '@/components/filters/CheckboxFilter'
 import { DateRangeFilter } from '@/components/filters/DateRangeFilter'
 import { ModesOfTravelFilter } from '@/components/filters/ModesOfTravelFilter'
 import { ProvidersFilter } from '@/components/filters/ProvidersFilter'
+import { SearchFilter } from '@/components/filters/SearchFilter'
 import { StatesFilter } from '@/components/filters/StatesFilter'
 import { courseTypesData } from '@/constants/courseTypes'
 import { QUICK_DATE_FILTERS_COURSES } from '@/constants/quickDateFilters'
@@ -28,6 +29,7 @@ export const CoursesFilters = ({
 }) => {
   return (
     <>
+      <SearchFilter placeholder="Search courses" className="pb-3" />
       <DateRangeFilter
         startDate={startDate}
         endDate={endDate}

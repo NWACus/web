@@ -129,3 +129,45 @@ describe('CoursePreviewSmallRow dates', () => {
     expect(time).toHaveAttribute('datetime', baseCourse.startDate)
   })
 })
+
+describe('CoursePreviewSmallRow search highlighting', () => {
+  it('marks the title and subtitle words matching the search', () => {
+    const { container } = render(
+      <CoursePreviewSmallRow
+        doc={{ ...baseCourse, subtitle: 'Splitboard and ski touring' }}
+        highlight="recreationl splitbord"
+      />,
+    )
+    const marks = [...container.querySelectorAll('mark')].map((mark) => mark.textContent)
+    expect(marks).toEqual(['Recreational', 'Splitboard'])
+  })
+
+  it('marks the description words matching the search once expanded', () => {
+    const { container } = render(
+      <CoursePreviewSmallRow
+        doc={{ ...baseCourse, courseUrl: null, description: 'Companion rescue with beacons' }}
+        highlight="beacon"
+      />,
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'Expand details' }))
+    const marks = [...container.querySelectorAll('mark')].map((mark) => mark.textContent)
+    expect(marks).toEqual(['beacons'])
+  })
+
+  it('marks the location and provider words matching the search', () => {
+    const { container } = render(
+      <CoursePreviewSmallRow
+        doc={{ ...baseCourse, location: { placeName: 'Stevens Pass', state: 'WA' } }}
+        highlight="stevens mountain"
+      />,
+    )
+    const marks = [...container.querySelectorAll('mark')].map((mark) => mark.textContent)
+    expect(marks).toEqual(['Mountain', 'Stevens'])
+  })
+
+  it('marks nothing without a search', () => {
+    const { container } = render(<CoursePreviewSmallRow doc={baseCourse} />)
+    expect(container.querySelector('mark')).toBeNull()
+    expect(screen.getByRole('heading', { name: 'AIARE Recreational Level 1' })).toBeInTheDocument()
+  })
+})

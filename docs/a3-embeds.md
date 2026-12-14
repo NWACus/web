@@ -104,6 +104,7 @@ Displays a paginated, filterable list of upcoming avalanche courses with infinit
 | `modesOfTravel` | string | none | Filter by travel modes (comma-separated values) |
 | `startDate` | string | none | Filter start date (ISO format) |
 | `endDate` | string | none | Filter end date (ISO format) |
+| `q` | string | none | Free-text search, ranked by relevance, with matching words highlighted in course titles, subtitles, descriptions, locations and provider names. The search box only shows with `showFilters=true`, but the param and the results summary above the list work either way |
 
 ### Filter Values
 

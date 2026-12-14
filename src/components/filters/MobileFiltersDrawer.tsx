@@ -11,6 +11,7 @@ import {
   DrawerTitle,
   DrawerTrigger,
 } from '@/components/ui/drawer'
+import { cn } from '@/utilities/ui'
 import { useState } from 'react'
 import { FiltersButton } from './FiltersButton'
 
@@ -25,6 +26,8 @@ type MobileFiltersDrawerProps = {
   /** Drive the drawer from outside, e.g. to close it once a pick inside it is made. */
   open?: boolean
   onOpenChange?: (open: boolean) => void
+  /** For filters that don't open on a padded section heading, such as a search box. */
+  bodyClassName?: string
   children: React.ReactNode
 }
 
@@ -34,6 +37,7 @@ export const MobileFiltersDrawer = ({
   hasActiveFilters,
   open,
   onOpenChange,
+  bodyClassName,
   children,
 }: MobileFiltersDrawerProps) => {
   const [uncontrolledOpen, setUncontrolledOpen] = useState(false)
@@ -55,7 +59,7 @@ export const MobileFiltersDrawer = ({
           <DrawerTitle>Filters</DrawerTitle>
         </DrawerHeader>
 
-        <DrawerBody className="px-6">{children}</DrawerBody>
+        <DrawerBody className={cn('px-6', bodyClassName)}>{children}</DrawerBody>
 
         <DrawerFooter className="border-t">
           <DrawerClose render={<Button variant="callout" className="w-full px-4 py-3" />}>

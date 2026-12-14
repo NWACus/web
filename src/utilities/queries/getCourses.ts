@@ -1,8 +1,15 @@
 import { COURSES_LIMIT } from '@/constants/defaults'
 import type { Course } from '@/payload-types'
 import config from '@/payload.config'
+import {
+  joinSearchText,
+  locationSearchParts,
+  normalizeSearchQuery,
+  searchPage,
+} from '@/utilities/fuzzySearch'
+import { isValidRelationship } from '@/utilities/relationships'
 import * as Sentry from '@sentry/nextjs'
-import type { Where } from 'payload'
+import type { Payload, Where } from 'payload'
 import { getPayload } from 'payload'
 
 export interface GetCoursesParams {
@@ -15,6 +22,8 @@ export interface GetCoursesParams {
   modesOfTravel?: string | null
   startDate?: string | null
   endDate?: string | null
+  /** Free-text search; when set, results are ranked by relevance instead of date. */
+  q?: string | null
 }
 
 export interface GetCoursesResult {
@@ -32,6 +41,7 @@ export async function getCourses(params: GetCoursesParams): Promise<GetCoursesRe
 
     const offset = params.offset || 0
     const limit = params.limit || COURSES_LIMIT
+    const query = normalizeSearchQuery(params.q)
 
     const conditions: Where[] = [
       {
@@ -145,6 +155,11 @@ export async function getCourses(params: GetCoursesParams): Promise<GetCoursesRe
 
     const where: Where = conditions.length > 0 ? { and: conditions } : {}
 
+    if (query) {
+      const { docs, hasMore, total } = await searchCourses({ payload, where, query, offset, limit })
+      return { courses: docs, hasMore, total }
+    }
+
     const result = await payload.find({
       collection: 'courses',
       where,
@@ -169,4 +184,51 @@ export async function getCourses(params: GetCoursesParams): Promise<GetCoursesRe
       error: 'Failed to load courses. Please reload the page or clear your filters.',
     }
   }
+}
+
+type SearchCoursesArgs = {
+  payload: Payload
+  where: Where
+  query: string
+  offset: number
+  limit: number
+}
+
+function searchCourses({ payload, where, query, offset, limit }: SearchCoursesArgs) {
+  return searchPage({
+    query,
+    offset,
+    limit,
+    findCandidates: async () => {
+      const { docs } = await payload.find({
+        collection: 'courses',
+        where,
+        sort: 'startDate',
+        pagination: false,
+        depth: 1,
+        select: { title: true, subtitle: true, description: true, location: true, provider: true },
+        populate: { providers: { name: true } },
+      })
+      return docs.map((course) => ({
+        id: course.id,
+        title: course.title,
+        text: joinSearchText([
+          course.subtitle,
+          course.description,
+          ...locationSearchParts(course.location),
+          isValidRelationship(course.provider) ? course.provider.name : null,
+        ]),
+      }))
+    },
+    findByIds: async (ids) => {
+      const { docs } = await payload.find({
+        collection: 'courses',
+        // The filters again, in case a document was unpublished since the ranking query
+        where: { and: [where, { id: { in: ids } }] },
+        pagination: false,
+        depth: 1,
+      })
+      return docs
+    },
+  })
 }

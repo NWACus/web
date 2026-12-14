@@ -1,5 +1,5 @@
 import '@testing-library/jest-dom'
-import { render, screen, waitFor } from '@testing-library/react'
+import { act, render, screen, waitFor } from '@testing-library/react'
 import type { ReactNode } from 'react'
 
 let mockSearchParams = new URLSearchParams()
@@ -25,7 +25,7 @@ jest.mock('../../../src/components/CoursePreviewSmallRow', () => ({
 import { CoursesList } from '@/components/CoursesList'
 import { EventsList } from '@/components/EventsList'
 import { PostsList } from '@/components/PostsList'
-import { FiltersTotalProvider } from '@/contexts/FiltersTotalContext'
+import { FiltersTotalProvider, useFiltersTotalContext } from '@/contexts/FiltersTotalContext'
 
 let mockFetch: jest.Mock
 
@@ -110,6 +110,89 @@ describe('InfiniteList', () => {
     expect(mockFetch).toHaveBeenCalledTimes(1)
     expect(fetchedUrl(0).searchParams.get('types')).toBe('workshop')
     expect(fetchedUrl(0).searchParams.get('offset')).toBe('0')
+  })
+
+  it('marks the total as updating until the refetch for new filters lands', async () => {
+    mockInView = false
+    let resolveReset: (body: object) => void = () => {}
+    mockFetch.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          resolveReset = (body) => resolve({ json: () => Promise.resolve(body) })
+        }),
+    )
+    const TotalProbe = () => {
+      const { total, isUpdating } = useFiltersTotalContext()
+      return <p>{isUpdating ? 'updating' : `total ${total}`}</p>
+    }
+    const list = () =>
+      withTotal(
+        <>
+          <EventsList initialEvents={[]} initialHasMore={false} center="nwac" />
+          <TotalProbe />
+        </>,
+      )
+    const { rerender } = render(list())
+    expect(screen.getByText('total 0')).toBeInTheDocument()
+
+    mockSearchParams = new URLSearchParams('q=rescue')
+    rerender(list())
+    expect(await screen.findByText('updating')).toBeInTheDocument()
+
+    resolveReset({ ...emptyPage, events: [{ id: 1, title: 'Rescue' }], total: 1 })
+    expect(await screen.findByText('total 1')).toBeInTheDocument()
+  })
+
+  it('records which search the total counts, and when the refetch for it failed', async () => {
+    mockInView = false
+    const CountsProbe = () => {
+      const { totalCounts, isUpdating } = useFiltersTotalContext()
+      if (isUpdating) return <p>updating</p>
+      return <p>{`${totalCounts.search || 'none'} ${totalCounts.failed ? 'failed' : 'ok'}`}</p>
+    }
+    const list = () =>
+      withTotal(
+        <>
+          <EventsList initialEvents={[]} initialHasMore={false} center="nwac" />
+          <CountsProbe />
+        </>,
+      )
+    const { rerender } = render(list())
+    expect(screen.getByText('none ok')).toBeInTheDocument()
+
+    mockSearchParams = new URLSearchParams('q=rescue!')
+    rerender(list())
+    expect(await screen.findByText('rescue ok')).toBeInTheDocument()
+
+    mockFetch.mockImplementationOnce(() => Promise.reject(new Error('offline')))
+    mockSearchParams = new URLSearchParams('q=bend')
+    rerender(list())
+    expect(await screen.findByText('bend failed')).toBeInTheDocument()
+  })
+
+  it('fades the old results only once a refetch for new filters is slow', async () => {
+    mockInView = false
+    const list = () =>
+      withTotal(<EventsList initialEvents={[]} initialHasMore={false} center="nwac" />)
+    const { container, rerender } = render(list())
+    mockFetch.mockImplementationOnce(() =>
+      page({ ...emptyPage, events: [{ id: 1, title: 'Rescue' }], total: 1 }),
+    )
+    mockSearchParams = new URLSearchParams('q=rescue')
+    rerender(list())
+    expect(await screen.findByText('Rescue')).toBeInTheDocument()
+
+    jest.useFakeTimers()
+    mockFetch.mockImplementationOnce(() => new Promise(() => {}))
+    mockSearchParams = new URLSearchParams('q=bend')
+    rerender(list())
+    const listElement = container.querySelector('[aria-busy]')
+    expect(listElement).toHaveAttribute('aria-busy', 'true')
+    expect(listElement).not.toHaveClass('opacity-50')
+
+    act(() => jest.advanceTimersByTime(300))
+    expect(listElement).toHaveClass('opacity-50')
+    jest.useRealTimers()
   })
 
   it('drops a next page still loading when the filters change', async () => {

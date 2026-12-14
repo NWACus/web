@@ -5,6 +5,7 @@ import { formatDateTime } from '@/utilities/formatDateTime'
 import { cn } from '@/utilities/ui'
 import Link from 'next/link'
 import { EventInfo } from '../EventInfo'
+import { Highlight } from '../Highlight'
 import { ImageMedia } from '../Media/ImageMedia'
 import { Badge } from '../ui/badge'
 import { EventActions } from './EventActions'
@@ -53,9 +54,11 @@ function EventDate({ startDate, startDate_tz }: Pick<Event, 'startDate' | 'start
 function EventHeading({
   event: { type, title, subtitle, description },
   eventUrl,
+  highlight,
 }: {
   event: Event
   eventUrl: string
+  highlight?: string | null
 }) {
   const eventTypeDisplay = type ? eventTypesData.find((et) => et.value === type)?.label : null
   return (
@@ -65,20 +68,32 @@ function EventHeading({
         <div>
           <Link href={eventUrl}>
             <h3 className="text-lg @lg:text-xl font-semibold leading-tight group-hover:underline">
-              {title}
+              <Highlight text={title} query={highlight} />
             </h3>
           </Link>
-          {subtitle && <p className="text-muted-foreground line-clamp-2">{subtitle}</p>}
+          {subtitle && (
+            <p className="text-muted-foreground line-clamp-2">
+              <Highlight text={subtitle} query={highlight} />
+            </p>
+          )}
         </div>
       )}
       {description && (
-        <p className="text-muted-foreground text-sm @lg:text-base line-clamp-3">{description}</p>
+        <p className="text-muted-foreground text-sm @lg:text-base line-clamp-3">
+          <Highlight text={description} query={highlight} />
+        </p>
       )}
     </>
   )
 }
 
-function EventWhere({ location }: { location: Event['location'] }) {
+function EventWhere({
+  location,
+  highlight,
+}: {
+  location: Event['location']
+  highlight?: string | null
+}) {
   if (location?.isVirtual) {
     return (
       <Badge variant="outline" className="text-xs whitespace-nowrap not-italic my-2 w-fit">
@@ -86,7 +101,7 @@ function EventWhere({ location }: { location: Event['location'] }) {
       </Badge>
     )
   }
-  return location ? <LocationPopover location={location} /> : null
+  return location ? <LocationPopover location={location} highlight={highlight} /> : null
 }
 
 function EventThumbnail({ image, eventUrl }: { image: Event['thumbnailImage']; eventUrl: string }) {
@@ -113,8 +128,10 @@ export const EventPreview = (props: {
   alignItems?: 'center'
   className?: string
   event?: Event
+  /** A free-text search whose matching words are marked in the title, subtitle, description and location. */
+  highlight?: string | null
 }) => {
-  const { className, event } = props
+  const { className, event, highlight } = props
 
   if (!event) return null
 
@@ -132,7 +149,7 @@ export const EventPreview = (props: {
 
       <div className="flex flex-col justify-between flex-grow min-w-0 gap-4">
         <div className="flex flex-col gap-2">
-          <EventHeading event={event} eventUrl={eventUrl} />
+          <EventHeading event={event} eventUrl={eventUrl} highlight={highlight} />
           <div className="flex flex-col gap-1">
             <EventInfo
               startDate={startDate}
@@ -141,7 +158,7 @@ export const EventPreview = (props: {
               skillLevel={skillLevel}
               className="flex flex-col gap-1"
             />
-            <EventWhere location={location} />
+            <EventWhere location={location} highlight={highlight} />
           </div>
         </div>
 
