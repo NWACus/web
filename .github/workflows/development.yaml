@@ -1,7 +1,6 @@
 name: development
-# Runs destroy and re-clone the shared dev database, so they must never overlap, including with
-# sync-prod-to-dev.yml, which shares this group. Cancelling one mid-clone is the failure being
-# prevented, hence cancel-in-progress: false.
+# This and sync-prod-to-dev.yml both destroy and re-clone the shared dev database, so they share a
+# group and never overlap or cancel each other mid-clone.
 concurrency:
   group: payloadcms-dev
   cancel-in-progress: false

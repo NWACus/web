@@ -13,7 +13,7 @@ import fs from 'fs'
 import path from 'path'
 import { diffSnapshots } from './diffSnapshots'
 import { EXPECTATIONS_DIR, expectationsFor, loadExpectations } from './expectations'
-import { findingsFor, formatReport, prComment, type PrCommentContent } from './formatReport'
+import { findingsFor, formatReport, plural, prComment, type PrCommentContent } from './formatReport'
 import { findPendingMigrations, takeSnapshot, toSnapshotError } from './snapshot'
 import { isDbDiffReport, isDbSnapshot, type DbDiffReport } from './types'
 
@@ -133,7 +133,7 @@ async function recordExpectations(dir: string, migration?: string) {
   console.log(`Wrote ${path.relative(process.cwd(), file)}`)
   for (const { table, rows } of skippedDeletions) {
     console.log(
-      `Not recorded: ${rows} deleted ${rows === 1 ? 'row' : 'rows'} in \`${table}\`. If that's intended, add "deletedRows": { "max": ${rows} } under "${table}" by hand.`,
+      `Not recorded: ${plural(rows, 'deleted row')} in \`${table}\`. If that's intended, add "deletedRows": { "max": ${rows} } under "${table}" by hand.`,
     )
   }
 }

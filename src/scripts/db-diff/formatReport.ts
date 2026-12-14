@@ -16,13 +16,15 @@ const SAMPLE_SIZE = 10
 type Finding = { summary: string; detail?: string; expected?: boolean }
 type IsExpected = (change: Change) => boolean
 
-const rows = (count: number) => `${count} row${count === 1 ? '' : 's'}`
+export const plural = (count: number, noun: string) => `${count} ${noun}${count === 1 ? '' : 's'}`
 
-const label = ({ type, name }: SchemaObjectRef) => `${type} \`${name}\``
+const rows = (count: number) => plural(count, 'row')
 
-function sampleIds(label: string, ids: string[]): string {
+const objectLabel = ({ type, name }: SchemaObjectRef) => `${type} \`${name}\``
+
+function sampleIds(prefix: string, ids: string[]): string {
   const extra = ids.length - SAMPLE_SIZE
-  return `${label}: ${ids.slice(0, SAMPLE_SIZE).join(', ')}${extra > 0 ? ` … +${extra} more` : ''}`
+  return `${prefix}: ${ids.slice(0, SAMPLE_SIZE).join(', ')}${extra > 0 ? ` … +${extra} more` : ''}`
 }
 
 function describeChangedColumns(changedColumns: [string, number][]): string {
@@ -77,7 +79,7 @@ function changedRowFindings(name: string, diff: TableDiff, isExpected: IsExpecte
     const count = diff.changedIds.length
     return [
       {
-        summary: `${name}: ${count} existing ${count === 1 ? 'row' : 'rows'} changed (${describeChangedColumns(unexpected)})`,
+        summary: `${name}: ${plural(count, 'existing row')} changed (${describeChangedColumns(unexpected)})`,
         detail,
       },
     ]
@@ -111,11 +113,11 @@ function tableFindings(diff: TableDiff, expectations: Expectations): Finding[] {
 function objectFindings(report: DbDiffReport, isExpected: IsExpected): Finding[] {
   return [
     ...report.droppedObjects.map((object) => ({
-      summary: `${label(object)} dropped`,
+      summary: `${objectLabel(object)} dropped`,
       expected: isExpected({ field: 'droppedObjects', value: object.name }),
     })),
     ...report.alteredObjects.map((object) => ({
-      summary: `${label(object)} definition changed`,
+      summary: `${objectLabel(object)} definition changed`,
       expected: isExpected({ field: 'alteredObjects', value: object.name }),
     })),
   ]
@@ -137,10 +139,10 @@ function findings(report: DbDiffReport, expectations: Expectations): Finding[] {
       summary: `\`${target}\`: couldn't be read in the ${snapshot} snapshot (${code}), so it wasn't compared`,
       detail: message,
     })),
-    ...report.droppedTables.map(({ table, rows: count }) => ({
-      summary: `\`${table}\`: table dropped`,
-      detail: `had ${rows(count)}`,
-      expected: isExpected({ field: 'dropped', table }),
+    ...report.droppedTables.map((dropped) => ({
+      summary: `\`${dropped.table}\`: table dropped`,
+      detail: `had ${rows(dropped.rows)}`,
+      expected: isExpected({ field: 'dropped', table: dropped.table }),
     })),
     ...report.tables.flatMap((diff) => tableFindings(diff, expectations)),
     ...objectFindings(report, isExpected),
@@ -169,7 +171,7 @@ function findingsSection(report: DbDiffReport, detailed: boolean, expectations: 
   return [
     ...(unexpected.length
       ? [
-          `### ⚠️ ${unexpected.length} ${unexpected.length === 1 ? 'finding' : 'findings'} to review`,
+          `### ⚠️ ${plural(unexpected.length, 'finding')} to review`,
           '',
           ...unexpected.flatMap(({ summary, detail }) =>
             detailed && detail ? [`- ${summary}`, `  - ${detail}`] : [`- ${summary}`],
@@ -193,8 +195,8 @@ function findingsSection(report: DbDiffReport, detailed: boolean, expectations: 
 
 function schemaSection(report: DbDiffReport, detailed: boolean): string[] {
   const code = (value: string) => `\`${value}\``
-  const addedTable = ({ table, rows: n }: { table: string; rows: number }) =>
-    detailed ? `${code(table)} (${rows(n)})` : code(table)
+  const addedTable = (added: { table: string; rows: number }) =>
+    detailed ? `${code(added.table)} (${rows(added.rows)})` : code(added.table)
   const lines = [
     ['Tables added', report.addedTables.map(addedTable)],
     [
@@ -205,7 +207,7 @@ function schemaSection(report: DbDiffReport, detailed: boolean): string[] {
       'Constraints added',
       report.tables.flatMap((diff) => diff.addedConstraints.map((c) => `${code(diff.table)} ${c}`)),
     ],
-    ['Indexes, triggers and views added', report.addedObjects.map(label)],
+    ['Indexes, triggers and views added', report.addedObjects.map(objectLabel)],
   ] satisfies [string, string[]][]
   const items = lines.filter(([, values]) => values.length)
   if (!items.length) return []
@@ -226,8 +228,8 @@ function rowDeltas(diff: TableDiff): string[] {
 
 /** Pads every column to one width so the table reads in a terminal as well as rendered. */
 function markdownTable(header: string[], body: string[][], rightAligned: boolean[]): string[] {
-  const rows = [header, ...body]
-  const widths = header.map((_, column) => Math.max(3, ...rows.map((row) => row[column].length)))
+  const allRows = [header, ...body]
+  const widths = header.map((_, column) => Math.max(3, ...allRows.map((row) => row[column].length)))
   const pad = (cell: string, column: number) =>
     rightAligned[column] ? cell.padStart(widths[column]) : cell.padEnd(widths[column])
   const line = (cells: string[]) => `| ${cells.map(pad).join(' | ')} |`

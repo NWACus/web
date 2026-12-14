@@ -101,32 +101,34 @@ function tableChanges(diff: TableDiff): Change[] {
     droppedColumns: diff.droppedColumns,
     droppedConstraints: diff.droppedConstraints,
   }
+  const deletions: Change[] = rows ? [{ field: 'deletedRows', table, rows }] : []
   return [
     ...TABLE_LISTS.flatMap((field) => lists[field].map((value) => ({ field, table, value }))),
-    ...(rows ? [{ field: 'deletedRows' as const, table, rows }] : []),
+    ...deletions,
   ]
 }
 
 /** Every change the report saw to data or schema that existed before the run. */
 export function changesIn(report: DbDiffReport): Change[] {
   return [
-    ...report.droppedTables.map(({ table }) => ({ field: 'dropped' as const, table })),
+    ...report.droppedTables.map(({ table }): Change => ({ field: 'dropped', table })),
     ...report.tables.flatMap(tableChanges),
-    ...report.droppedObjects.map(({ name }) => ({ field: 'droppedObjects' as const, value: name })),
-    ...report.alteredObjects.map(({ name }) => ({ field: 'alteredObjects' as const, value: name })),
+    ...report.droppedObjects.map(({ name }): Change => ({ field: 'droppedObjects', value: name })),
+    ...report.alteredObjects.map(({ name }): Change => ({ field: 'alteredObjects', value: name })),
   ]
 }
 
 export function toChanges(file: ExpectationFile): Change[] {
-  const tables = Object.entries(file.tables ?? {}).flatMap(([table, expected]): Change[] => [
-    ...(expected.dropped ? [{ field: 'dropped' as const, table }] : []),
-    ...(expected.deletedRows
-      ? [{ field: 'deletedRows' as const, table, rows: expected.deletedRows.max }]
-      : []),
-    ...TABLE_LISTS.flatMap((field) =>
+  const tables = Object.entries(file.tables ?? {}).flatMap(([table, expected]) => {
+    const changes: Change[] = TABLE_LISTS.flatMap((field) =>
       (expected[field] ?? []).map((value) => ({ field, table, value })),
-    ),
-  ])
+    )
+    if (expected.dropped) changes.unshift({ field: 'dropped', table })
+    if (expected.deletedRows) {
+      changes.push({ field: 'deletedRows', table, rows: expected.deletedRows.max })
+    }
+    return changes
+  })
   const objects = OBJECT_LISTS.flatMap((field) =>
     (file[field] ?? []).map((value) => ({ field, value })),
   )
@@ -211,9 +213,8 @@ export function unmetExpectations(report: DbDiffReport, expectations: Expectatio
 }
 
 /**
- * Turns a report into an expectation file for one migration, leaving out changes other pending
- * migrations already expect. Row deletions are never taken from the run: the existing file's
- * declared max is kept as is, so allowing lost rows always takes a deliberate edit.
+ * One migration's expectation file from a report, minus what other pending migrations expect.
+ * Deletions keep the existing file's max, so allowing lost rows always takes a deliberate edit.
  */
 export function expectationsFor(
   report: DbDiffReport,
