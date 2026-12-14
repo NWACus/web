@@ -3,6 +3,8 @@ name: Sync Production to Dev
 concurrency:
   group: payloadcms-dev
   cancel-in-progress: false
+permissions:
+  contents: read
 env:
   VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
   VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}

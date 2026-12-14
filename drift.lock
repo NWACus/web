@@ -1803,12 +1803,12 @@ sig = "0e2f8f4ace6eff67"
 [[bindings]]
 doc = "docs/migration-safety.md"
 target = ".github/workflows/development.yaml"
-sig = "d9243013cb0c39f8"
+sig = "fb93b3b7e313d8d8"
 
 [[bindings]]
 doc = "docs/migration-safety.md"
 target = ".github/workflows/sync-prod-to-dev.yml"
-sig = "5db7b731ee57129b"
+sig = "59ac40ce20858c59"
 
 [[bindings]]
 doc = "docs/migration-safety.md"
