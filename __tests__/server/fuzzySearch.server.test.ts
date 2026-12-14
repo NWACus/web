@@ -191,6 +191,19 @@ describe('searchPage', () => {
     expect(huge.hasMore).toBe(false)
   })
 
+  it("caps a page at the caller's maxPageSize", async () => {
+    const page = await searchPage({
+      query: 'avalanche',
+      offset: 0,
+      limit: 200,
+      maxPageSize: 2,
+      findCandidates: async () => candidates,
+      findByIds,
+    })
+    expect(page.docs.map((doc) => doc.id)).toEqual([2, 1])
+    expect(page.hasMore).toBe(true)
+  })
+
   it("doesn't fetch documents past the last match", async () => {
     const page = await avalanchePage(10, 2)
     expect(page).toEqual({ docs: [], hasMore: false, total: 3 })

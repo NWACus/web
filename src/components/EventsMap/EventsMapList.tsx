@@ -3,6 +3,7 @@
 import { EventInfo } from '@/components/EventInfo'
 import { EventActions } from '@/components/EventPreview/EventActions'
 import { LocationAddress } from '@/components/EventPreview/LocationPopover'
+import { Highlight } from '@/components/Highlight'
 import { ImageMedia } from '@/components/Media/ImageMedia'
 import { Badge } from '@/components/ui/badge'
 import { eventTypesData } from '@/constants/eventTypes'
@@ -85,12 +86,18 @@ function hasAddress(location: Event['location']): location is NonNullable<Event[
  * The rest of what the list view shows: subtitle, description, full dates, skill level, and the
  * address with Copy and Open in Maps.
  */
-function EventDetails({ event, id }: { event: Event; id: string }) {
+function EventDetails({ event, id, highlight }: { event: Event; id: string; highlight: string }) {
   return (
     <div id={id} className="mt-2 flex flex-col gap-2 text-sm">
-      {event.subtitle && <p className="font-medium">{event.subtitle}</p>}
+      {event.subtitle && (
+        <p className="font-medium">
+          <Highlight text={event.subtitle} query={highlight} />
+        </p>
+      )}
       {event.description && (
-        <p className="text-muted-foreground line-clamp-4">{event.description}</p>
+        <p className="text-muted-foreground line-clamp-4">
+          <Highlight text={event.description} query={highlight} />
+        </p>
       )}
       <EventInfo
         startDate={event.startDate}
@@ -134,8 +141,11 @@ function DetailsToggle({
   )
 }
 
-/** An event's type and date, its linked title, and where it is. */
-export function EventSummary({ event }: { event: Event }) {
+/**
+ * An event's type and date, its linked title, and where it is, with the words matching `highlight`
+ * (a free-text search) marked.
+ */
+export function EventSummary({ event, highlight }: { event: Event; highlight: string }) {
   // Badged as in the list view, which a past dates filter fills with them.
   const isPast = new Date(event.startDate) < new Date()
   return (
@@ -149,14 +159,16 @@ export function EventSummary({ event }: { event: Event }) {
         )}
       </div>
       <Link href={`/events/${event.slug}`} className="font-semibold leading-tight hover:underline">
-        {event.title}
+        <Highlight text={event.title} query={highlight} />
       </Link>
       {event.location?.isVirtual ? (
         <Badge variant="outline" className="mt-1 w-fit whitespace-nowrap">
           Virtual Event
         </Badge>
       ) : (
-        <div className="text-sm text-muted-foreground">{describeWhere(event.location)}</div>
+        <div className="text-sm text-muted-foreground">
+          <Highlight text={describeWhere(event.location)} query={highlight} />
+        </div>
       )}
     </>
   )
@@ -164,7 +176,9 @@ export function EventSummary({ event }: { event: Event }) {
 
 export type CardsProps = { selection: CardSelection }
 
-function EventMapCard({ event, selection }: CardsProps & { event: Event }) {
+type CardListProps = CardsProps & { highlight: string }
+
+function EventMapCard({ event, selection, highlight }: CardListProps & { event: Event }) {
   const key = placeKeyFor(event)
   const detailsId = useId()
   const [expanded, setExpanded] = useState(false)
@@ -187,7 +201,7 @@ function EventMapCard({ event, selection }: CardsProps & { event: Event }) {
     >
       <EventThumbnail event={event} />
       <div className="min-w-0 flex-1">
-        <EventSummary event={event} />
+        <EventSummary event={event} highlight={highlight} />
         <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
           <ShowOnMapButton placeKey={key} title={event.title} selection={selection} />
           <DetailsToggle
@@ -197,14 +211,14 @@ function EventMapCard({ event, selection }: CardsProps & { event: Event }) {
             onToggle={() => setExpanded(!expanded)}
           />
         </div>
-        {expanded && <EventDetails event={event} id={detailsId} />}
+        {expanded && <EventDetails event={event} id={detailsId} highlight={highlight} />}
         <EventActions event={event} size="compact" className="mt-2 flex flex-wrap gap-2" />
       </div>
     </li>
   )
 }
 
-function EventCards({ events, ...cardProps }: CardsProps & { events: Event[] }) {
+function EventCards({ events, ...cardProps }: CardListProps & { events: Event[] }) {
   return (
     <ul className="flex flex-col gap-3">
       {events.map((event) => (
@@ -215,7 +229,7 @@ function EventCards({ events, ...cardProps }: CardsProps & { events: Event[] }) 
 }
 
 /** Virtual and never-placed events still belong in the list, just not on the map. */
-function UnplacedEvents({ events, ...cardProps }: CardsProps & { events: Event[] }) {
+function UnplacedEvents({ events, ...cardProps }: CardListProps & { events: Event[] }) {
   const unplaced = events.filter((event) => !pointOf(event))
   if (unplaced.length === 0) return null
   return (
@@ -266,8 +280,8 @@ export function EventsMapList({
   return (
     <>
       <CappedNotice shown={state.events.length} total={state.total} />
-      <EventCards events={state.events.filter(pointOf)} {...cardProps} />
-      <UnplacedEvents events={state.events} {...cardProps} />
+      <EventCards events={state.events.filter(pointOf)} highlight={state.search} {...cardProps} />
+      <UnplacedEvents events={state.events} highlight={state.search} {...cardProps} />
     </>
   )
 }
@@ -294,9 +308,15 @@ export function SearchedAreaBar({ loading, onClear }: { loading: boolean; onClea
 export const eventCount = (shown: number, total: number) =>
   total > shown ? `${shown} of ${total} events` : `${shown} ${shown === 1 ? 'event' : 'events'}`
 
+/** The loaded events' count, and the search they match if any: "3 events for “rescue”". */
+export function countWithSearch(events: Event[], total: number, search: string): string {
+  const count = eventCount(events.length, total)
+  return search ? `${count} for “${search}”` : count
+}
+
 function countMessage(state: EventsState, searchingArea: boolean): string {
   if (!state.events || state.loading) return ''
-  const count = eventCount(state.events.length, state.total)
+  const count = countWithSearch(state.events, state.total, state.search)
   return searchingArea ? `${count} in this map area` : count
 }
 

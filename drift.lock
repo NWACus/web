@@ -58,7 +58,7 @@ sig = "592eed5d59dd9856"
 [[bindings]]
 doc = "CLAUDE.md"
 target = "docs/events-and-courses.md"
-sig = "08cb542c0d2bb890"
+sig = "a8ff1a7a6c2f6c37"
 
 [[bindings]]
 doc = "CLAUDE.md"
@@ -1708,7 +1708,7 @@ sig = "8ab37552aa596073"
 [[bindings]]
 doc = "docs/events-and-courses.md"
 target = "src/app/(frontend)/[center]/events/EventsFilterBar.tsx"
-sig = "6fe0ed62785a8413"
+sig = "deb012e789e16033"
 
 [[bindings]]
 doc = "docs/events-and-courses.md"
@@ -1808,7 +1808,7 @@ sig = "c3454867149e8ac8"
 [[bindings]]
 doc = "docs/events-and-courses.md"
 target = "src/components/EventsMap/EventsMapList.tsx"
-sig = "3d2d94bf41679c86"
+sig = "075967c6cc875075"
 
 [[bindings]]
 doc = "docs/events-and-courses.md"
@@ -1828,7 +1828,7 @@ sig = "a67493ef468baa59"
 [[bindings]]
 doc = "docs/events-and-courses.md"
 target = "src/components/EventsMap/PhoneMapView.tsx"
-sig = "44cf9163c779d547"
+sig = "dada2e0cbe5646cc"
 
 [[bindings]]
 doc = "docs/events-and-courses.md"
@@ -1858,7 +1858,7 @@ sig = "6f6c8cb0223b8346"
 [[bindings]]
 doc = "docs/events-and-courses.md"
 target = "src/components/EventsMap/useAllFilteredEvents.ts"
-sig = "1ff0224fb1fbca5d"
+sig = "e45dd38b44b0bef5"
 
 [[bindings]]
 doc = "docs/events-and-courses.md"
@@ -1948,7 +1948,7 @@ sig = "283ec8147a8ffaa4"
 [[bindings]]
 doc = "docs/events-and-courses.md"
 target = "src/utilities/fuzzySearch.ts"
-sig = "503b95d0bd331c5b"
+sig = "630b248f397db91a"
 
 [[bindings]]
 doc = "docs/events-and-courses.md"
@@ -1998,7 +1998,7 @@ sig = "f4a51d0d7b9c66af"
 [[bindings]]
 doc = "docs/events-and-courses.md"
 target = "src/utilities/queries/getEvents.ts"
-sig = "283947366ac44c06"
+sig = "12d61e865441899e"
 
 [[bindings]]
 doc = "docs/events-and-courses.md"

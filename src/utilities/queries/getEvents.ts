@@ -1,4 +1,4 @@
-import { EVENTS_LIMIT } from '@/constants/defaults'
+import { EVENTS_LIMIT, MAX_EVENTS_LIMIT } from '@/constants/defaults'
 import type { Event } from '@/payload-types'
 import config from '@/payload.config'
 import {
@@ -217,6 +217,8 @@ function searchEvents({ payload, where, query, offset, limit }: SearchEventsArgs
     query,
     offset,
     limit,
+    // The map view loads every match at once
+    maxPageSize: MAX_EVENTS_LIMIT,
     findCandidates: async () => {
       const { docs } = await payload.find({
         collection: 'events',

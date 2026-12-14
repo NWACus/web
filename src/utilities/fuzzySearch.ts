@@ -21,7 +21,7 @@ const MAX_WORDS = 8
 // A single character matches nearly everything, so it isn't treated as a search
 const MIN_QUERY_LENGTH = 2
 
-const MAX_PAGE_SIZE = 50
+const DEFAULT_MAX_PAGE_SIZE = 50
 
 /**
  * Words this short only match exactly, from the start of a word: allowing one typo in "pass" already
@@ -137,12 +137,14 @@ interface SearchPageOptions<T> {
   findCandidates: () => Promise<SearchCandidate[]>
   /** The full documents for one page of ids, in any order. */
   findByIds: (ids: number[]) => Promise<T[]>
+  /** The most documents one page loads in full, whatever `limit` asks for. */
+  maxPageSize?: number
 }
 
 /** The API's offset and limit come straight from the query string; keep them to a sane page. */
-function clampPage(offset: number, limit: number) {
+function clampPage(offset: number, limit: number, maxPageSize: number) {
   const start = Math.max(0, Math.floor(offset) || 0)
-  const size = Math.min(Math.max(1, Math.floor(limit) || 1), MAX_PAGE_SIZE)
+  const size = Math.min(Math.max(1, Math.floor(limit) || 1), maxPageSize)
   return { start, end: start + size }
 }
 
@@ -153,8 +155,9 @@ export async function searchPage<T extends { id: number }>({
   limit,
   findCandidates,
   findByIds,
+  maxPageSize = DEFAULT_MAX_PAGE_SIZE,
 }: SearchPageOptions<T>): Promise<SearchPage<T>> {
-  const { start, end } = clampPage(offset, limit)
+  const { start, end } = clampPage(offset, limit, maxPageSize)
   const rankedIds = rankBySearch(await findCandidates(), query)
   const pageIds = rankedIds.slice(start, end)
   const docs = pageIds.length > 0 ? inIdOrder(await findByIds(pageIds), pageIds) : []

@@ -2,6 +2,7 @@
 
 import { DatePickerField } from '@/components/DatePicker'
 import { type CheckboxOption } from '@/components/filters/CheckboxFilter'
+import { SearchFilter } from '@/components/filters/SearchFilter'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Label } from '@/components/ui/label'
@@ -237,10 +238,12 @@ function CheckboxMenu({
   )
 }
 
-/** The map view's filters, as dropdowns in the bar beside the sort button. */
+/** The map view's search box and filters, as dropdowns in the bar beside the sort button. */
 export function EventsFilterMenus({ options }: { options: EventsFilterOptions }) {
   return (
     <div className="flex items-center gap-2">
+      {/* The bar's scroller already leaves room for the focus ring */}
+      <SearchFilter placeholder="Search events" className="w-48 shrink-0 pt-0 lg:w-56" />
       <DateMenu dateBounds={options.dateBounds} />
       {CHECKBOX_FILTERS.map(({ param, title }) => (
         <CheckboxMenu key={param} param={param} title={title} options={options[param]} />
