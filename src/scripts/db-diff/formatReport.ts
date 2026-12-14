@@ -54,17 +54,14 @@ function deletedRowFindings(name: string, diff: TableDiff, expectations: Expecta
   const deleted = deletedRowCount(diff)
   if (!deleted) return []
   const limit = deletionLimit(expectations, diff.table)
-  const declared = limit === undefined ? '' : ` (declared ≤ ${limit})`
   const summary = diff.rowsCompared
     ? `${name}: ${rows(deleted)} deleted`
     : `${name}: row count dropped by ${deleted} (count-only table)`
-  return [
-    {
-      summary: summary + declared,
-      detail: diff.rowsCompared ? sampleIds('deleted ids', diff.deletedIds) : undefined,
-      expected: limit !== undefined && deleted <= limit,
-    },
-  ]
+  const detail = diff.rowsCompared ? sampleIds('deleted ids', diff.deletedIds) : undefined
+  if (limit === undefined) return [{ summary, detail }]
+  // Fewer than declared means the migration didn't do what its author measured, so it warns too.
+  if (deleted < limit) return [{ summary: `${summary}, fewer than the ${limit} declared`, detail }]
+  return [{ summary: `${summary} (declared ≤ ${limit})`, detail, expected: deleted === limit }]
 }
 
 /** Splits changed columns into expected and unexpected ones, so an expected backfill doesn't hide a stray write. */

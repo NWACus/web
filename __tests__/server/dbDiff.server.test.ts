@@ -558,13 +558,21 @@ describe('expectations', () => {
       ])
     })
 
-    it('lists deletions within the declared max as expected, with the max', () => {
-      const expectations = expecting({ tables: { posts_rels: { deletedRows: { max: 5 } } } })
+    it('lists deletions that reach the declared max as expected, with the max', () => {
+      const expectations = expecting({ tables: { posts_rels: { deletedRows: { max: 3 } } } })
 
       expect(findingsFor(report, expectations)).toEqual([])
       expect(formatReport(report, { detailed: false, expectations })).toContain(
-        '- `posts_rels`: 3 rows deleted (declared ≤ 5)',
+        '- `posts_rels`: 3 rows deleted (declared ≤ 3)',
       )
+    })
+
+    it('warns when fewer rows are deleted than declared', () => {
+      const expectations = expecting({ tables: { posts_rels: { deletedRows: { max: 5 } } } })
+
+      expect(findingsFor(report, expectations)).toEqual([
+        '`posts_rels`: 3 rows deleted, fewer than the 5 declared',
+      ])
     })
 
     it('adds up the maxes that pending migrations declare for one table', () => {
