@@ -114,8 +114,7 @@ export const AVALANCHE_CENTERS = {
   },
   nysac: {
     name: 'New York State Avalanche Center',
-    // Placeholder until NYSAC has a domain of its own
-    customDomain: 'nysac.avy-fx.org',
+    customDomain: 'avalanche.ny.gov',
     timezone: US_TIMEZONES.EASTERN,
   },
   pac: {
