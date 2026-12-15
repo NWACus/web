@@ -8,7 +8,7 @@
  * dated page never ships the whole list. Today lives at `/weather/forecast`; any other date at
  * `/weather/forecast/<date>`.
  */
-import { seasonOfDate } from '@/services/nac/forecastArchive'
+import { seasonOfDate, todayInTimezone } from '@/services/nac/forecastArchive'
 import { max, parseISO, startOfMonth } from 'date-fns'
 import { Loader2 } from 'lucide-react'
 import Link from 'next/link'
@@ -70,10 +70,13 @@ function usePublishedDates(initialDates: string[], initialRange: { from: string;
   return { published, loading, loadMonth }
 }
 
-/** Today as the page rendered it, then the client's own clock: dated pages are cached for weeks. */
-function useToday(renderedToday: string) {
+/**
+ * Today as the page rendered it, then the client's own clock in the center's timezone: dated pages
+ * are cached for weeks.
+ */
+function useToday(renderedToday: string, timeZone: string) {
   const [today, setToday] = useState(renderedToday)
-  useEffect(() => setToday(dayKey(new Date())), [])
+  useEffect(() => setToday(todayInTimezone(timeZone)), [timeZone])
   return today
 }
 
@@ -166,18 +169,21 @@ export function DatePicker({
   today: renderedToday,
   initialDates,
   initialRange,
+  timeZone,
 }: {
   /** The date shown, `YYYY-MM-DD`. */
   date: string
   /** Today when the page rendered; dated pages are cached for weeks, so the client re-reads it. */
   today: string
+  /** The center's IANA timezone, whose calendar day is "today". */
+  timeZone: string
   /** Dates with a published forecast inside `initialRange`, oldest first. */
   initialDates: string[]
   /** The `from`/`to` window `initialDates` covers. */
   initialRange: { from: string; to: string }
 }) {
   const { published, loading, loadMonth } = usePublishedDates(initialDates, initialRange)
-  const today = useToday(renderedToday)
+  const today = useToday(renderedToday, timeZone)
   const { month, showMonth } = useCalendarMonth(date, loadMonth)
   // The page's own window: browsing elsewhere loads far-off dates that aren't this date's neighbors.
   const { olderHref, newerHref } = adjacentForecastHrefs(initialDates, date, today, BASE)

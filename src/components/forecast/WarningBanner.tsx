@@ -12,6 +12,7 @@
 import { AlertTriangle, ChevronDown } from 'lucide-react'
 
 import { warningBannerColor, warningBannerHeading } from '@/components/warnings/warningPresentation'
+import { ZonedDateTime } from '@/components/ZonedDateTime'
 import type { WarningProduct } from '@/services/nac/model/forecast'
 import { formatDateTime } from '@/utilities/formatDateTime'
 
@@ -23,7 +24,13 @@ interface WarningBannerProps {
   timezone: string | null | undefined
 }
 
-const DATE_FORMAT = "EEEE, MMMM d, yyyy 'at' h:mm a zzz"
+const DATE_FORMAT = "EEEE, MMMM d, yyyy 'at' h:mm a"
+
+/** A warning time in the center's timezone, with the viewer's own when theirs disagrees. */
+function WarningTime({ iso, timezone }: { iso: string; timezone: string | null | undefined }) {
+  if (!timezone) return formatDateTime(iso, timezone, DATE_FORMAT)
+  return <ZonedDateTime dateTime={iso} timeZone={timezone} format={DATE_FORMAT} />
+}
 
 /** The always-visible alarm: what it is, what to do, and how long it holds. */
 function AlertBar({
@@ -48,11 +55,11 @@ function AlertBar({
         <div className="flex flex-col gap-x-6 gap-y-0.5 border-l-2 border-white/60 pl-2 text-xs sm:flex-row printWide:flex-row">
           <span>
             <span className="font-semibold uppercase">Issued</span>{' '}
-            {formatDateTime(warning.published_time, timezone, DATE_FORMAT)}
+            <WarningTime iso={warning.published_time} timezone={timezone} />
           </span>
           <span>
             <span className="font-semibold uppercase">Expires</span>{' '}
-            {formatDateTime(warning.expires_time, timezone, DATE_FORMAT)}
+            <WarningTime iso={warning.expires_time} timezone={timezone} />
           </span>
         </div>
       </div>
@@ -80,8 +87,8 @@ function AlertDetail({
     >
       <p>
         <span className="font-semibold">When:</span> In effect from{' '}
-        {formatDateTime(warning.published_time, timezone, DATE_FORMAT)} to{' '}
-        {formatDateTime(warning.expires_time, timezone, DATE_FORMAT)}
+        <WarningTime iso={warning.published_time} timezone={timezone} /> to{' '}
+        <WarningTime iso={warning.expires_time} timezone={timezone} />
       </p>
       {warning.affected_area && (
         <p>

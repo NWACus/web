@@ -5,11 +5,13 @@
  * case rather than the widget's uppercase.
  *
  * Rendered as a plain block (no Card) so it composes inside the all-zones listing and the weather
- * section. Times are formatted in the avalanche center's timezone (from the NAC metadata) because
- * the page is server-rendered and has no client locale to fall back on.
+ * section. Times are in the avalanche center's timezone (from the NAC metadata), with its
+ * abbreviation, and the viewer's local time follows when their timezone disagrees.
  */
+import { ZonedDateTime } from '@/components/ZonedDateTime'
 import type { Forecast, Summary } from '@/services/nac/model/forecast'
 import { formatDateTime } from '@/utilities/formatDateTime'
+import type { ReactNode } from 'react'
 
 interface ForecastHeaderProps {
   forecast: Pick<Forecast | Summary, 'published_time' | 'expires_time' | 'author'>
@@ -19,19 +21,20 @@ interface ForecastHeaderProps {
 /** The widget's `dddd, MMMM D, YYYY - h:mmA`, e.g. "Sunday, April 5, 2026 - 6:19AM". */
 const DATE_FORMAT = 'EEEE, MMMM d, yyyy - h:mma'
 
-function formatInZone(iso: string | null, timezone: string | null | undefined): string | null {
+function formatInZone(iso: string | null, timezone: string | null | undefined): ReactNode {
   if (!iso) return null
   const date = new Date(iso)
   if (isNaN(date.getTime())) return null
-  return formatDateTime(iso, timezone, DATE_FORMAT)
+  if (!timezone) return formatDateTime(iso, timezone, DATE_FORMAT)
+  return <ZonedDateTime dateTime={iso} timeZone={timezone} format={DATE_FORMAT} />
 }
 
 interface MetaItem {
   label: string
-  value: string | null
+  value: ReactNode
 }
 
-function hasValue(item: MetaItem): item is { label: string; value: string } {
+function hasValue(item: MetaItem): item is { label: string; value: NonNullable<ReactNode> } {
   return Boolean(item.value)
 }
 

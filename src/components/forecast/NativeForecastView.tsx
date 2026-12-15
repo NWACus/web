@@ -230,6 +230,7 @@ function DatePickerSection({
           initialRange={initialRange}
           calendarStart={pickerSettings.calendarStart}
           showZoneName={pickerSettings.showZoneName}
+          timeZone={pickerSettings.timeZone}
         />
       </div>
     </ForecastErrorBoundary>

@@ -151,7 +151,13 @@ export async function ForecastPage({ centerSlug, date }: { centerSlug: string; d
   ])
   const zonePaths = day ? await zonePathsOf(centerSlug, date, shown, metadata.timezone) : {}
   const picker = (
-    <DatePicker date={shown} today={today} initialDates={dates} initialRange={window} />
+    <DatePicker
+      date={shown}
+      today={today}
+      initialDates={dates}
+      initialRange={window}
+      timeZone={metadata.timezone}
+    />
   )
   // Today's page only: it is the one a correction, a new issuance or a withdrawal can change.
   const freshness = date ? null : (

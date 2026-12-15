@@ -259,15 +259,19 @@ export interface ForecastPickerSettings {
   calendarStart: string
   /** The widget names the zone in the dropdown only when the center has more than one. */
   showZoneName: boolean
+  /** The center's IANA timezone, which decides what "today" and "tomorrow" are. */
+  timeZone: string
 }
 
 export function forecastPickerSettings(center: {
   widget_config: { forecast?: { start_year?: number } }
   zones: { status: string }[]
+  timezone: string
 }): ForecastPickerSettings {
   return {
     calendarStart: forecastCalendarStart(center.widget_config.forecast?.start_year),
     showZoneName: center.zones.filter((zone) => zone.status === 'active').length > 1,
+    timeZone: center.timezone,
   }
 }
 

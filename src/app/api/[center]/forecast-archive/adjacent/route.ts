@@ -35,7 +35,7 @@ const ZONE_NOT_FOUND: AdjacentSearch = { error: 'Zone not found', status: 404 }
 async function searchAdjacent(center: string, query: AdjacentQuery): Promise<AdjacentSearch> {
   const metadata = await getAvalancheCenterMetadata(center)
   const calendarStart = forecastCalendarStart(metadata.widget_config.forecast?.start_year)
-  const latest = latestValidDate()
+  const latest = latestValidDate(metadata.timezone)
   if (!isWithinCalendar(query.date, calendarStart, latest)) return OUTSIDE_CALENDAR
 
   const zone = await resolveDatedZoneFromSlug(center, query.zoneSlug)

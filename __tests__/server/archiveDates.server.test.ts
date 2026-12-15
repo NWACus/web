@@ -304,13 +304,16 @@ describe('forecastPickerSettings', () => {
     const settings = forecastPickerSettings({
       widget_config: { forecast: { start_year: 2025 } },
       zones: [zone('active')],
+      timezone: 'America/Denver',
     })
     expect(settings.calendarStart).toBe('2024-09-01')
+    expect(settings.timeZone).toBe('America/Denver')
   })
 
   it('names the zone only when the center has more than one active zone', () => {
-    const single = { widget_config: {}, zones: [zone('active'), zone('disabled')] }
-    const several = { widget_config: {}, zones: [zone('active'), zone('active')] }
+    const timezone = 'America/Denver'
+    const single = { widget_config: {}, zones: [zone('active'), zone('disabled')], timezone }
+    const several = { widget_config: {}, zones: [zone('active'), zone('active')], timezone }
 
     expect(forecastPickerSettings(single).showZoneName).toBe(false)
     expect(forecastPickerSettings(several).showZoneName).toBe(true)

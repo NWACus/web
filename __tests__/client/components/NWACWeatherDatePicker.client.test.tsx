@@ -31,7 +31,15 @@ afterEach(() => {
 })
 
 function renderPicker(date: string) {
-  return render(<DatePicker date={date} today={TODAY} initialDates={DATES} initialRange={RANGE} />)
+  return render(
+    <DatePicker
+      date={date}
+      today={TODAY}
+      initialDates={DATES}
+      initialRange={RANGE}
+      timeZone="America/Los_Angeles"
+    />,
+  )
 }
 
 describe('dateHref', () => {
@@ -60,6 +68,19 @@ describe('DatePicker', () => {
     expect(screen.getByRole('link', { name: 'Newer forecast' })).toHaveAttribute(
       'href',
       '/weather/forecast',
+    )
+  })
+
+  it('reads today from the center’s calendar, not the viewer’s', async () => {
+    // 8 PM Sep 23 in Seattle, already Sep 24 in UTC.
+    jest.setSystemTime(new Date('2026-09-24T03:00:00Z'))
+    renderPicker('2026-09-22')
+
+    await waitFor(() =>
+      expect(screen.getByRole('link', { name: 'Newer forecast' })).toHaveAttribute(
+        'href',
+        '/weather/forecast',
+      ),
     )
   })
 

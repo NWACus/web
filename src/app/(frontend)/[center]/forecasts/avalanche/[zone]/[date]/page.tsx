@@ -147,7 +147,7 @@ interface CoveringSearch {
  */
 async function coveringDateBeforeWindow(search: CoveringSearch): Promise<string | null> {
   const { center, zone, window, date, timezone, calendarStart } = search
-  if (!isWithinCalendar(date, calendarStart, latestValidDate())) return null
+  if (!isWithinCalendar(date, calendarStart, latestValidDate(timezone))) return null
 
   return findCoveringDateBeforeWindow({
     date,

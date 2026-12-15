@@ -17,7 +17,7 @@
  * The pure decisions (month windows, link targets, arrow stepping) live in
  * `./datePickerNavigation` so they can be unit-tested without React.
  */
-import { addDays, parseISO, startOfMonth } from 'date-fns'
+import { parseISO, startOfMonth } from 'date-fns'
 import { CalendarX, History, Loader2, MapPin } from 'lucide-react'
 import Link from 'next/link'
 import { useRouter } from 'nextjs-toploader/app'
@@ -26,7 +26,7 @@ import type { DayButton } from 'react-day-picker'
 
 import { Button } from '@/components/ui/button'
 import { Calendar } from '@/components/ui/calendar'
-import type { AdjacentDirection } from '@/services/nac/adjacentForecast'
+import { latestValidDate, type AdjacentDirection } from '@/services/nac/adjacentForecast'
 import {
   dangerColor,
   dangerLevelFromRating,
@@ -77,6 +77,8 @@ interface ForecastDatePickerProps {
   calendarStart: string
   /** Name the zone in the dropdown; the widget does only when the center has several. */
   showZoneName: boolean
+  /** The center's timezone: its "tomorrow" is the newest day a forecast can be for. */
+  timeZone: string
 }
 
 /** How long the "nothing found" notice stays up — the legacy widget's 1.5 seconds. */
@@ -96,12 +98,14 @@ const DayLinkContext = createContext<{
   loadedMonths: Set<string>
   hrefFor: (date: string) => string
   shownDate: string | null
+  latest: string
   onEmptyDay: () => void
 }>({
   days: new Map(),
   loadedMonths: new Set(),
   hrefFor: () => '#',
   shownDate: null,
+  latest: '',
   onEmptyDay: () => {},
 })
 
@@ -111,12 +115,12 @@ const DayLinkContext = createContext<{
  * that it is empty) or while it is still in the future.
  */
 function DayLink({ day, className }: ComponentProps<typeof DayButton>) {
-  const { days, loadedMonths, hrefFor, shownDate, onEmptyDay } = useContext(DayLinkContext)
+  const { days, loadedMonths, hrefFor, shownDate, latest, onEmptyDay } = useContext(DayLinkContext)
   const key = dayKey(day.date)
   const forecastDay = days.get(key)
 
   if (!forecastDay) {
-    if (!loadedMonths.has(monthKey(day.date)) || key > dayKey(new Date())) {
+    if (!loadedMonths.has(monthKey(day.date)) || key >= latest) {
       return <MutedDay date={day.date} className={className} />
     }
     return <EmptyDay date={day.date} onPick={onEmptyDay} className={className} />
@@ -314,6 +318,7 @@ export function ForecastDatePicker({
   initialRange,
   calendarStart,
   showZoneName,
+  timeZone,
 }: ForecastDatePickerProps) {
   const { days, loadedMonths, loading, loadMonth } = useForecastArchive(
     center,
@@ -327,6 +332,7 @@ export function ForecastDatePicker({
   const hrefFor = (date: string) => forecastHref(basePath, currentDate, date)
 
   const loadedDates = useMemo(() => Array.from(days.keys()), [days])
+  const latest = latestValidDate(timeZone)
   const arrows = forecastArrowPlan({
     loadedDates,
     loadedMonths,
@@ -334,7 +340,7 @@ export function ForecastDatePicker({
     currentDate,
     basePath,
     calendarStart,
-    latest: dayKey(addDays(new Date(), 1)),
+    latest,
   })
   const { notice, lookupFor } = useArrowLookup({
     center,
@@ -361,6 +367,7 @@ export function ForecastDatePicker({
         currentDate={currentDate}
         shownDate={shownDate}
         calendarStart={calendarStart}
+        latest={latest}
         days={days}
         loadedMonths={loadedMonths}
         hrefFor={hrefFor}
@@ -374,6 +381,8 @@ export function ForecastDatePicker({
 type CalendarProps = {
   shownDate: string | null
   calendarStart: string
+  /** The center's tomorrow, `YYYY-MM-DD`: the newest day a forecast can be for. */
+  latest: string
   days: Map<string, ForecastArchiveDate>
   loadedMonths: Set<string>
   hrefFor: (date: string) => string
@@ -453,15 +462,14 @@ function PopoverFooter({
 function DangerCalendar({
   shownDate,
   calendarStart,
+  latest,
   days,
   loadedMonths,
   hrefFor,
   loading,
   loadMonth,
 }: CalendarProps) {
-  const [month, setMonth] = useState<Date>(() =>
-    startOfMonth(shownDate ? parseISO(shownDate) : new Date()),
-  )
+  const [month, setMonth] = useState<Date>(() => startOfMonth(parseISO(shownDate ?? latest)))
   const [notice, flashNotice] = useFlashMessage(NOTICE_MS)
 
   const handleMonthChange = (next: Date) => {
@@ -474,6 +482,7 @@ function DangerCalendar({
     loadedMonths,
     hrefFor,
     shownDate,
+    latest,
     onEmptyDay: () => flashNotice(NOTHING_FOUND),
   }
 
@@ -488,7 +497,7 @@ function DangerCalendar({
           onMonthChange={handleMonthChange}
           // A plain calendar day parses as local midnight, so the start can't slip to Aug 31.
           startMonth={parseISO(calendarStart)}
-          endMonth={new Date()}
+          endMonth={parseISO(latest)}
           components={{ DayButton: DayLink }}
         />
       </DayLinkContext.Provider>

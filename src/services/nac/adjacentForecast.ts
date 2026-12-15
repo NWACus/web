@@ -17,6 +17,7 @@ import { parseISO } from 'date-fns/parseISO'
 import { startOfMonth } from 'date-fns/startOfMonth'
 
 import { coversDay, isCalendarDate, type ZoneArchiveDate } from './archiveDates'
+import { todayInTimezone } from './forecastArchive'
 
 export type AdjacentDirection = 'older' | 'newer'
 
@@ -100,9 +101,12 @@ export function isWithinCalendar(date: string, calendarStart: string, latest: st
   return date >= calendarStart && date <= latest
 }
 
-/** The latest valid date that can exist now: tomorrow, for a forecast published this evening. */
-export function latestValidDate(now: Date = new Date()): string {
-  return format(addDays(now, 1), 'yyyy-MM-dd')
+/**
+ * The latest valid date that can exist now: tomorrow in the center's timezone, for a forecast
+ * published this evening.
+ */
+export function latestValidDate(timezone: string | null | undefined, now = new Date()): string {
+  return format(addDays(parseISO(todayInTimezone(timezone, now)), 1), 'yyyy-MM-dd')
 }
 
 /**

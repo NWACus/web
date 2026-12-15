@@ -57,6 +57,7 @@ function renderPicker(props: Partial<ComponentProps<typeof ForecastDatePicker>> 
       initialRange={{ from: '2026-01-01', to: '2026-02-28' }}
       calendarStart="2025-09-01"
       showZoneName
+      timeZone="America/Los_Angeles"
       {...props}
     />,
   )
@@ -140,6 +141,21 @@ describe('ForecastDatePicker', () => {
     const calendar = screen.getByRole('grid')
     expect(within(calendar).queryByRole('button', { name: 'Fri Feb 20 2026' })).toBeNull()
     expect(within(calendar).queryByRole('link', { name: 'Fri Feb 20 2026' })).toBeNull()
+  })
+
+  it('decides which days are still to come by the center’s calendar, not the viewer’s', () => {
+    // 9:30 PM Feb 15 in Honolulu, 2:30 AM Feb 16 in New York.
+    jest.setSystemTime(new Date('2026-02-16T07:30:00Z'))
+    const feb16 = { name: 'Mon Feb 16 2026' }
+
+    const { unmount } = renderPicker({ timeZone: 'Pacific/Honolulu' })
+    openCalendar('Feb 9, 2026')
+    expect(within(screen.getByRole('grid')).queryByRole('button', feb16)).toBeNull()
+    unmount()
+
+    renderPicker({ timeZone: 'America/New_York' })
+    openCalendar('Feb 9, 2026')
+    expect(within(screen.getByRole('grid')).getByRole('button', feb16)).toBeInTheDocument()
   })
 
   it('steps older across the loaded window by asking the server', async () => {

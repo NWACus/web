@@ -4,7 +4,15 @@ import '@testing-library/jest-dom'
 import { render, screen } from '@testing-library/react'
 import { warningFixture } from '../../fixtures/warningProducts'
 
+jest.mock('../../../src/utilities/getBrowserTimezone', () => ({
+  getBrowserTimezone: jest.fn(),
+}))
+
+const { getBrowserTimezone } = jest.requireMock('../../../src/utilities/getBrowserTimezone')
+
 const TZ = 'America/Los_Angeles'
+
+beforeEach(() => getBrowserTimezone.mockReturnValue(TZ))
 
 // The danger scale's High red; warnings and watches share it, specials are blue.
 const HIGH_RED = 'rgb(237, 28, 36)'
@@ -74,6 +82,15 @@ describe('WarningBanner', () => {
       'When: In effect from Thursday, January 8, 2026 at 6:00 AM PST to Thursday, January 8, 2026 at 6:00 PM PST',
     )
     expect(when?.closest('summary')).toBeNull()
+  })
+
+  it('adds the viewer’s own time when their zone differs', () => {
+    getBrowserTimezone.mockReturnValue('America/Denver')
+    render(<WarningBanner warning={warningFixture(ProductType.Warning)} timezone={TZ} />)
+
+    expect(screen.getByText('When:').parentElement).toHaveTextContent(
+      'In effect from Thursday, January 8, 2026 at 6:00 AM PST (your time: 7:00 AM MST) to Thursday, January 8, 2026 at 6:00 PM PST (your time: 7:00 PM MST)',
+    )
   })
 
   it('sanitizes the hazard discussion', () => {

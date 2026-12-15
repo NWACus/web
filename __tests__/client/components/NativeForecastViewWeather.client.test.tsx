@@ -87,7 +87,11 @@ function renderView(props: Partial<ComponentProps<typeof NativeForecastView>>) {
       currentDate="2026-09-15"
       selectedDate={null}
       basePath="/forecasts/avalanche/olympics"
-      pickerSettings={{ calendarStart: '2019-11-01', showZoneName: false }}
+      pickerSettings={{
+        calendarStart: '2019-11-01',
+        showZoneName: false,
+        timeZone: 'America/Los_Angeles',
+      }}
       centerDetails={{ type: null, elevationBandsUrl: null }}
       {...props}
     />,

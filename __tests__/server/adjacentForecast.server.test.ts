@@ -82,7 +82,14 @@ describe('isWithinCalendar', () => {
 
 describe('latestValidDate', () => {
   it('is tomorrow, for a forecast published this evening', () => {
-    expect(latestValidDate(new Date(2026, 0, 31, 20))).toBe('2026-02-01')
+    expect(latestValidDate('America/Denver', new Date('2026-02-01T03:00:00Z'))).toBe('2026-02-01')
+  })
+
+  it('counts tomorrow from the center’s day, not the server’s', () => {
+    // 8 PM Jan 31 in Seattle is already Feb 1 in UTC.
+    const now = new Date('2026-02-01T04:00:00Z')
+    expect(latestValidDate('America/Los_Angeles', now)).toBe('2026-02-01')
+    expect(latestValidDate('UTC', now)).toBe('2026-02-02')
   })
 })
 
