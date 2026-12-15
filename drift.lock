@@ -8,7 +8,7 @@ sig = "c950d09e41153567"
 [[bindings]]
 doc = "CLAUDE.md"
 target = "docs/coding-guide.md"
-sig = "eedbe690670280b1"
+sig = "f301b97ba375de8b"
 
 [[bindings]]
 doc = "CLAUDE.md"
@@ -73,7 +73,7 @@ sig = "047c7529199a3343"
 [[bindings]]
 doc = "CLAUDE.md"
 target = "docs/onboarding.md"
-sig = "7bf6fadcb676c330"
+sig = "d9ee416f159571ab"
 
 [[bindings]]
 doc = "CLAUDE.md"
@@ -917,8 +917,18 @@ sig = "f45be886a9ef77cb"
 
 [[bindings]]
 doc = "docs/coding-guide.md"
+target = "__tests__/helpers/rawTextTransform.cjs"
+sig = "c60bd4f69a4788a2"
+
+[[bindings]]
+doc = "docs/coding-guide.md"
 target = "jest.config.mjs"
-sig = "93856d4c3ca3e5cd"
+sig = "26cb2c4256657c77"
+
+[[bindings]]
+doc = "docs/coding-guide.md"
+target = "next.config.ts"
+sig = "a1f3d69c20ced7cc"
 
 [[bindings]]
 doc = "docs/coding-guide.md"
@@ -1253,7 +1263,7 @@ sig = "b48b3d1c67a448af"
 [[bindings]]
 doc = "docs/decisions/019-native-product-page-architecture.md"
 target = ".fallowrc.json"
-sig = "d4172bc50f159867"
+sig = "536672d5ae953d3c"
 
 [[bindings]]
 doc = "docs/decisions/019-native-product-page-architecture.md"
@@ -1688,7 +1698,7 @@ sig = "1109f2020067761a"
 [[bindings]]
 doc = "docs/error-tracking.md"
 target = "next.config.ts"
-sig = "8b1d5aafca5bcb3c"
+sig = "a1f3d69c20ced7cc"
 
 [[bindings]]
 doc = "docs/error-tracking.md"
@@ -2228,7 +2238,7 @@ sig = "006ace2d385d431e"
 [[bindings]]
 doc = "docs/onboarding.md"
 target = "next.config.ts"
-sig = "8b1d5aafca5bcb3c"
+sig = "a1f3d69c20ced7cc"
 
 [[bindings]]
 doc = "docs/onboarding.md"
@@ -2239,11 +2249,6 @@ sig = "79d2edbc133b14b9"
 doc = "docs/onboarding.md"
 target = "src/app/(frontend)/[center]/theme-preview/page.tsx"
 sig = "092a1be704297a39"
-
-[[bindings]]
-doc = "docs/onboarding.md"
-target = "src/app/(frontend)/brandColorSlugs.ts"
-sig = "4b3a48f0afd7015a"
 
 [[bindings]]
 doc = "docs/onboarding.md"
@@ -2653,7 +2658,7 @@ sig = "d3800c363de12669"
 [[bindings]]
 doc = "docs/testing.md"
 target = "jest.config.mjs"
-sig = "93856d4c3ca3e5cd"
+sig = "26cb2c4256657c77"
 
 [[bindings]]
 doc = "docs/troubleshooting.md"

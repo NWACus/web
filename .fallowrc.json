@@ -1,6 +1,6 @@
 {
   "$schema": "https://raw.githubusercontent.com/fallow-rs/fallow/main/schema.json",
-  "entry": ["scripts/e2e/msw-preload.mjs"],
+  "entry": ["scripts/e2e/msw-preload.mjs", "__tests__/helpers/rawTextTransform.cjs"],
   "ignorePatterns": [
     "src/payload-types.ts",
     "src/migrations/**",

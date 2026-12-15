@@ -12,7 +12,14 @@ function addEsmTransformSupport(jestConfig) {
   return {
     ...jestConfig,
     transformIgnorePatterns: ['^.+\\.module\\.(css|sass|scss)$'],
+    transform: {
+      ...jestConfig.transform,
+      '\\.css$': '<rootDir>/__tests__/helpers/rawTextTransform.cjs',
+    },
     moduleNameMapper: {
+      // `file.css?raw` → the real file, which rawTextTransform turns into a string export.
+      // Listed before next/jest's mappers, which would otherwise stub every .css import.
+      '^(.+\\.css)\\?raw$': '$1',
       ...jestConfig.moduleNameMapper,
       // file-type is a pure ESM package that Jest/SWC can't transform.
       // No tests need actual file-type detection, so stub it out.

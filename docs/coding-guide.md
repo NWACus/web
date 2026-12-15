@@ -352,6 +352,10 @@ Our `jest.config.mjs` overrides this with `addEsmTransformSupport()`, which remo
 
 See [vercel/next.js#35634](https://github.com/vercel/next.js/issues/35634) for background on this issue.
 
+### Raw text imports
+
+`import text from './file.css?raw'` gives the file's contents as a string, bundled at build time so server code needn't read `src/` from disk (it isn't deployed). A rule in `next.config.ts` handles it for webpack; `jest.config.mjs` maps the import to the real file and `__tests__/helpers/rawTextTransform.cjs` turns it into a string, so tests see the same text.
+
 ### Prefer real configs over synthetic mocks
 
 When testing functions that depend on block or collection configs, **import the real configs** rather than creating synthetic mock versions. Synthetic configs can silently drift from reality — if a relationship field is renamed or a block's structure changes, tests using mocks will keep passing while the real code breaks. Using real configs means you don't have to remember to update a second copy.

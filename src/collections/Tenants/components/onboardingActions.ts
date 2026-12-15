@@ -1,7 +1,7 @@
 'use server'
 
 import { hasSuperAdminPermissions } from '@/access/hasSuperAdminPermissions'
-import { brandColorSlugs } from '@/app/(frontend)/brandColorSlugs'
+import colorsCss from '@/app/(frontend)/colors.css?raw'
 import { centerColorMap } from '@/app/api/[center]/og/centerColorMap'
 import {
   provision,
@@ -31,6 +31,23 @@ export type ProvisioningStatus = {
   theme: { brandColors: boolean; ogColors: boolean }
   tenantCreatedAt: string | null
   settings: { id?: number | string }
+}
+
+function themeStatus(slug: string): ProvisioningStatus['theme'] {
+  return {
+    // colors.css is built in as text (see next.config.ts), so a class like `.dvac {` means themed
+    brandColors: colorsCss.includes(`.${slug} {`),
+    ogColors: slug in centerColorMap,
+  }
+}
+
+function derivedStatus(
+  status: ProvisioningStatus['status'],
+  themeComplete: boolean,
+): ProvisioningStatus['status'] | undefined {
+  if (status === 'complete' && !themeComplete) return 'manual'
+  if (status === 'manual' && themeComplete) return 'complete'
+  return undefined
 }
 
 export async function checkProvisioningStatusAction(
@@ -67,20 +84,14 @@ export async function checkProvisioningStatusAction(
       }
     }
 
-    const theme = {
-      brandColors: brandColorSlugs.includes(tenant.slug),
-      // Check if the tenant slug exists as a key in centerColorMap in the OG route
-      ogColors: tenant.slug in centerColorMap,
-    }
+    const theme = themeStatus(tenant.slug)
     const themeComplete = theme.brandColors && theme.ogColors
 
     // Manual code-level items (brand colors in colors.css, OG colors in
     // centerColorMap) live outside the DB. Flip between 'complete' and
     // 'manual' based on the theme check, and persist it so the list-view
     // cell can render the same state without re-checking per row.
-    let nextStatus: typeof status | undefined
-    if (status === 'complete' && !themeComplete) nextStatus = 'manual'
-    else if (status === 'manual' && themeComplete) nextStatus = 'complete'
+    const nextStatus = derivedStatus(status, themeComplete)
     if (nextStatus) {
       await payload
         .update({

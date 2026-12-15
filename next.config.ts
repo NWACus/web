@@ -60,6 +60,10 @@ const nextConfig: NextConfig = {
     // Ignores a nasty-looking but apparently harmless error resulting from importing Sentry in client components
     // Reference: https://github.com/getsentry/sentry-javascript/issues/12077#issuecomment-2407569917
     config.ignoreWarnings = [{ module: /@opentelemetry\/instrumentation/ }]
+    // `import text from './file.css?raw'` bundles the file's text as a string. It must come first
+    // in Next's `oneOf`, or Next's CSS loaders claim the file.
+    const nextRules = config.module.rules.find((rule: { oneOf?: unknown[] }) => rule.oneOf)
+    nextRules.oneOf.unshift({ resourceQuery: /raw/, type: 'asset/source' })
     return config
   },
   ...(process.env.LOCAL_FLAG_ENABLE_FULL_URL_LOGGING === 'true' && {
