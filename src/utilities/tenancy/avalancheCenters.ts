@@ -113,7 +113,7 @@ export const AVALANCHE_CENTERS = {
     timezone: US_TIMEZONES.PACIFIC,
   },
   nysac: {
-    name: 'New York State Avalanche Center',
+    name: 'Department of Environmental Conservation Avalanche Forecast Center',
     // Placeholder until NYSAC has a domain of its own
     customDomain: 'nysac.avy-fx.org',
     timezone: US_TIMEZONES.EASTERN,

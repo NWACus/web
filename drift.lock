@@ -1133,7 +1133,7 @@ sig = "7cd9c3eccca48654"
 [[bindings]]
 doc = "docs/decisions/013-hardcoded-tenant-lookup.md"
 target = "src/utilities/tenancy/avalancheCenters.ts"
-sig = "cd8af09a6f024ecf"
+sig = "586d177b03f8e35e"
 
 [[bindings]]
 doc = "docs/decisions/014-built-in-pages-drive-navigation.md"
@@ -1288,7 +1288,7 @@ sig = "8eb97b822b21e97b"
 [[bindings]]
 doc = "docs/decisions/020-center-timezone-is-a-hardcoded-fact.md"
 target = "src/utilities/tenancy/avalancheCenters.ts"
-sig = "cd8af09a6f024ecf"
+sig = "586d177b03f8e35e"
 
 [[bindings]]
 doc = "docs/decisions/020-center-timezone-is-a-hardcoded-fact.md"
@@ -2298,7 +2298,7 @@ sig = "242c9e44d6c728a3"
 [[bindings]]
 doc = "docs/onboarding.md"
 target = "src/utilities/tenancy/avalancheCenters.ts"
-sig = "cd8af09a6f024ecf"
+sig = "586d177b03f8e35e"
 
 [[bindings]]
 doc = "docs/onboarding.md"
