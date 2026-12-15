@@ -63,7 +63,9 @@ const resolveSlugParts = async (
   }
 
   const prefix = prefixFrom ? await resolvePrefixSlug(prefixFrom, args) : ''
-  const date = dateField ? formatDateForSlug(args.data?.[dateField]) : ''
+  const date = dateField
+    ? formatDateForSlug(args.data?.[dateField], args.data?.[`${dateField}_tz`])
+    : ''
   return { prefix, base, date }
 }
 

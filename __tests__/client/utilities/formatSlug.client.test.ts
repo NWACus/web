@@ -51,6 +51,17 @@ describe('formatDateForSlug', () => {
     expect(formatDateForSlug(new Date(Date.UTC(2025, 10, 13)))).toBe('2025-11-13')
   })
 
+  it('uses the calendar day in the given timezone', () => {
+    // 6pm Pacific on Nov 13 is already Nov 14 in UTC
+    expect(formatDateForSlug('2025-11-14T02:00:00.000Z', 'America/Los_Angeles')).toBe('2025-11-13')
+    expect(formatDateForSlug('2025-11-14T02:00:00.000Z', 'Asia/Tokyo')).toBe('2025-11-14')
+  })
+
+  it('falls back to UTC for a missing or unknown timezone', () => {
+    expect(formatDateForSlug('2025-11-14T02:00:00.000Z', null)).toBe('2025-11-14')
+    expect(formatDateForSlug('2025-11-14T02:00:00.000Z', 'Not/AZone')).toBe('2025-11-14')
+  })
+
   it('returns an empty string for an invalid date string', () => {
     expect(formatDateForSlug('not-a-date')).toBe('')
   })
