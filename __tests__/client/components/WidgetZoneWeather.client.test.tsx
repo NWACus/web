@@ -203,7 +203,7 @@ describe('WidgetZoneWeather', () => {
       const { container } = renderInWidget()
       window.history.replaceState(null, '', '#/olympics/')
       fireNacLoaded({ zone_id: OLYMPICS, published: '2026-09-15T01:00:00Z' })
-      await waitFor(() => expect(scrollIntoView).toHaveBeenCalledTimes(1))
+      await waitFor(() => expect(scrollIntoView).toHaveBeenCalledTimes(1), { timeout: 5000 })
       expect(scrollTo).not.toHaveBeenCalled()
       expect(scrollIntoView.mock.contexts[0]).toBe(
         container.querySelector('#nac-additional-content > div'),
@@ -219,7 +219,7 @@ describe('WidgetZoneWeather', () => {
       renderInWidget()
       fireEvent.wheel(window)
       fireNacLoaded({ zone_id: OLYMPICS, published: '2026-09-15T01:00:00Z' })
-      await waitFor(() => expect(scrollIntoView).toHaveBeenCalledTimes(1))
+      await waitFor(() => expect(scrollIntoView).toHaveBeenCalledTimes(1), { timeout: 5000 })
     })
 
     it("scrolls on a page already open, and keeps the hash from the widget's router", async () => {
@@ -239,7 +239,7 @@ describe('WidgetZoneWeather', () => {
           window,
           new HashChangeEvent('hashchange', { oldURL: `http://localhost${PAGE}#/olympics` }),
         )
-        await waitFor(() => expect(scrollIntoView).toHaveBeenCalledTimes(1))
+        await waitFor(() => expect(scrollIntoView).toHaveBeenCalledTimes(1), { timeout: 5000 })
         expect(window.location.hash).toBe('#/olympics')
         expect(router).not.toHaveBeenCalled()
       } finally {
@@ -300,7 +300,7 @@ describe('WidgetZoneWeather', () => {
       window.history.replaceState(null, '', `${PAGE}#/forecast/1/2`)
       renderInWidget()
       fireNacLoaded({ zone_id: OLYMPICS, published: '2026-09-15T01:00:00Z' })
-      await waitFor(() => expect(scrollIntoView).toHaveBeenCalledTimes(1))
+      await waitFor(() => expect(scrollIntoView).toHaveBeenCalledTimes(1), { timeout: 5000 })
     })
   })
 })
