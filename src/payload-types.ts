@@ -1949,8 +1949,38 @@ export interface Announcement {
    */
   deviceTarget?: ('all' | 'mobile_only' | 'desktop_only') | null;
   startDate?: string | null;
+  startDate_tz?:
+    | (
+        | 'America/New_York'
+        | 'America/Denver'
+        | 'America/Los_Angeles'
+        | 'America/Phoenix'
+        | 'America/Anchorage'
+        | 'Pacific/Honolulu'
+      )
+    | null;
   endDate?: string | null;
+  endDate_tz?:
+    | (
+        | 'America/New_York'
+        | 'America/Denver'
+        | 'America/Los_Angeles'
+        | 'America/Phoenix'
+        | 'America/Anchorage'
+        | 'Pacific/Honolulu'
+      )
+    | null;
   publishedAt?: string | null;
+  publishedAt_tz?:
+    | (
+        | 'America/New_York'
+        | 'America/Denver'
+        | 'America/Los_Angeles'
+        | 'America/Phoenix'
+        | 'America/Anchorage'
+        | 'Pacific/Honolulu'
+      )
+    | null;
   contentHash?: string | null;
   updatedAt: string;
   createdAt: string;
@@ -4476,8 +4506,11 @@ export interface AnnouncementsSelect<T extends boolean = true> {
   pageScope?: T;
   deviceTarget?: T;
   startDate?: T;
+  startDate_tz?: T;
   endDate?: T;
+  endDate_tz?: T;
   publishedAt?: T;
+  publishedAt_tz?: T;
   contentHash?: T;
   updatedAt?: T;
   createdAt?: T;

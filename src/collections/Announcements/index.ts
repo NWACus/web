@@ -9,6 +9,7 @@ import { tenantField } from '@/fields/tenantField'
 import { titleField } from '@/fields/title'
 import { populatePublishedAt } from '@/hooks/populatePublishedAt'
 import { Announcement } from '@/payload-types'
+import { TIMEZONE_OPTIONS } from '@/utilities/timezones'
 import {
   BlocksFeature,
   HorizontalRuleFeature,
@@ -141,6 +142,9 @@ export const Announcements: CollectionConfig = {
     {
       name: 'startDate',
       type: 'date',
+      timezone: {
+        supportedTimezones: TIMEZONE_OPTIONS,
+      },
       label: 'Start Date',
       admin: {
         date: {
@@ -153,6 +157,9 @@ export const Announcements: CollectionConfig = {
     {
       name: 'endDate',
       type: 'date',
+      timezone: {
+        supportedTimezones: TIMEZONE_OPTIONS,
+      },
       label: 'End Date',
       admin: {
         date: {
@@ -164,11 +171,30 @@ export const Announcements: CollectionConfig = {
     {
       name: 'publishedAt',
       type: 'date',
+      timezone: {
+        supportedTimezones: TIMEZONE_OPTIONS,
+      },
       admin: {
         date: {
           pickerAppearance: 'dayAndTime',
         },
         position: 'sidebar',
+      },
+    },
+    {
+      type: 'ui',
+      name: 'initialTimezoneSetter',
+      admin: {
+        position: 'sidebar',
+        components: {
+          Field: {
+            path: '@/fields/startAndEndDateField/components/InitialTimezoneSetter#InitialTimezoneSetter',
+            clientProps: {
+              defaultToCenterTimezone: true,
+              followerTimezonePaths: ['endDate_tz', 'publishedAt_tz'],
+            },
+          },
+        },
       },
     },
     contentHashField(),
