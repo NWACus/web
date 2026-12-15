@@ -1,7 +1,7 @@
 // An iframe's pushState lands in the host page's history, so the courses embed must not push on mount.
 // nuqs's React adapter writes through the real history API; the testing adapter never calls it.
 import { DateRangeFilter } from '@/components/filters/DateRangeFilter'
-import { QUICK_DATE_FILTERS_EVENTS } from '@/constants/quickDateFilters'
+import { createQuickDateFilters } from '@/utilities/createQuickDateFilters'
 import '@testing-library/jest-dom'
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { NuqsAdapter } from 'nuqs/adapters/react'
@@ -11,6 +11,7 @@ import { renderToString } from 'react-dom/server'
 // Pinned clock so the quick filters can't roll over midnight mid-test
 const NOW = new Date(2026, 2, 4, 12)
 const TODAY = '03-04-2026'
+const QUICK_FILTERS = createQuickDateFilters('Past Events')
 
 // startDate/endDate stand in for the server's props, which lag nuqs until the RSC refetch lands
 function filterTree(startDate = '', endDate = '') {
@@ -19,7 +20,7 @@ function filterTree(startDate = '', endDate = '') {
       <DateRangeFilter
         startDate={startDate}
         endDate={endDate}
-        quickFilters={QUICK_DATE_FILTERS_EVENTS}
+        quickFilters={QUICK_FILTERS}
         dateBounds={{ earliest: null, latest: null }}
       />
     </NuqsAdapter>

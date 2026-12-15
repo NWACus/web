@@ -66,7 +66,7 @@ function useDateRange(
   )
 
   const [selection, setSelection] = useState<Selection | null>(null)
-  // Quick filters compute "today" in the runtime's timezone, so only match once hydrated
+  // Quick filters without a timezone (courses) compute "today" in the runtime's, so only match once hydrated
   const hydrated = useSyncExternalStore(
     subscribe,
     () => true,

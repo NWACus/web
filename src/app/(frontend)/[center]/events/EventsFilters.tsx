@@ -5,8 +5,8 @@ import { DateRangeFilter } from '@/components/filters/DateRangeFilter'
 import { ModesOfTravelFilter } from '@/components/filters/ModesOfTravelFilter'
 import { SearchFilter } from '@/components/filters/SearchFilter'
 import { EventType } from '@/constants/eventTypes'
-import { QUICK_DATE_FILTERS_EVENTS } from '@/constants/quickDateFilters'
 import type { StartDateBounds } from '@/utilities/queries/getStartDateBounds'
+import { useEventQuickDateFilters } from '@/utilities/useEventQuickDateFilters'
 
 export type FiltersEventGroup = { label: string; value: string }
 export type FiltersEventTag = { label: string; value: string }
@@ -26,6 +26,7 @@ export const EventsFilters = ({
   endDate: string
   dateBounds: StartDateBounds
 }) => {
+  const quickFilters = useEventQuickDateFilters()
   return (
     <>
       {/* With the heading's py-3, a 16px gap like the date buttons' */}
@@ -36,7 +37,7 @@ export const EventsFilters = ({
         startDate={startDate}
         endDate={endDate}
         dateBounds={dateBounds}
-        quickFilters={QUICK_DATE_FILTERS_EVENTS}
+        quickFilters={quickFilters}
         title="Filter by date"
         defaultOpen={true}
       />

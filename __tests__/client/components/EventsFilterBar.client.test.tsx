@@ -1,5 +1,5 @@
 import { EventsFilterMenus } from '@/app/(frontend)/[center]/events/EventsFilterBar'
-import { QUICK_DATE_FILTERS_EVENTS } from '@/constants/quickDateFilters'
+import { createQuickDateFilters } from '@/utilities/createQuickDateFilters'
 import '@testing-library/jest-dom'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { NuqsTestingAdapter, type UrlUpdateEvent } from 'nuqs/adapters/testing'
@@ -15,8 +15,11 @@ const OPTIONS = {
   dateBounds: { earliest: null, latest: null },
 }
 
+// With no tenant in context, the menus use the Pacific default
+const QUICK_FILTERS = createQuickDateFilters('Past Events', 'America/Los_Angeles')
+
 function quickDates(id: string) {
-  const filter = QUICK_DATE_FILTERS_EVENTS.find((f) => f.id === id)
+  const filter = QUICK_FILTERS.find((f) => f.id === id)
   if (!filter) throw new Error(`No quick date filter ${id}`)
   return { startDate: filter.startDate(), endDate: filter.endDate() ?? '' }
 }

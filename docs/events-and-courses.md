@@ -113,8 +113,8 @@ Returns paginated events for a tenant. Used by the EventsList page and EventList
 | `offset` | number | Pagination offset |
 | `limit` | number | Results per page (at most 200) |
 | `types` | string | Comma-separated event types |
-| `startDate` | string | Filter start date (ISO format) |
-| `endDate` | string | Filter end date (ISO format) |
+| `startDate` | string | Earliest start day, `MM-dd-yyyy`, from midnight in the center's timezone (default: today there) |
+| `endDate` | string | Latest start day, `MM-dd-yyyy`, through the end of that day in the center's timezone |
 | `groups` | string | Comma-separated event group IDs |
 | `tags` | string | Comma-separated event tag IDs |
 | `modesOfTravel` | string | Comma-separated travel modes |
@@ -206,8 +206,8 @@ Returns paginated courses with filtering support.
 | `states` | string | Comma-separated state codes |
 | `affinityGroups` | string | Comma-separated affinity groups |
 | `modesOfTravel` | string | Comma-separated travel modes |
-| `startDate` | string | Filter start date (ISO format) |
-| `endDate` | string | Filter end date (ISO format) |
+| `startDate` | string | Earliest start day, `MM-dd-yyyy`, read in each course's own timezone (`startDate_tz`, else UTC) |
+| `endDate` | string | Latest start day, `MM-dd-yyyy`, through the end of that day in each course's own timezone |
 | `q` | string | Free-text search; ranks results by relevance instead of date |
 
 ### Access Control

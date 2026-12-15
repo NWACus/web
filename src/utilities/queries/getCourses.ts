@@ -1,6 +1,7 @@
 import { COURSES_LIMIT } from '@/constants/defaults'
 import type { Course } from '@/payload-types'
 import config from '@/payload.config'
+import { dayRangeInEachZoneWhere } from '@/utilities/dayRangeWhere'
 import {
   joinSearchText,
   locationSearchParts,
@@ -8,6 +9,7 @@ import {
   searchPage,
 } from '@/utilities/fuzzySearch'
 import { isValidRelationship } from '@/utilities/relationships'
+import { COURSE_TIMEZONE_OPTIONS } from '@/utilities/timezones'
 import * as Sentry from '@sentry/nextjs'
 import type { Payload, Where } from 'payload'
 import { getPayload } from 'payload'
@@ -106,25 +108,14 @@ export async function getCourses(params: GetCoursesParams): Promise<GetCoursesRe
       }
     }
 
-    if (startDate && endDate) {
-      conditions.push({
-        startDate: {
-          greater_than_equal: startDate,
-          less_than_equal: endDate,
-        },
-      })
-    } else if (startDate) {
-      conditions.push({
-        startDate: {
-          greater_than_equal: startDate,
-        },
-      })
-    } else if (endDate) {
-      conditions.push({
-        startDate: {
-          less_than_equal: endDate,
-        },
-      })
+    const dateRange = dayRangeInEachZoneWhere(
+      'startDate',
+      startDate,
+      endDate,
+      COURSE_TIMEZONE_OPTIONS.map((option) => option.value),
+    )
+    if (dateRange) {
+      conditions.push(dateRange)
     } else {
       // If no date filters are provided, default to showing only upcoming courses
       const today = new Date().toISOString()
