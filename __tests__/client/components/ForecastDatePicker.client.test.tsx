@@ -4,8 +4,10 @@ jest.mock('nextjs-toploader/app', () => ({ useRouter: () => ({ push: mockPush })
 import { ForecastDatePicker } from '@/components/forecast/ForecastDatePicker.client'
 import type { ForecastArchiveDate } from '@/components/forecast/datePickerNavigation'
 import '@testing-library/jest-dom'
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import type { ComponentProps } from 'react'
+import { hydrateRoot } from 'react-dom/client'
+import { renderToString } from 'react-dom/server'
 
 const BASE = '/forecasts/avalanche/west-slopes-north'
 const CURRENT = '2026-02-09'
@@ -58,6 +60,7 @@ function renderPicker(props: Partial<ComponentProps<typeof ForecastDatePicker>> 
       calendarStart="2025-09-01"
       showZoneName
       timeZone="America/Los_Angeles"
+      latest="2026-02-16"
       {...props}
     />,
   )
@@ -165,6 +168,45 @@ describe('ForecastDatePicker', () => {
     openCalendar('Current forecast')
 
     expect(screen.getByRole('grid', { name: 'February 2026' })).toBeInTheDocument()
+  })
+
+  it('hydrates a page rendered before a month turned over, then looks past the new month', async () => {
+    // Rendered Feb 27, when tomorrow was still in February; hydrated after March began.
+    const picker = (
+      <ForecastDatePicker
+        center="nwac"
+        zoneSlug="west-slopes-north"
+        zoneName="West Slopes North"
+        basePath={BASE}
+        selectedDate="2026-01-15"
+        currentDate={null}
+        initialDates={[{ ...DATES[0], date: '2026-01-15' }]}
+        initialRange={{ from: '2025-12-01', to: '2026-02-28' }}
+        calendarStart="2025-09-01"
+        showZoneName
+        timeZone="America/Los_Angeles"
+        latest="2026-02-28"
+      />
+    )
+    const container = document.createElement('div')
+    container.innerHTML = renderToString(picker)
+    document.body.appendChild(container)
+    expect(within(container).getByRole('button', { name: 'Newer forecast' })).toBeDisabled()
+
+    jest.setSystemTime(new Date('2026-03-01T20:00:00Z'))
+    const consoleError = jest.spyOn(console, 'error').mockImplementation(() => {})
+    const recoverableErrors: unknown[] = []
+    await act(async () => {
+      hydrateRoot(container, picker, {
+        onRecoverableError: (error) => recoverableErrors.push(error),
+      })
+    })
+
+    expect(recoverableErrors).toEqual([])
+    expect(consoleError).not.toHaveBeenCalled()
+    expect(within(container).getByRole('button', { name: 'Newer forecast' })).toBeEnabled()
+    consoleError.mockRestore()
+    container.remove()
   })
 
   it('steps older across the loaded window by asking the server', async () => {

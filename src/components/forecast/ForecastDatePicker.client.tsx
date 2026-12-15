@@ -21,7 +21,15 @@ import { parseISO, startOfMonth, subDays } from 'date-fns'
 import { CalendarX, History, Loader2, MapPin } from 'lucide-react'
 import Link from 'next/link'
 import { useRouter } from 'nextjs-toploader/app'
-import { createContext, useContext, useId, useMemo, useState, type ComponentProps } from 'react'
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useId,
+  useMemo,
+  useState,
+  type ComponentProps,
+} from 'react'
 import type { DayButton } from 'react-day-picker'
 
 import { Button } from '@/components/ui/button'
@@ -79,6 +87,8 @@ interface ForecastDatePickerProps {
   showZoneName: boolean
   /** The center's timezone: its "tomorrow" is the newest day a forecast can be for. */
   timeZone: string
+  /** The center's tomorrow (`YYYY-MM-DD`) when the page rendered; the client re-reads it. */
+  latest: string
 }
 
 /** How long the "nothing found" notice stays up — the legacy widget's 1.5 seconds. */
@@ -258,6 +268,16 @@ function useForecastArchive(
 }
 
 /**
+ * The server's answer first, so hydration matches a page cached across a day or month boundary,
+ * then the client's own clock.
+ */
+function useLatestValidDate(renderedLatest: string, timeZone: string) {
+  const [latest, setLatest] = useState(renderedLatest)
+  useEffect(() => setLatest(latestValidDate(timeZone)), [timeZone])
+  return latest
+}
+
+/**
  * An arrow's lookup past the loaded months: pending while the server searches, then a navigation
  * (through the top-loader's router, so the progress bar still runs), or a notice — "no older
  * forecast" also disables that arrow, a failure leaves it enabled to try again.
@@ -319,6 +339,7 @@ export function ForecastDatePicker({
   calendarStart,
   showZoneName,
   timeZone,
+  latest: renderedLatest,
 }: ForecastDatePickerProps) {
   const { days, loadedMonths, loading, loadMonth } = useForecastArchive(
     center,
@@ -332,7 +353,7 @@ export function ForecastDatePicker({
   const hrefFor = (date: string) => forecastHref(basePath, currentDate, date)
 
   const loadedDates = useMemo(() => Array.from(days.keys()), [days])
-  const latest = latestValidDate(timeZone)
+  const latest = useLatestValidDate(renderedLatest, timeZone)
   const arrows = forecastArrowPlan({
     loadedDates,
     loadedMonths,

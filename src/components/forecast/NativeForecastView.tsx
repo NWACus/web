@@ -10,6 +10,7 @@
  */
 import type { ReactNode } from 'react'
 
+import { latestValidDate } from '@/services/nac/adjacentForecast'
 import type { ForecastPickerSettings, ZoneArchiveDate } from '@/services/nac/archiveDates'
 import {
   ProductType,
@@ -231,6 +232,7 @@ function DatePickerSection({
           calendarStart={pickerSettings.calendarStart}
           showZoneName={pickerSettings.showZoneName}
           timeZone={pickerSettings.timeZone}
+          latest={latestValidDate(pickerSettings.timeZone)}
         />
       </div>
     </ForecastErrorBoundary>

@@ -558,7 +558,7 @@ sig = "2c863c26a0866d98"
 [[bindings]]
 doc = "docs/afp-products/architecture.md"
 target = "src/components/forecast/ForecastDatePicker.client.tsx"
-sig = "7a84f44946c150e6"
+sig = "b5478fba80d9358f"
 
 [[bindings]]
 doc = "docs/afp-products/architecture.md"
@@ -584,6 +584,11 @@ sig = "d67585e2659b52e7"
 doc = "docs/afp-products/architecture.md"
 target = "src/components/forecast/NativeForecastPage.tsx"
 sig = "8165e661e21d3a50"
+
+[[bindings]]
+doc = "docs/afp-products/architecture.md"
+target = "src/components/forecast/NativeForecastView.tsx"
+sig = "2d37f905b38e8862"
 
 [[bindings]]
 doc = "docs/afp-products/architecture.md"
