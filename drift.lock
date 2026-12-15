@@ -2598,7 +2598,7 @@ sig = "16affc66f41d0d61"
 [[bindings]]
 doc = "docs/tenant-selector.md"
 target = "src/providers/TenantSelectionProvider/index.client.tsx"
-sig = "24e2ad259d683245"
+sig = "271f0ff2f4666c22"
 
 [[bindings]]
 doc = "docs/tenant-selector.md"
