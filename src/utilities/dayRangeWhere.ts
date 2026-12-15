@@ -2,17 +2,22 @@ import { TZDate, tz } from '@date-fns/tz'
 import { addDays, format, isValid, parse } from 'date-fns'
 import type { Where } from 'payload'
 
-/** The start day to filter from: with no dates at all, today in `timeZone` (upcoming only). */
+const DAY_FORMAT = 'MM-dd-yyyy'
+
+const isDay = (day: string | null | undefined) =>
+  !!day && isValid(parse(day, DAY_FORMAT, new Date()))
+
+/** The start day to filter from: with no readable dates, today in `timeZone` (upcoming only). */
 export const startDayOrToday = (
   startDate: string | null | undefined,
   endDate: string | null | undefined,
   timeZone: string,
-) => (startDate || endDate ? startDate : format(TZDate.tz(timeZone), 'MM-dd-yyyy'))
+) => (isDay(startDate) || isDay(endDate) ? startDate : format(TZDate.tz(timeZone), DAY_FORMAT))
 
 /** Midnight at the start of a `MM-dd-yyyy` day in `timeZone`, `days` later, as stored UTC text. */
 function midnight(day: string | null | undefined, timeZone: string, days = 0) {
   if (!day) return undefined
-  const date = parse(day, 'MM-dd-yyyy', new Date(), { in: tz(timeZone) })
+  const date = parse(day, DAY_FORMAT, new Date(), { in: tz(timeZone) })
   // TZDate's own toISOString keeps its offset, but stored dates compare as UTC text
   return isValid(date) ? new Date(+addDays(date, days)).toISOString() : undefined
 }

@@ -46,6 +46,8 @@ describe('startDayOrToday', () => {
     // 5pm Pacific on Dec 7 is already Dec 8 in UTC
     jest.useFakeTimers().setSystemTime(new Date('2027-12-08T01:00:00Z'))
     expect(startDayOrToday(null, null, PACIFIC)).toBe('12-07-2027')
+    // An unreadable start (here ISO) counts as none, so the list stays upcoming-only
+    expect(startDayOrToday('2027-12-10', null, PACIFIC)).toBe('12-07-2027')
   })
 
   it('keeps the given start, and adds none when only an end is given', () => {
