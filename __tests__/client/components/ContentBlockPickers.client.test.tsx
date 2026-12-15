@@ -16,6 +16,9 @@ const mockForm = {
   disabled: false,
 }
 const mockFieldValues = new Map<string, unknown>()
+const mockTenantSelection: { selectedTenantSlug: string | undefined } = {
+  selectedTenantSlug: 'nwac',
+}
 
 jest.mock('@payloadcms/ui', () => ({
   useField: ({ path }: { path: string }) => ({
@@ -27,7 +30,6 @@ jest.mock('@payloadcms/ui', () => ({
   useForm: () => mockForm,
   useFormFields: <T,>(selector: (context: [Record<string, { value: unknown }>]) => T) =>
     selector([Object.fromEntries([...mockFieldValues].map(([path, value]) => [path, { value }]))]),
-  useDocumentInfo: () => ({ data: { tenant: 1 } }),
   FieldLabel: ({ label }: { label: string }) => <span>{label}</span>,
 }))
 
@@ -35,8 +37,8 @@ jest.mock('@payloadcms/ui/shared', () => ({
   mergeFieldStyles: () => ({}),
 }))
 
-jest.mock('../../../src/utilities/getSlugFromTenantId', () => ({
-  getSlugFromTenantId: async () => 'nwac',
+jest.mock('../../../src/providers/TenantSelectionProvider/index.client', () => ({
+  useTenantSelection: () => mockTenantSelection,
 }))
 
 const layoutProps: SelectFieldClientProps = {
@@ -64,6 +66,7 @@ beforeEach(() => {
   jest.clearAllMocks()
   mockForm.disabled = false
   mockFieldValues.clear()
+  mockTenantSelection.selectedTenantSlug = 'nwac'
 })
 
 describe('ColumnLayoutManager', () => {
@@ -155,7 +158,7 @@ describe('VerticalAlignmentPicker', () => {
 })
 
 describe('read-only pickers', () => {
-  it('disables every control', async () => {
+  it('disables every control', () => {
     mockFieldValues.set('layout.0.columns', 2)
     mockFieldValues.set('layout.0.layout', '2_11')
     render(
@@ -166,7 +169,6 @@ describe('read-only pickers', () => {
       </>,
     )
 
-    await waitFor(() => expect(document.querySelector('button span.shrink-0')).toBeInTheDocument())
     const controls = [...screen.getAllByRole('radio'), ...screen.getAllByRole('button')]
     expect(controls).toHaveLength(8)
     controls.forEach((control) => expect(control).toBeDisabled())
@@ -207,6 +209,31 @@ describe('ColorPicker', () => {
     await screen.findByRole('radiogroup')
 
     fireEvent.keyDown(document, { key: 'Escape' })
+    expect(screen.queryByRole('radiogroup')).not.toBeInTheDocument()
+  })
+
+  // The selector is the only source: a new document has no saved center to read
+  it("opens with the selected center's shades", async () => {
+    mockTenantSelection.selectedTenantSlug = 'sac'
+    render(<ColorPicker {...colorProps} />)
+
+    const trigger = screen.getByRole('button', { name: /Transparent/ })
+    expect(trigger.querySelector('span.shrink-0')).toBeInTheDocument()
+    fireEvent.click(trigger)
+
+    // The popover portals to body, so it carries the center's class itself
+    const panel = await screen.findByRole('radiogroup')
+    expect(panel.closest('.sac')).toBeInTheDocument()
+  })
+
+  it('stays closed, with no swatch, while no center is selected', () => {
+    mockTenantSelection.selectedTenantSlug = undefined
+    render(<ColorPicker {...colorProps} />)
+
+    const trigger = screen.getByRole('button', { name: /Transparent/ })
+    expect(trigger.querySelector('span.shrink-0')).not.toBeInTheDocument()
+    fireEvent.click(trigger)
+
     expect(screen.queryByRole('radiogroup')).not.toBeInTheDocument()
   })
 })
@@ -282,7 +309,7 @@ describe('LayoutSummaryLabel', () => {
     expect(screen.getByText('· Brand 500 · 2:1 · Middle aligned')).toBeInTheDocument()
   })
 
-  it('shows each setting as a chip with its swatch or icon', async () => {
+  it('shows each setting as a chip with its swatch or icon', () => {
     mockFieldValues.set('layout.0.backgroundColor', 'brand-500')
     mockFieldValues.set('layout.0.layout', '2_21')
     mockFieldValues.set('layout.0.verticalAlignment', 'middle')
@@ -291,8 +318,17 @@ describe('LayoutSummaryLabel', () => {
     expect(screen.getByText('Brand 500')).toBeInTheDocument()
     expect(screen.getByText('2:1')).toBeInTheDocument()
     expect(screen.getByText('Middle aligned')).toBeInTheDocument()
-    await waitFor(() => expect(container.querySelector('.bg-brand-500')).toBeInTheDocument())
+    expect(container.querySelector('.nwac .bg-brand-500')).toBeInTheDocument()
     expect(container.querySelectorAll('svg')).toHaveLength(3)
+  })
+
+  it('leaves out the color swatch while no center is selected', () => {
+    mockTenantSelection.selectedTenantSlug = undefined
+    mockFieldValues.set('layout.0.backgroundColor', 'brand-500')
+    const { container } = renderLabel(contentFields)
+
+    expect(screen.getByText('Brand 500')).toBeInTheDocument()
+    expect(container.querySelector('.bg-brand-500')).not.toBeInTheDocument()
   })
 
   it('leaves out vertical alignment for a single column', () => {

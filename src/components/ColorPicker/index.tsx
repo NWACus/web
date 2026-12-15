@@ -2,14 +2,14 @@
 
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { BRAND_SHADES } from '@/fields/color'
-import { getSlugFromTenantId } from '@/utilities/getSlugFromTenantId'
+import { useTenantSelection } from '@/providers/TenantSelectionProvider/index.client'
 import { cn } from '@/utilities/ui'
-import { FieldLabel, useDocumentInfo, useField } from '@payloadcms/ui'
+import { FieldLabel, useField } from '@payloadcms/ui'
 import { mergeFieldStyles } from '@payloadcms/ui/shared'
 import * as ToggleGroupPrimitive from '@radix-ui/react-toggle-group'
 import { ChevronDown } from 'lucide-react'
 import { TextFieldClientProps } from 'payload'
-import { ReactNode, useEffect, useState } from 'react'
+import { ReactNode, useState } from 'react'
 
 const baseColors = ['transparent', 'white']
 const brandColors = BRAND_SHADES.map((n) => `brand-${n}`)
@@ -29,7 +29,9 @@ export const swatchFill = (color: string) =>
 export const ColorPicker = (props: TextFieldClientProps) => {
   const { path, field, readOnly } = props
   const { value, setValue, disabled } = useField<string>({ path })
-  const tenantSlug = useTenantSlug()
+  // Brand shades are CSS variables scoped to the center's class. The selector knows the
+  // center before a new document's first save; the saved document does not.
+  const { selectedTenantSlug: tenantSlug } = useTenantSelection()
   const [open, setOpen] = useState(false)
 
   const selected = value || 'transparent'
@@ -95,25 +97,6 @@ const ColorTrigger = ({
     <ChevronDown className="size-4" aria-hidden="true" />
   </PopoverTrigger>
 )
-
-// Every block's picker and Layout header asks, so share one lookup per tenant
-const tenantSlugs = new Map<number, Promise<string | null>>()
-
-// Brand shades are CSS variables scoped to the tenant's class
-export const useTenantSlug = () => {
-  const { data } = useDocumentInfo()
-  const tenantId: unknown = data?.tenant
-  const [tenantSlug, setTenantSlug] = useState<string | null>(null)
-
-  useEffect(() => {
-    if (typeof tenantId !== 'number') return
-    const lookup = tenantSlugs.get(tenantId) ?? getSlugFromTenantId(tenantId)
-    tenantSlugs.set(tenantId, lookup)
-    lookup.then(setTenantSlug)
-  }, [tenantId])
-
-  return tenantSlug
-}
 
 const SwatchPanel = ({
   label,

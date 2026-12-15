@@ -1,9 +1,10 @@
 'use client'
 
-import { colorName, swatchFill, useTenantSlug } from '@/components/ColorPicker'
+import { colorName, swatchFill } from '@/components/ColorPicker'
 import { ColumnsIcon } from '@/components/ColumnLayoutPicker/icons'
 import { layoutOptions } from '@/components/ColumnLayoutPicker/layouts'
 import { alignmentOptions } from '@/components/VerticalAlignmentPicker'
+import { useTenantSelection } from '@/providers/TenantSelectionProvider/index.client'
 import { cn } from '@/utilities/ui'
 import { useFormFields } from '@payloadcms/ui'
 import { AlignCenter, AlignLeft, AlignRight, SlidersHorizontal } from 'lucide-react'
@@ -53,7 +54,7 @@ const contentAlignIcons: Record<string, typeof AlignLeft> = {
   right: AlignRight,
 }
 
-const partIcon = ({ name, value }: Part, tenantSlug: string | null): ReactNode => {
+const partIcon = ({ name, value }: Part, tenantSlug: string | undefined): ReactNode => {
   if (name === 'backgroundColor') {
     // Brand shades need the tenant's class, so skip the swatch until it's known
     if (!tenantSlug) return null
@@ -95,7 +96,7 @@ export const LayoutSummaryLabel: CollapsibleFieldLabelClientComponent = ({ field
   const blockPath = path?.split('.').slice(0, -1).join('.')
   const fieldPath = (name: string) => (blockPath ? `${blockPath}.${name}` : name)
   const fields = namedFields(field?.fields ?? [])
-  const tenantSlug = useTenantSlug()
+  const { selectedTenantSlug: tenantSlug } = useTenantSelection()
 
   // Selecting a string keeps unrelated form changes from re-rendering every block's label
   const encoded = useFormFields(([formFields]) => {
