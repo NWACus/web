@@ -75,7 +75,7 @@ Provisioning fills Website Settings with placeholder images. Ask the center for 
 
 Optional — the default theme works but centers will likely want their brand colors. Centers can't set colors in the admin panel, so ask them for hex values.
 
-- [ ] Add center's theme to `src/app/(frontend)/colors.css`
+- [ ] Add center's theme to `src/app/(frontend)/colors.css`, and its slug to `brandColorSlugs` in `src/app/(frontend)/brandColorSlugs.ts` so the onboarding checklist sees it
 - [ ] Add center's colors to `centerColorMap` in `src/app/api/[center]/og/centerColorMap.ts` (use header colors) so link previews use their colors
 - [ ] Check that every `--brand-foreground-*` text color has at least 4.5:1 contrast with its `--brand-*` background
 - [ ] Review the result at `/{slug}/theme-preview` on a preview deployment (the page returns a 404 in production)

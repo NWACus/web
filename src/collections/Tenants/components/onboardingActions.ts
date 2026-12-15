@@ -1,6 +1,7 @@
 'use server'
 
 import { hasSuperAdminPermissions } from '@/access/hasSuperAdminPermissions'
+import { brandColorSlugs } from '@/app/(frontend)/brandColorSlugs'
 import { centerColorMap } from '@/app/api/[center]/og/centerColorMap'
 import {
   provision,
@@ -9,9 +10,7 @@ import {
 } from '@/collections/Tenants/endpoints/provisionTenant'
 import { isRecord } from '@/utilities/isRecord'
 import config from '@payload-config'
-import fs from 'fs/promises'
 import { headers } from 'next/headers'
-import path from 'path'
 import { getPayload, type Payload, type PayloadRequest } from 'payload'
 
 async function authorize(): Promise<{ payload: Payload } | { error: string }> {
@@ -41,7 +40,7 @@ export async function checkProvisioningStatusAction(
   if ('error' in auth) return auth
   const { payload } = auth
   try {
-    const [tenant, settings, brandColors] = await Promise.all([
+    const [tenant, settings] = await Promise.all([
       payload.findByID({
         collection: 'tenants',
         id: tenantId,
@@ -51,14 +50,6 @@ export async function checkProvisioningStatusAction(
         where: { tenant: { equals: tenantId } },
         limit: 1,
       }),
-      fs
-        .readFile(path.join(process.cwd(), 'src/app/(frontend)/colors.css'), 'utf-8')
-        .catch((err) => {
-          payload.logger.warn(
-            `Failed to read colors.css: ${err instanceof Error ? err.message : err}`,
-          )
-          return ''
-        }),
     ])
 
     const provisioning = tenant.provisioning
@@ -77,8 +68,7 @@ export async function checkProvisioningStatusAction(
     }
 
     const theme = {
-      // Check if a CSS class matching the tenant slug exists in colors.css (e.g. ".dvac {")
-      brandColors: brandColors.includes(`.${tenant.slug} {`),
+      brandColors: brandColorSlugs.includes(tenant.slug),
       // Check if the tenant slug exists as a key in centerColorMap in the OG route
       ogColors: tenant.slug in centerColorMap,
     }
@@ -87,7 +77,7 @@ export async function checkProvisioningStatusAction(
     // Manual code-level items (brand colors in colors.css, OG colors in
     // centerColorMap) live outside the DB. Flip between 'complete' and
     // 'manual' based on the theme check, and persist it so the list-view
-    // cell can render the same state without re-reading colors.css per row.
+    // cell can render the same state without re-checking per row.
     let nextStatus: typeof status | undefined
     if (status === 'complete' && !themeComplete) nextStatus = 'manual'
     else if (status === 'manual' && themeComplete) nextStatus = 'complete'

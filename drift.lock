@@ -73,7 +73,7 @@ sig = "047c7529199a3343"
 [[bindings]]
 doc = "CLAUDE.md"
 target = "docs/onboarding.md"
-sig = "d9ee416f159571ab"
+sig = "7bf6fadcb676c330"
 
 [[bindings]]
 doc = "CLAUDE.md"
@@ -2239,6 +2239,11 @@ sig = "79d2edbc133b14b9"
 doc = "docs/onboarding.md"
 target = "src/app/(frontend)/[center]/theme-preview/page.tsx"
 sig = "092a1be704297a39"
+
+[[bindings]]
+doc = "docs/onboarding.md"
+target = "src/app/(frontend)/brandColorSlugs.ts"
+sig = "4b3a48f0afd7015a"
 
 [[bindings]]
 doc = "docs/onboarding.md"
