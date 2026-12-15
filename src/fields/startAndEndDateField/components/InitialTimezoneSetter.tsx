@@ -49,7 +49,7 @@ const TimezoneFollower = ({ path, timezone }: { path: string; timezone: string |
     function followTimezone() {
       if (!timezone) return
       setTimeout(() => {
-        if (timezone !== value) setValue(timezone)
+        if (timezone !== value) setValue(timezone, true)
       })
     },
     [setValue, timezone, value],
@@ -83,7 +83,7 @@ export const InitialTimezoneSetter = ({
       if (initial) {
         // Use setTimeout to let Payload's date field initialize first
         setTimeout(() => {
-          setStartDateTz(initial)
+          setStartDateTz(initial, true)
         }, 0)
       }
     },

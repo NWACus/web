@@ -88,7 +88,7 @@ describe('InitialTimezoneSetter', () => {
       jest.runAllTimers()
     })
 
-    expect(setters.startDate_tz).toHaveBeenCalledWith(US_TIMEZONES.PACIFIC)
+    expect(setters.startDate_tz).toHaveBeenCalledWith(US_TIMEZONES.PACIFIC, true)
   })
 
   it('ignores the selected center when the collection is not tenant-scoped', () => {
@@ -101,7 +101,7 @@ describe('InitialTimezoneSetter', () => {
       jest.runAllTimers()
     })
 
-    expect(setters.startDate_tz).toHaveBeenCalledWith(US_TIMEZONES.MOUNTAIN)
+    expect(setters.startDate_tz).toHaveBeenCalledWith(US_TIMEZONES.MOUNTAIN, true)
   })
 
   it('falls back to the browser timezone when no tenant is selected', () => {
@@ -113,7 +113,7 @@ describe('InitialTimezoneSetter', () => {
       jest.runAllTimers()
     })
 
-    expect(setters.startDate_tz).toHaveBeenCalledWith(US_TIMEZONES.MOUNTAIN)
+    expect(setters.startDate_tz).toHaveBeenCalledWith(US_TIMEZONES.MOUNTAIN, true)
   })
 
   it('leaves an already-set timezone alone', () => {
@@ -141,8 +141,8 @@ describe('InitialTimezoneSetter', () => {
       jest.runAllTimers()
     })
 
-    expect(setters.endDate_tz).toHaveBeenCalledWith(US_TIMEZONES.MOUNTAIN)
-    expect(setters.registrationDeadline_tz).toHaveBeenCalledWith(US_TIMEZONES.MOUNTAIN)
+    expect(setters.endDate_tz).toHaveBeenCalledWith(US_TIMEZONES.MOUNTAIN, true)
+    expect(setters.registrationDeadline_tz).toHaveBeenCalledWith(US_TIMEZONES.MOUNTAIN, true)
     expect(setters.publishedAt_tz).not.toHaveBeenCalled()
   })
 
@@ -156,7 +156,7 @@ describe('InitialTimezoneSetter', () => {
       jest.runAllTimers()
     })
 
-    expect(setters.startDate_tz).toHaveBeenCalledWith(US_TIMEZONES.PACIFIC)
+    expect(setters.startDate_tz).toHaveBeenCalledWith(US_TIMEZONES.PACIFIC, true)
   })
 
   it('keeps announcement end and published dates in the start date timezone', () => {
@@ -171,8 +171,8 @@ describe('InitialTimezoneSetter', () => {
       jest.runAllTimers()
     })
 
-    expect(setters.endDate_tz).toHaveBeenCalledWith(US_TIMEZONES.MOUNTAIN)
-    expect(setters.publishedAt_tz).toHaveBeenCalledWith(US_TIMEZONES.MOUNTAIN)
+    expect(setters.endDate_tz).toHaveBeenCalledWith(US_TIMEZONES.MOUNTAIN, true)
+    expect(setters.publishedAt_tz).toHaveBeenCalledWith(US_TIMEZONES.MOUNTAIN, true)
     expect(setters.registrationDeadline_tz).not.toHaveBeenCalled()
     expect(mockUseField).not.toHaveBeenCalledWith({ path: 'registrationDeadline_tz' })
   })

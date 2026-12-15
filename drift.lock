@@ -1273,7 +1273,7 @@ sig = "2cd6bbba3c53a66f"
 [[bindings]]
 doc = "docs/decisions/020-center-timezone-is-a-hardcoded-fact.md"
 target = "src/fields/startAndEndDateField/components/InitialTimezoneSetter.tsx"
-sig = "97878b9e84281cb8"
+sig = "e9d5c34d375cda85"
 
 [[bindings]]
 doc = "docs/decisions/020-center-timezone-is-a-hardcoded-fact.md"

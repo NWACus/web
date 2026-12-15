@@ -1959,6 +1959,9 @@ export interface Announcement {
         | 'Pacific/Honolulu'
       )
     | null;
+  /**
+   * Timezone always matches the Start Date timezone.
+   */
   endDate?: string | null;
   endDate_tz?:
     | (
@@ -1970,6 +1973,9 @@ export interface Announcement {
         | 'Pacific/Honolulu'
       )
     | null;
+  /**
+   * Timezone always matches the Start Date timezone.
+   */
   publishedAt?: string | null;
   publishedAt_tz?:
     | (
