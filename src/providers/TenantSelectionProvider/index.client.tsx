@@ -8,6 +8,9 @@ import React, { createContext, use, useCallback, useEffect, useMemo, useRef, use
 
 import { generateCookie } from '@/utilities/tenancy/generateCookie'
 
+// The id lets a document's saved tenant be matched to its slug without a request
+export type TenantOption = OptionObject & { id: number | string }
+
 type ContextType = {
   /**
    * What is the context of the selector? It is either 'document' | 'global' | undefined.
@@ -24,7 +27,7 @@ type ContextType = {
   /**
    * Array of options to select from (value is tenant slug)
    */
-  options: OptionObject[]
+  options: TenantOption[]
   /**
    * The currently selected tenant slug
    */
@@ -146,7 +149,7 @@ export const TenantSelectionProviderClient = ({
   tenantsCollectionSlug,
 }: {
   children: React.ReactNode
-  initialTenantOptions: OptionObject[]
+  initialTenantOptions: TenantOption[]
   initialValue?: string
   tenantsCollectionSlug: string
 }) => {
@@ -158,7 +161,7 @@ export const TenantSelectionProviderClient = ({
   const router = useRouter()
   const userID = useMemo(() => user?.id, [user?.id])
   const prevUserID = useRef(userID)
-  const [tenantOptions, setTenantOptions] = useState<OptionObject[]>(() => initialTenantOptions)
+  const [tenantOptions, setTenantOptions] = useState<TenantOption[]>(() => initialTenantOptions)
   const selectedTenantLabel = useMemo(
     () => tenantOptions.find((option) => option.value === selectedTenantSlug)?.label,
     [selectedTenantSlug, tenantOptions],
@@ -217,7 +220,8 @@ export const TenantSelectionProviderClient = ({
 
       if (result.docs && userID) {
         setTenantOptions(
-          result.docs.map((doc: Record<string, string>) => ({
+          result.docs.map((doc: { id: number | string; name: string; slug: string }) => ({
+            id: doc.id,
             label: doc.name,
             value: doc.slug,
           })),
@@ -239,10 +243,7 @@ export const TenantSelectionProviderClient = ({
       setTenantOptions((prev) => {
         return prev.map((currentTenant) => {
           if (slug === currentTenant.value) {
-            return {
-              label,
-              value: slug,
-            }
+            return { ...currentTenant, label }
           }
           return currentTenant
         })
