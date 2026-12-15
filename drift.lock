@@ -58,7 +58,7 @@ sig = "592eed5d59dd9856"
 [[bindings]]
 doc = "CLAUDE.md"
 target = "docs/events-and-courses.md"
-sig = "b32638b10d6b74f8"
+sig = "887dede412e1051a"
 
 [[bindings]]
 doc = "CLAUDE.md"
@@ -2052,6 +2052,11 @@ sig = "66cf6109fb951cc1"
 
 [[bindings]]
 doc = "docs/events-and-courses.md"
+target = "src/utilities/dayRangeWhere.ts"
+sig = "e09f4e8294270d1d"
+
+[[bindings]]
+doc = "docs/events-and-courses.md"
 target = "src/utilities/formatDateTime.ts"
 sig = "283ec8147a8ffaa4"
 
@@ -2108,7 +2113,7 @@ sig = "f4a51d0d7b9c66af"
 [[bindings]]
 doc = "docs/events-and-courses.md"
 target = "src/utilities/queries/getEvents.ts"
-sig = "12d61e865441899e"
+sig = "d32fb0bf6eb225e7"
 
 [[bindings]]
 doc = "docs/events-and-courses.md"

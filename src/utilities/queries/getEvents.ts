@@ -1,6 +1,7 @@
 import { EVENTS_LIMIT, MAX_EVENTS_LIMIT } from '@/constants/defaults'
 import type { Event } from '@/payload-types'
 import config from '@/payload.config'
+import { dayRangeWhere } from '@/utilities/dayRangeWhere'
 import {
   joinSearchText,
   locationSearchParts,
@@ -10,8 +11,8 @@ import {
 import { nearestFirst, type BoundingBox, type LatLng } from '@/utilities/geo/distance'
 import { withinBoxWhere } from '@/utilities/geo/where'
 import { filterValidRelationships } from '@/utilities/relationships'
+import { centerTimezone } from '@/utilities/tenancy/avalancheCenters'
 import * as Sentry from '@sentry/nextjs'
-import { format } from 'date-fns'
 import type { Payload, Where } from 'payload'
 import { getPayload } from 'payload'
 
@@ -135,32 +136,8 @@ export async function getEvents(params: GetEventsParams): Promise<GetEventsResul
       })
     }
 
-    if (startDate && endDate) {
-      conditions.push({
-        startDate: {
-          greater_than_equal: startDate,
-          less_than_equal: endDate,
-        },
-      })
-    } else if (startDate) {
-      conditions.push({
-        startDate: {
-          greater_than_equal: startDate,
-        },
-      })
-    } else if (endDate) {
-      conditions.push({
-        startDate: {
-          less_than_equal: endDate,
-        },
-      })
-    } else if (!startDate && !endDate) {
-      conditions.push({
-        startDate: {
-          greater_than_equal: format(new Date(), 'MM-dd-yyyy'),
-        },
-      })
-    }
+    const dateRange = dayRangeWhere('startDate', startDate, endDate, centerTimezone(center))
+    if (dateRange) conditions.push(dateRange)
 
     if (box) {
       // Saving as virtual clears the point; this also covers rows written around the hook.
