@@ -88,7 +88,7 @@ sig = "772cbe1f7a158a21"
 [[bindings]]
 doc = "CLAUDE.md"
 target = "docs/tenant-selector.md"
-sig = "d9d054e302f0369f"
+sig = "fc9241b0fcfe8e13"
 
 [[bindings]]
 doc = "CLAUDE.md"

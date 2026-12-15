@@ -16,7 +16,7 @@ It also indicates which tenant a document is for in the document view.
 
 A custom field that needs the document's center (to scope brand colors, or to fetch that center's data) should call `useDocumentTenantSlug()` from `src/providers/TenantSelectionProvider/useDocumentTenantSlug.ts`. It returns the saved document's own center when there is one, and the selected center otherwise.
 
-`useTenantSelection().selectedTenantSlug` alone is not enough on a saved document. The tenant field syncs the selector to the document's center after a request, so a document opened from another center's link reports the previously selected center until that request returns. Reading the saved document alone is not enough either: it is empty until a new document's first save.
+`useTenantSelection().selectedTenantSlug` alone is not enough on a saved document. The tenant field syncs the selector to the document's center after a request, so a document opened while a different center is selected (from a direct URL, or after "Duplicate page to…") reports the selected center, not its own, until that request returns. Reading the saved document alone is not enough either: it is empty until a new document's first save.
 
 The hook needs no request because each entry in `useTenantSelection().options` carries the tenant's `id` beside its slug.
 
