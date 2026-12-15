@@ -2243,12 +2243,12 @@ sig = "092a1be704297a39"
 [[bindings]]
 doc = "docs/onboarding.md"
 target = "src/app/(frontend)/colors.css"
-sig = "d9fe7f7332c5d214"
+sig = "d6f1ff3bd12937ce"
 
 [[bindings]]
 doc = "docs/onboarding.md"
 target = "src/app/api/[center]/og/centerColorMap.ts"
-sig = "aece7e00d7f74eae"
+sig = "5d0da410f0d2aab9"
 
 [[bindings]]
 doc = "docs/onboarding.md"
