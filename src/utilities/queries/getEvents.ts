@@ -1,7 +1,7 @@
 import { EVENTS_LIMIT, MAX_EVENTS_LIMIT } from '@/constants/defaults'
 import type { Event } from '@/payload-types'
 import config from '@/payload.config'
-import { dayRangeWhere } from '@/utilities/dayRangeWhere'
+import { dayRangeWhere, startDayOrToday } from '@/utilities/dayRangeWhere'
 import {
   joinSearchText,
   locationSearchParts,
@@ -136,7 +136,9 @@ export async function getEvents(params: GetEventsParams): Promise<GetEventsResul
       })
     }
 
-    const dateRange = dayRangeWhere('startDate', startDate, endDate, centerTimezone(center))
+    const timeZone = centerTimezone(center)
+    const fromDay = startDayOrToday(startDate, endDate, timeZone)
+    const dateRange = dayRangeWhere('startDate', fromDay, endDate, timeZone)
     if (dateRange) conditions.push(dateRange)
 
     if (box) {

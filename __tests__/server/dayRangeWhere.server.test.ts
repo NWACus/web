@@ -1,10 +1,8 @@
-import { dayRangeInOwnZoneWhere, dayRangeWhere } from '@/utilities/dayRangeWhere'
+import { dayRangeInEachZoneWhere, dayRangeWhere, startDayOrToday } from '@/utilities/dayRangeWhere'
 
 const PACIFIC = 'America/Los_Angeles'
 
 describe('dayRangeWhere', () => {
-  afterEach(() => jest.useRealTimers())
-
   it('spans whole Pacific days, not UTC ones', () => {
     expect(dayRangeWhere('startDate', '12-08-2027', '12-18-2027', PACIFIC)).toEqual({
       startDate: {
@@ -29,70 +27,66 @@ describe('dayRangeWhere', () => {
     })
   })
 
-  it('keeps past events when only an end date is given', () => {
+  it('leaves out a missing bound', () => {
     expect(dayRangeWhere('startDate', null, '12-18-2027', PACIFIC)).toEqual({
       startDate: { less_than: '2027-12-19T08:00:00.000Z' },
     })
   })
 
-  it('defaults to today in the center’s zone when UTC has already rolled over', () => {
-    // 5pm Pacific on Dec 7 is already Dec 8 in UTC
-    jest.useFakeTimers().setSystemTime(new Date('2027-12-08T01:00:00Z'))
-    expect(dayRangeWhere('startDate', null, null, PACIFIC)).toEqual({
-      startDate: { greater_than_equal: '2027-12-07T08:00:00.000Z' },
-    })
-  })
-
-  it('drops a malformed date', () => {
+  it('returns null with no usable dates', () => {
+    expect(dayRangeWhere('startDate', null, null, PACIFIC)).toBeNull()
     expect(dayRangeWhere('startDate', '2027-12-08', 'nonsense', PACIFIC)).toBeNull()
   })
 })
 
-describe('dayRangeInOwnZoneWhere', () => {
-  const zones = ['America/Los_Angeles', 'Asia/Tokyo']
+describe('startDayOrToday', () => {
+  afterEach(() => jest.useRealTimers())
 
-  it("bounds each zone's documents by that zone's day, and the rest by UTC", () => {
-    expect(dayRangeInOwnZoneWhere('startDate', '12-08-2027', '12-08-2027', zones)).toEqual({
+  it('defaults to today in the zone when UTC has already rolled over', () => {
+    // 5pm Pacific on Dec 7 is already Dec 8 in UTC
+    jest.useFakeTimers().setSystemTime(new Date('2027-12-08T01:00:00Z'))
+    expect(startDayOrToday(null, null, PACIFIC)).toBe('12-07-2027')
+  })
+
+  it('keeps the given start, and adds none when only an end is given', () => {
+    expect(startDayOrToday('12-08-2027', null, PACIFIC)).toBe('12-08-2027')
+    expect(startDayOrToday(null, '12-18-2027', PACIFIC)).toBeNull()
+  })
+})
+
+describe('dayRangeInEachZoneWhere', () => {
+  const zones = [PACIFIC, 'Asia/Tokyo']
+
+  it("bounds each zone's documents by that zone's day, and unset ones by UTC", () => {
+    const day = (from: string, until: string) => ({
+      startDate: { greater_than_equal: from, less_than: until },
+    })
+    expect(dayRangeInEachZoneWhere('startDate', '12-08-2027', '12-08-2027', zones)).toEqual({
       or: [
         {
           and: [
-            { startDate_tz: { equals: 'America/Los_Angeles' } },
-            {
-              startDate: {
-                greater_than_equal: '2027-12-08T08:00:00.000Z',
-                less_than: '2027-12-09T08:00:00.000Z',
-              },
-            },
+            { startDate_tz: { equals: PACIFIC } },
+            day('2027-12-08T08:00:00.000Z', '2027-12-09T08:00:00.000Z'),
           ],
         },
         {
           and: [
             { startDate_tz: { equals: 'Asia/Tokyo' } },
-            {
-              startDate: {
-                greater_than_equal: '2027-12-07T15:00:00.000Z',
-                less_than: '2027-12-08T15:00:00.000Z',
-              },
-            },
+            day('2027-12-07T15:00:00.000Z', '2027-12-08T15:00:00.000Z'),
           ],
         },
         {
           and: [
-            { or: [{ startDate_tz: { exists: false } }, { startDate_tz: { not_in: zones } }] },
-            {
-              startDate: {
-                greater_than_equal: '2027-12-08T00:00:00.000Z',
-                less_than: '2027-12-09T00:00:00.000Z',
-              },
-            },
+            { startDate_tz: { exists: false } },
+            day('2027-12-08T00:00:00.000Z', '2027-12-09T00:00:00.000Z'),
           ],
         },
       ],
     })
   })
 
-  it('matches nothing extra without dates', () => {
-    expect(dayRangeInOwnZoneWhere('startDate', null, null, zones)).toBeNull()
-    expect(dayRangeInOwnZoneWhere('startDate', 'nonsense', null, zones)).toBeNull()
+  it('returns null with no usable dates', () => {
+    expect(dayRangeInEachZoneWhere('startDate', null, null, zones)).toBeNull()
+    expect(dayRangeInEachZoneWhere('startDate', 'nonsense', null, zones)).toBeNull()
   })
 })

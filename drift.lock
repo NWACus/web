@@ -2053,7 +2053,7 @@ sig = "66cf6109fb951cc1"
 [[bindings]]
 doc = "docs/events-and-courses.md"
 target = "src/utilities/dayRangeWhere.ts"
-sig = "d61ed713069a8f00"
+sig = "380868f33f0c6a6b"
 
 [[bindings]]
 doc = "docs/events-and-courses.md"
@@ -2108,12 +2108,12 @@ sig = "834f12156a30ce76"
 [[bindings]]
 doc = "docs/events-and-courses.md"
 target = "src/utilities/queries/getCourses.ts"
-sig = "1df6348dbd222d43"
+sig = "daf0b1413e22a834"
 
 [[bindings]]
 doc = "docs/events-and-courses.md"
 target = "src/utilities/queries/getEvents.ts"
-sig = "d32fb0bf6eb225e7"
+sig = "b7220ac25794a81b"
 
 [[bindings]]
 doc = "docs/events-and-courses.md"

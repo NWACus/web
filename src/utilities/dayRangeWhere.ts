@@ -1,21 +1,25 @@
-import { tz } from '@date-fns/tz'
-import { addDays, isValid, parse, startOfDay } from 'date-fns'
+import { TZDate, tz } from '@date-fns/tz'
+import { addDays, format, isValid, parse } from 'date-fns'
 import type { Where } from 'payload'
 
-// TZDate keeps its offset in toISOString, but stored dates are compared as UTC text
-const utcIso = (date: Date) => new Date(date.getTime()).toISOString()
+/** The start day to filter from: with no dates at all, today in `timeZone` (upcoming only). */
+export const startDayOrToday = (
+  startDate: string | null | undefined,
+  endDate: string | null | undefined,
+  timeZone: string,
+) => (startDate || endDate ? startDate : format(TZDate.tz(timeZone), 'MM-dd-yyyy'))
 
-/** The instant a `MM-dd-yyyy` day starts in `timeZone`, `days` later, or undefined if malformed. */
-function dayStart(value: string, timeZone: string, days = 0): string | undefined {
-  const inZone = { in: tz(timeZone) }
-  const day = parse(value, 'MM-dd-yyyy', new Date(), inZone)
-  return isValid(day) ? utcIso(addDays(day, days, inZone)) : undefined
+/** Midnight at the start of a `MM-dd-yyyy` day in `timeZone`, `days` later, as stored UTC text. */
+function midnight(day: string | null | undefined, timeZone: string, days = 0) {
+  if (!day) return undefined
+  const date = parse(day, 'MM-dd-yyyy', new Date(), { in: tz(timeZone) })
+  // TZDate's own toISOString keeps its offset, but stored dates compare as UTC text
+  return isValid(date) ? new Date(+addDays(date, days)).toISOString() : undefined
 }
 
 /**
- * Matches `field` from the start of `startDate` through the end of `endDate` (`MM-dd-yyyy`, as the
- * date filters write them) in `timeZone`; with neither, from today there on. Comparing the bare
- * strings would read them as UTC midnight, the afternoon before in US zones.
+ * Matches `field` from the start of `startDate` through the end of `endDate`, both `MM-dd-yyyy`
+ * days in `timeZone`. Comparing the bare strings would read them as UTC midnight.
  */
 export function dayRangeWhere(
   field: string,
@@ -23,12 +27,8 @@ export function dayRangeWhere(
   endDate: string | null | undefined,
   timeZone: string,
 ): Where | null {
-  const from = startDate
-    ? dayStart(startDate, timeZone)
-    : endDate
-      ? undefined
-      : utcIso(startOfDay(new Date(), { in: tz(timeZone) }))
-  const until = endDate ? dayStart(endDate, timeZone, 1) : undefined
+  const from = midnight(startDate, timeZone)
+  const until = midnight(endDate, timeZone, 1)
   if (!from && !until) return null
   return {
     [field]: {
@@ -39,26 +39,19 @@ export function dayRangeWhere(
 }
 
 /**
- * Like `dayRangeWhere`, for documents that each carry their own timezone in `${field}_tz` (courses
- * span zones, so a day starts at a different instant for each). Unknown or missing zones use UTC.
+ * `dayRangeWhere` for documents in different timezones, like courses: each is matched by the days
+ * in its own `${field}_tz`, or UTC when that's unset.
  */
-export function dayRangeInOwnZoneWhere(
+export function dayRangeInEachZoneWhere(
   field: string,
   startDate: string | null | undefined,
   endDate: string | null | undefined,
   timeZones: string[],
 ): Where | null {
-  if (!startDate && !endDate) return null
-  const zoneField = `${field}_tz`
-  const inZone = (timeZone: string, zoneMatch: Where): Where[] => {
-    const range = dayRangeWhere(field, startDate, endDate, timeZone)
-    return range ? [{ and: [zoneMatch, range] }] : []
-  }
-  const branches = [
-    ...timeZones.flatMap((timeZone) => inZone(timeZone, { [zoneField]: { equals: timeZone } })),
-    ...inZone('UTC', {
-      or: [{ [zoneField]: { exists: false } }, { [zoneField]: { not_in: timeZones } }],
-    }),
-  ]
+  const branches = [...timeZones, null].flatMap((timeZone) => {
+    const range = dayRangeWhere(field, startDate, endDate, timeZone ?? 'UTC')
+    const zone = timeZone ? { equals: timeZone } : { exists: false }
+    return range ? [{ and: [{ [`${field}_tz`]: zone }, range] }] : []
+  })
   return branches.length ? { or: branches } : null
 }

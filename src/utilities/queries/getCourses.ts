@@ -1,7 +1,7 @@
 import { COURSES_LIMIT } from '@/constants/defaults'
 import type { Course } from '@/payload-types'
 import config from '@/payload.config'
-import { dayRangeInOwnZoneWhere } from '@/utilities/dayRangeWhere'
+import { dayRangeInEachZoneWhere } from '@/utilities/dayRangeWhere'
 import {
   joinSearchText,
   locationSearchParts,
@@ -108,7 +108,7 @@ export async function getCourses(params: GetCoursesParams): Promise<GetCoursesRe
       }
     }
 
-    const dateRange = dayRangeInOwnZoneWhere(
+    const dateRange = dayRangeInEachZoneWhere(
       'startDate',
       startDate,
       endDate,
