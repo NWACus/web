@@ -4,7 +4,7 @@ import { colorName, swatchFill } from '@/components/ColorPicker'
 import { ColumnsIcon } from '@/components/ColumnLayoutPicker/icons'
 import { layoutOptions } from '@/components/ColumnLayoutPicker/layouts'
 import { alignmentOptions } from '@/components/VerticalAlignmentPicker'
-import { useTenantSelection } from '@/providers/TenantSelectionProvider/index.client'
+import { useDocumentTenantSlug } from '@/providers/TenantSelectionProvider/useDocumentTenantSlug'
 import { cn } from '@/utilities/ui'
 import { useFormFields } from '@payloadcms/ui'
 import { AlignCenter, AlignLeft, AlignRight, SlidersHorizontal } from 'lucide-react'
@@ -96,7 +96,7 @@ export const LayoutSummaryLabel: CollapsibleFieldLabelClientComponent = ({ field
   const blockPath = path?.split('.').slice(0, -1).join('.')
   const fieldPath = (name: string) => (blockPath ? `${blockPath}.${name}` : name)
   const fields = namedFields(field?.fields ?? [])
-  const { selectedTenantSlug: tenantSlug } = useTenantSelection()
+  const tenantSlug = useDocumentTenantSlug()
 
   // Selecting a string keeps unrelated form changes from re-rendering every block's label
   const encoded = useFormFields(([formFields]) => {

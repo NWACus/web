@@ -3,6 +3,7 @@ import { ColorPicker } from '@/components/ColorPicker'
 import { ColumnLayoutPicker } from '@/components/ColumnLayoutPicker'
 import { LayoutSummaryLabel } from '@/components/LayoutSummaryLabel'
 import { VerticalAlignmentPicker } from '@/components/VerticalAlignmentPicker'
+import type { TenantOption } from '@/providers/TenantSelectionProvider/index.client'
 import '@testing-library/jest-dom'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import type { ClientField, SelectFieldClientProps, TextFieldClientProps } from 'payload'
@@ -16,9 +17,15 @@ const mockForm = {
   disabled: false,
 }
 const mockFieldValues = new Map<string, unknown>()
-const mockTenantSelection: { selectedTenantSlug: string | undefined } = {
+const mockTenantSelection: { selectedTenantSlug: string | undefined; options: TenantOption[] } = {
   selectedTenantSlug: 'nwac',
+  options: [
+    { id: 1, label: 'NWAC', value: 'nwac' },
+    { id: 2, label: 'SAC', value: 'sac' },
+  ],
 }
+// `data` is the saved document: null until a new document's first save
+const mockDocumentInfo: { data: { tenant: unknown } | null } = { data: null }
 
 jest.mock('@payloadcms/ui', () => ({
   useField: ({ path }: { path: string }) => ({
@@ -30,6 +37,7 @@ jest.mock('@payloadcms/ui', () => ({
   useForm: () => mockForm,
   useFormFields: <T,>(selector: (context: [Record<string, { value: unknown }>]) => T) =>
     selector([Object.fromEntries([...mockFieldValues].map(([path, value]) => [path, { value }]))]),
+  useDocumentInfo: () => mockDocumentInfo,
   FieldLabel: ({ label }: { label: string }) => <span>{label}</span>,
 }))
 
@@ -67,6 +75,7 @@ beforeEach(() => {
   mockForm.disabled = false
   mockFieldValues.clear()
   mockTenantSelection.selectedTenantSlug = 'nwac'
+  mockDocumentInfo.data = null
 })
 
 describe('ColumnLayoutManager', () => {
@@ -212,8 +221,7 @@ describe('ColorPicker', () => {
     expect(screen.queryByRole('radiogroup')).not.toBeInTheDocument()
   })
 
-  // The selector is the only source: a new document has no saved center to read
-  it("opens with the selected center's shades", async () => {
+  it("opens with the selected center's shades on a document that was never saved", async () => {
     mockTenantSelection.selectedTenantSlug = 'sac'
     render(<ColorPicker {...colorProps} />)
 
@@ -224,6 +232,31 @@ describe('ColorPicker', () => {
     // The popover portals to body, so it carries the center's class itself
     const panel = await screen.findByRole('radiogroup')
     expect(panel.closest('.sac')).toBeInTheDocument()
+  })
+
+  it.each([
+    ['its id', 2],
+    ['the populated center', { id: 2, slug: 'sac' }],
+  ])(
+    "uses a saved document's own center, read from %s, before the selector catches up",
+    async (_, tenant) => {
+      mockDocumentInfo.data = { tenant }
+      const { container } = render(<ColorPicker {...colorProps} />)
+
+      expect(container.querySelector('.sac button')).toBeInTheDocument()
+      fireEvent.click(screen.getByRole('button', { name: /Transparent/ }))
+
+      const panel = await screen.findByRole('radiogroup')
+      expect(panel.closest('.sac')).toBeInTheDocument()
+      expect(panel.closest('.nwac')).not.toBeInTheDocument()
+    },
+  )
+
+  it("falls back to the selected center when the saved one isn't among the options", () => {
+    mockDocumentInfo.data = { tenant: 99 }
+    const { container } = render(<ColorPicker {...colorProps} />)
+
+    expect(container.querySelector('.nwac button')).toBeInTheDocument()
   })
 
   it('stays closed, with no swatch, while no center is selected', () => {
@@ -320,6 +353,15 @@ describe('LayoutSummaryLabel', () => {
     expect(screen.getByText('Middle aligned')).toBeInTheDocument()
     expect(container.querySelector('.nwac .bg-brand-500')).toBeInTheDocument()
     expect(container.querySelectorAll('svg')).toHaveLength(3)
+  })
+
+  it("scopes the color swatch to a saved document's own center", () => {
+    mockDocumentInfo.data = { tenant: 2 }
+    mockFieldValues.set('layout.0.backgroundColor', 'brand-500')
+    const { container } = renderLabel(contentFields)
+
+    expect(container.querySelector('.sac .bg-brand-500')).toBeInTheDocument()
+    expect(container.querySelector('.nwac')).not.toBeInTheDocument()
   })
 
   it('leaves out the color swatch while no center is selected', () => {

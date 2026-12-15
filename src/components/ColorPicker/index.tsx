@@ -2,7 +2,7 @@
 
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { BRAND_SHADES } from '@/fields/color'
-import { useTenantSelection } from '@/providers/TenantSelectionProvider/index.client'
+import { useDocumentTenantSlug } from '@/providers/TenantSelectionProvider/useDocumentTenantSlug'
 import { cn } from '@/utilities/ui'
 import { FieldLabel, useField } from '@payloadcms/ui'
 import { mergeFieldStyles } from '@payloadcms/ui/shared'
@@ -29,9 +29,8 @@ export const swatchFill = (color: string) =>
 export const ColorPicker = (props: TextFieldClientProps) => {
   const { path, field, readOnly } = props
   const { value, setValue, disabled } = useField<string>({ path })
-  // Brand shades are CSS variables scoped to the center's class. The selector knows the
-  // center before a new document's first save; the saved document does not.
-  const { selectedTenantSlug: tenantSlug } = useTenantSelection()
+  // Brand shades are CSS variables scoped to the center's class
+  const tenantSlug = useDocumentTenantSlug()
   const [open, setOpen] = useState(false)
 
   const selected = value || 'transparent'
