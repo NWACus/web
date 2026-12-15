@@ -18,8 +18,8 @@ interface ForecastHeaderProps {
   timezone: string | null | undefined
 }
 
-/** The widget's `dddd, MMMM D, YYYY - h:mmA`, e.g. "Sunday, April 5, 2026 - 6:19AM". */
-const DATE_FORMAT = 'EEEE, MMMM d, yyyy - h:mma'
+/** The widget's date with a spaced time, e.g. "Sunday, April 5, 2026 - 6:19 AM"; the zone is appended. */
+const DATE_FORMAT = 'EEEE, MMMM d, yyyy - h:mm a'
 
 function formatInZone(iso: string | null, timezone: string | null | undefined): ReactNode {
   if (!iso) return null

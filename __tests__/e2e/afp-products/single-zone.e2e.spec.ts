@@ -17,8 +17,12 @@ test.describe('Native single-zone forecast', () => {
       }),
     ).toBeVisible()
     await expect(page.getByText('Test Forecaster A', { exact: true })).toBeVisible()
-    await expect(page.getByText('Sunday, April 5, 2026 - 6:19AM', { exact: true })).toBeVisible()
-    await expect(page.getByText('Monday, April 6, 2026 - 4:00AM', { exact: true })).toBeVisible()
+    await expect(
+      page.getByText('Sunday, April 5, 2026 - 6:19 AM MDT', { exact: true }),
+    ).toBeVisible()
+    await expect(
+      page.getByText('Monday, April 6, 2026 - 4:00 AM MDT', { exact: true }),
+    ).toBeVisible()
 
     await expect(page.getByRole('heading', { name: 'The Bottom Line' })).toBeVisible()
     await expect(page.getByText(/Refer to the Galena Summit & Eastern Mtns forecast/)).toBeVisible()

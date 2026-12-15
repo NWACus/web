@@ -158,6 +158,15 @@ describe('ForecastDatePicker', () => {
     expect(within(screen.getByRole('grid')).getByRole('button', feb16)).toBeInTheDocument()
   })
 
+  it('opens on the center’s current month when no date is shown', () => {
+    // 8 PM Feb 28 in Seattle: the center's tomorrow is already in March.
+    jest.setSystemTime(new Date('2026-03-01T04:00:00Z'))
+    renderPicker({ currentDate: null })
+    openCalendar('Current forecast')
+
+    expect(screen.getByRole('grid', { name: 'February 2026' })).toBeInTheDocument()
+  })
+
   it('steps older across the loaded window by asking the server', async () => {
     global.fetch = jest.fn().mockResolvedValue({
       ok: true,

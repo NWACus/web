@@ -27,8 +27,8 @@ describe('ForecastHeader', () => {
 
     const terms = screen.getAllByRole('term').map((el) => el.textContent)
     expect(terms).toEqual(['Issued', 'Expires', 'Author'])
-    expect(screen.getByText('Sunday, April 5, 2026 - 6:19AM MDT')).toBeInTheDocument()
-    expect(screen.getByText('Monday, April 6, 2026 - 4:00AM MDT')).toBeInTheDocument()
+    expect(screen.getByText('Sunday, April 5, 2026 - 6:19 AM MDT')).toBeInTheDocument()
+    expect(screen.getByText('Monday, April 6, 2026 - 4:00 AM MDT')).toBeInTheDocument()
     expect(screen.getByText('Test Forecaster A')).toBeInTheDocument()
     expect(screen.queryByText(/your time/)).not.toBeInTheDocument()
   })
@@ -47,8 +47,10 @@ describe('ForecastHeader', () => {
     )
 
     const [issued, expires] = screen.getAllByRole('definition')
-    expect(issued).toHaveTextContent('Sunday, April 5, 2026 - 6:19AM MDT (your time: 5:19 AM PDT)')
-    expect(expires).toHaveTextContent('Monday, April 6, 2026 - 4:00AM MDT (your time: 3:00 AM PDT)')
+    expect(issued).toHaveTextContent('Sunday, April 5, 2026 - 6:19 AM MDT (your time: 5:19 AM PDT)')
+    expect(expires).toHaveTextContent(
+      'Monday, April 6, 2026 - 4:00 AM MDT (your time: 3:00 AM PDT)',
+    )
   })
 
   it('omits a field the product does not carry', () => {

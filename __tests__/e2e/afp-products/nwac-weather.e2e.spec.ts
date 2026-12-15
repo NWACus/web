@@ -16,8 +16,8 @@ test.describe('NWAC Mountain Weather Forecast', () => {
     await expect(page.getByRole('heading', { level: 1, name: 'Mountain Weather' })).toBeVisible()
     await expect(page.getByRole('navigation', { name: 'Breadcrumb' })).toContainText('Sep 14, 2026')
 
-    const afternoon = page.getByText('Monday, September 14, 2026 - 3:00PM', { exact: true })
-    const morning = page.getByText('Monday, September 14, 2026 - 7:00AM', { exact: true })
+    const afternoon = page.getByText('Monday, September 14, 2026 - 3:00 PM PDT', { exact: true })
+    const morning = page.getByText('Monday, September 14, 2026 - 7:00 AM PDT', { exact: true })
     await expect(afternoon).toBeVisible()
     await expect(morning).toBeHidden()
     await expect(page.getByRole('heading', { name: 'Weather Synopsis' }).first()).toBeVisible()

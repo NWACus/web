@@ -26,7 +26,6 @@ interface WarningBannerProps {
 
 const DATE_FORMAT = "EEEE, MMMM d, yyyy 'at' h:mm a"
 
-/** A warning time in the center's timezone, with the viewer's own when theirs disagrees. */
 function WarningTime({ iso, timezone }: { iso: string; timezone: string | null | undefined }) {
   if (!timezone) return formatDateTime(iso, timezone, DATE_FORMAT)
   return <ZonedDateTime dateTime={iso} timeZone={timezone} format={DATE_FORMAT} />

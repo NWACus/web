@@ -558,12 +558,12 @@ sig = "2c863c26a0866d98"
 [[bindings]]
 doc = "docs/afp-products/architecture.md"
 target = "src/components/forecast/ForecastDatePicker.client.tsx"
-sig = "8eaa60712bb53151"
+sig = "7a84f44946c150e6"
 
 [[bindings]]
 doc = "docs/afp-products/architecture.md"
 target = "src/components/forecast/ForecastHeader.tsx"
-sig = "dcfe933e8fe96316"
+sig = "91f85d7862f1eee2"
 
 [[bindings]]
 doc = "docs/afp-products/architecture.md"
@@ -603,7 +603,7 @@ sig = "59b159585a398a4f"
 [[bindings]]
 doc = "docs/afp-products/architecture.md"
 target = "src/components/forecast/WarningBanner.tsx"
-sig = "e7dbf317d9695566"
+sig = "15a9f3fc58bdb117"
 
 [[bindings]]
 doc = "docs/afp-products/architecture.md"

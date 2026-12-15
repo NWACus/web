@@ -217,7 +217,9 @@ test.describe('Printing a forecast', () => {
     await printWith(page)
     await page.emulateMedia({ media: 'print' })
 
-    await expect(page.getByText('Monday, April 6, 2026 - 4:00AM', { exact: true })).toBeVisible()
+    await expect(
+      page.getByText('Monday, April 6, 2026 - 4:00 AM MDT', { exact: true }),
+    ).toBeVisible()
     await expect(
       page.getByText(/does not apply to ski areas and highways where avalanche mitigation/),
     ).toBeVisible()

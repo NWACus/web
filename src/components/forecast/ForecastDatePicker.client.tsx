@@ -17,7 +17,7 @@
  * The pure decisions (month windows, link targets, arrow stepping) live in
  * `./datePickerNavigation` so they can be unit-tested without React.
  */
-import { parseISO, startOfMonth } from 'date-fns'
+import { parseISO, startOfMonth, subDays } from 'date-fns'
 import { CalendarX, History, Loader2, MapPin } from 'lucide-react'
 import Link from 'next/link'
 import { useRouter } from 'nextjs-toploader/app'
@@ -469,7 +469,9 @@ function DangerCalendar({
   loading,
   loadMonth,
 }: CalendarProps) {
-  const [month, setMonth] = useState<Date>(() => startOfMonth(parseISO(shownDate ?? latest)))
+  const [month, setMonth] = useState<Date>(() =>
+    startOfMonth(shownDate ? parseISO(shownDate) : subDays(parseISO(latest), 1)),
+  )
   const [notice, flashNotice] = useFlashMessage(NOTICE_MS)
 
   const handleMonthChange = (next: Date) => {
