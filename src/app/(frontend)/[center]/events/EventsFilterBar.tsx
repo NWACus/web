@@ -7,10 +7,10 @@ import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Label } from '@/components/ui/label'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
-import { QUICK_DATE_FILTERS_EVENTS } from '@/constants/quickDateFilters'
 import type { QuickDateFilter } from '@/utilities/createQuickDateFilters'
 import type { StartDateBounds } from '@/utilities/queries/getStartDateBounds'
 import { cn } from '@/utilities/ui'
+import { useEventQuickDateFilters } from '@/utilities/useEventQuickDateFilters'
 import { format, isValid, parse } from 'date-fns'
 import { Check, ChevronDown } from 'lucide-react'
 import { parseAsArrayOf, parseAsString, useQueryState, useQueryStates } from 'nuqs'
@@ -35,7 +35,6 @@ type CheckboxParam = (typeof CHECKBOX_FILTERS)[number]['param']
 
 const UPCOMING = 'upcoming'
 const CUSTOM = 'custom'
-const upcomingFilter = QUICK_DATE_FILTERS_EVENTS.find((filter) => filter.id === UPCOMING)
 
 // The same URL options as the sidebar's DateRangeFilter and CheckboxFilter.
 function useDateParams() {
@@ -53,9 +52,9 @@ function useCheckboxParam(param: CheckboxParam) {
 }
 
 /** The quick date filter the dates match, or "custom". No dates is the page's default, Upcoming. */
-function quickDateFilterId(startDate: string, endDate: string) {
+function quickDateFilterId(quickFilters: QuickDateFilter[], startDate: string, endDate: string) {
   if (!startDate && !endDate) return UPCOMING
-  const match = QUICK_DATE_FILTERS_EVENTS.find(
+  const match = quickFilters.find(
     (filter) => filter.startDate() === startDate && (filter.endDate() ?? '') === endDate,
   )
   return match?.id ?? CUSTOM
@@ -66,9 +65,9 @@ function shortDate(value: string) {
   return isValid(date) ? format(date, 'MMM d') : value
 }
 
-function dateLabel(startDate: string, endDate: string) {
-  const id = quickDateFilterId(startDate, endDate)
-  const quick = QUICK_DATE_FILTERS_EVENTS.find((filter) => filter.id === id)
+function dateLabel(quickFilters: QuickDateFilter[], startDate: string, endDate: string) {
+  const id = quickDateFilterId(quickFilters, startDate, endDate)
+  const quick = quickFilters.find((filter) => filter.id === id)
   if (quick) return quick.label
   if (startDate && endDate) return `${shortDate(startDate)} – ${shortDate(endDate)}`
   return startDate ? `From ${shortDate(startDate)}` : `Until ${shortDate(endDate)}`
@@ -117,7 +116,9 @@ function MenuOption({
 /** Picking one date option closes the menu; a custom range keeps it open for both dates. */
 function DateMenu({ dateBounds }: { dateBounds: StartDateBounds }) {
   const [{ startDate, endDate }, setDates] = useDateParams()
-  const current = quickDateFilterId(startDate, endDate)
+  const quickFilters = useEventQuickDateFilters()
+  const upcomingFilter = quickFilters.find((filter) => filter.id === UPCOMING)
+  const current = quickDateFilterId(quickFilters, startDate, endDate)
   const [open, setOpen] = useState(false)
   const [pickingRange, setPickingRange] = useState(current === CUSTOM)
   const idPrefix = useId()
@@ -132,10 +133,12 @@ function DateMenu({ dateBounds }: { dateBounds: StartDateBounds }) {
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
-        <MenuButton active={current !== UPCOMING}>{dateLabel(startDate, endDate)}</MenuButton>
+        <MenuButton active={current !== UPCOMING}>
+          {dateLabel(quickFilters, startDate, endDate)}
+        </MenuButton>
       </PopoverTrigger>
       <PopoverContent align="start" className={cn('p-1', pickingRange ? 'w-80' : 'w-56')}>
-        {QUICK_DATE_FILTERS_EVENTS.map((filter) => (
+        {quickFilters.map((filter) => (
           <MenuOption key={filter.id} checked={current === filter.id} onClick={() => pick(filter)}>
             {filter.label}
           </MenuOption>

@@ -37,3 +37,28 @@ export function dayRangeWhere(
     },
   }
 }
+
+/**
+ * Like `dayRangeWhere`, for documents that each carry their own timezone in `${field}_tz` (courses
+ * span zones, so a day starts at a different instant for each). Unknown or missing zones use UTC.
+ */
+export function dayRangeInOwnZoneWhere(
+  field: string,
+  startDate: string | null | undefined,
+  endDate: string | null | undefined,
+  timeZones: string[],
+): Where | null {
+  if (!startDate && !endDate) return null
+  const zoneField = `${field}_tz`
+  const inZone = (timeZone: string, zoneMatch: Where): Where[] => {
+    const range = dayRangeWhere(field, startDate, endDate, timeZone)
+    return range ? [{ and: [zoneMatch, range] }] : []
+  }
+  const branches = [
+    ...timeZones.flatMap((timeZone) => inZone(timeZone, { [zoneField]: { equals: timeZone } })),
+    ...inZone('UTC', {
+      or: [{ [zoneField]: { exists: false } }, { [zoneField]: { not_in: timeZones } }],
+    }),
+  ]
+  return branches.length ? { or: branches } : null
+}

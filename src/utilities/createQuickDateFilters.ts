@@ -1,3 +1,4 @@
+import { TZDate } from '@date-fns/tz'
 import {
   addDays,
   addMonths,
@@ -18,9 +19,13 @@ export interface QuickDateFilter {
   sortDirection?: 'asc' | 'desc' // How items should be sorted for this filter (optional)
 }
 
-export const createQuickDateFilters = (pastLabel = 'Past Items'): QuickDateFilter[] => {
+/** With a `timeZone`, "today" and the weeks and months around it are that zone's, else the runtime's. */
+export const createQuickDateFilters = (
+  pastLabel = 'Past Items',
+  timeZone?: string,
+): QuickDateFilter[] => {
   const fmt = (date: Date) => format(date, 'MM-dd-yyyy')
-  const today = () => new Date()
+  const today = () => (timeZone ? TZDate.tz(timeZone) : new Date())
   const yesterday = () => subDays(today(), 1)
 
   return [

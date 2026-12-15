@@ -58,7 +58,7 @@ sig = "592eed5d59dd9856"
 [[bindings]]
 doc = "CLAUDE.md"
 target = "docs/events-and-courses.md"
-sig = "887dede412e1051a"
+sig = "79648895ed509a52"
 
 [[bindings]]
 doc = "CLAUDE.md"
@@ -1768,12 +1768,12 @@ sig = "8ab37552aa596073"
 [[bindings]]
 doc = "docs/events-and-courses.md"
 target = "src/app/(frontend)/[center]/events/EventsFilterBar.tsx"
-sig = "deb012e789e16033"
+sig = "24db139f243cbe47"
 
 [[bindings]]
 doc = "docs/events-and-courses.md"
 target = "src/app/(frontend)/[center]/events/EventsFilters.tsx"
-sig = "2f64cac3c9f90f55"
+sig = "c9ad27e8edecbc9b"
 
 [[bindings]]
 doc = "docs/events-and-courses.md"
@@ -2053,7 +2053,7 @@ sig = "66cf6109fb951cc1"
 [[bindings]]
 doc = "docs/events-and-courses.md"
 target = "src/utilities/dayRangeWhere.ts"
-sig = "e09f4e8294270d1d"
+sig = "d61ed713069a8f00"
 
 [[bindings]]
 doc = "docs/events-and-courses.md"
@@ -2108,7 +2108,7 @@ sig = "834f12156a30ce76"
 [[bindings]]
 doc = "docs/events-and-courses.md"
 target = "src/utilities/queries/getCourses.ts"
-sig = "f4a51d0d7b9c66af"
+sig = "1df6348dbd222d43"
 
 [[bindings]]
 doc = "docs/events-and-courses.md"
