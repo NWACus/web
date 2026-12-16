@@ -143,7 +143,7 @@ sig = "d72662ba9e8f8fb8"
 [[bindings]]
 doc = "docs/a3-embeds.md"
 target = "src/components/ProviderPreview.tsx"
-sig = "84ba907c28fec653"
+sig = "ef3df51cec03e4bd"
 
 [[bindings]]
 doc = "docs/a3-embeds.md"
