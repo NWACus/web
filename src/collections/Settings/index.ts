@@ -8,7 +8,6 @@ import type { NativeProduct } from '@/utilities/getNativeProductFlag'
 import { validatePhone } from '@/utilities/validatePhone'
 import { CheckboxField, CollectionConfig, Field, FieldBase, TextFieldValidation } from 'payload'
 import { text } from 'payload/shared'
-import { avalancheCenterNameField } from './fields/avalancheCenterNameField'
 import { revalidateSettings } from './hooks/revalidateSettings'
 
 const validateHashtag: TextFieldValidation = (value, args) => {
@@ -19,7 +18,15 @@ const validateHashtag: TextFieldValidation = (value, args) => {
 }
 
 const generalFields: Field[] = [
-  avalancheCenterNameField,
+  {
+    type: 'ui',
+    name: 'avalancheCenterName',
+    admin: {
+      components: {
+        Field: '@/collections/Settings/components/AvalancheCenterName#AvalancheCenterName',
+      },
+    },
+  },
   {
     name: 'description',
     type: 'text',
