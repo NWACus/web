@@ -115,7 +115,7 @@ export const Courses: CollectionConfig = {
         date: {
           pickerAppearance: 'dayAndTime',
         },
-        description: 'Registration cutoff. Timezone will always be set to the startDate timezone.',
+        description: 'Registration cutoff. Timezone will always be set to the Start Date timezone.',
       },
       validate: (
         value,

@@ -875,7 +875,7 @@ export interface Event {
     | 'America/Anchorage'
     | 'Pacific/Honolulu';
   /**
-   * Optional end date for multi-day events. Timezone will always be set to the startDate timezone.
+   * Optional end date for multi-day events. Timezone will always be set to the Start Date timezone.
    */
   endDate?: string | null;
   endDate_tz:
@@ -982,7 +982,7 @@ export interface Event {
    */
   externalEventUrl?: string | null;
   /**
-   * Registration cutoff. Timezone will always be set to the startDate timezone.
+   * Registration cutoff. Timezone will always be set to the Start Date timezone.
    */
   registrationDeadline?: string | null;
   registrationDeadline_tz?:
@@ -1960,7 +1960,7 @@ export interface Announcement {
       )
     | null;
   /**
-   * Timezone will always be set to the startDate timezone.
+   * Timezone will always be set to the Start Date timezone.
    */
   endDate?: string | null;
   endDate_tz?:
@@ -1974,7 +1974,7 @@ export interface Announcement {
       )
     | null;
   /**
-   * Timezone will always be set to the startDate timezone.
+   * Timezone will always be set to the Start Date timezone.
    */
   publishedAt?: string | null;
   publishedAt_tz?:
@@ -2185,7 +2185,7 @@ export interface Course {
     | 'Pacific/Honolulu'
     | 'Asia/Tokyo';
   /**
-   * Optional end date for multi-day events. Timezone will always be set to the startDate timezone.
+   * Optional end date for multi-day events. Timezone will always be set to the Start Date timezone.
    */
   endDate?: string | null;
   endDate_tz:
@@ -2261,7 +2261,7 @@ export interface Course {
    */
   courseUrl?: string | null;
   /**
-   * Registration cutoff. Timezone will always be set to the startDate timezone.
+   * Registration cutoff. Timezone will always be set to the Start Date timezone.
    */
   registrationDeadline?: string | null;
   registrationDeadline_tz:

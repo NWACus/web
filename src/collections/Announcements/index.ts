@@ -167,7 +167,7 @@ export const Announcements: CollectionConfig = {
         date: {
           pickerAppearance: 'dayAndTime',
         },
-        description: 'Timezone will always be set to the startDate timezone.',
+        description: 'Timezone will always be set to the Start Date timezone.',
         position: 'sidebar',
       },
     },
@@ -182,7 +182,7 @@ export const Announcements: CollectionConfig = {
         date: {
           pickerAppearance: 'dayAndTime',
         },
-        description: 'Timezone will always be set to the startDate timezone.',
+        description: 'Timezone will always be set to the Start Date timezone.',
         position: 'sidebar',
       },
     },
