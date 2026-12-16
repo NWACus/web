@@ -86,7 +86,7 @@ export const SlugComponent = ({
     return typeof fieldValue === 'string' ? formatSlug(fieldValue) : ''
   })
   const dateSlug = useFormFields(([fields]) =>
-    dateField ? formatDateForSlug(fields[dateField]?.value) : '',
+    dateField ? formatDateForSlug(fields[dateField]?.value, fields[`${dateField}_tz`]?.value) : '',
   )
   const prefixSlug = usePrefixSlug(prefixFrom)
 

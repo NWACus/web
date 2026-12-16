@@ -26,18 +26,21 @@ type EnsureUniqueSlugOptions = {
 
 type SlugHookArgs = Parameters<FieldHook>[0]
 
+// A field's incoming value, or its saved one when the update omits it; an explicit null means it was removed
+const incomingOrSaved = ({ data, originalDoc }: SlugHookArgs, field: string): unknown =>
+  data?.[field] === undefined ? originalDoc?.[field] : data[field]
+
 const resolvePrefixSlug = async (
   prefixFrom: SlugPrefixFrom,
-  { data, originalDoc, req }: SlugHookArgs,
+  args: SlugHookArgs,
 ): Promise<string> => {
-  // Fall back to the saved relationship only when the update omits it; an explicit null means it was removed
-  const incoming = data?.[prefixFrom.field]
-  const id = relationshipID(incoming === undefined ? originalDoc?.[prefixFrom.field] : incoming)
+  const id = relationshipID(incomingOrSaved(args, prefixFrom.field))
   if (id === undefined) {
     return ''
   }
 
   // disableErrors: a missing related doc returns null instead of throwing and killing the save's transaction
+  const { req } = args
   const related = await req.payload.findByID({
     collection: prefixFrom.collection,
     id,
@@ -63,7 +66,9 @@ const resolveSlugParts = async (
   }
 
   const prefix = prefixFrom ? await resolvePrefixSlug(prefixFrom, args) : ''
-  const date = dateField ? formatDateForSlug(args.data?.[dateField]) : ''
+  const date = dateField
+    ? formatDateForSlug(incomingOrSaved(args, dateField), incomingOrSaved(args, `${dateField}_tz`))
+    : ''
   return { prefix, base, date }
 }
 

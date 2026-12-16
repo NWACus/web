@@ -104,6 +104,32 @@ describe('ensureUniqueSlug', () => {
     expect(result).toBe('avalanche-awareness-class-2025-11-13')
   })
 
+  it("dates the slug by the start date's own timezone", async () => {
+    const { result } = await run(eventOptions, {
+      value: '',
+      data: {
+        title: 'Avalanche Awareness Class',
+        // 6pm Pacific on Nov 13 is already Nov 14 in UTC
+        startDate: '2025-11-14T02:00:00.000Z',
+        startDate_tz: 'America/Los_Angeles',
+      },
+    })
+    expect(result).toBe('avalanche-awareness-class-2025-11-13')
+  })
+
+  it('takes the saved date and timezone when a partial update omits them', async () => {
+    const { result } = await run(eventOptions, {
+      value: '',
+      data: { title: 'Avalanche Awareness Class' },
+      originalDoc: {
+        id: 'event-1',
+        startDate: '2025-11-14T02:00:00.000Z',
+        startDate_tz: 'America/Los_Angeles',
+      },
+    })
+    expect(result).toBe('avalanche-awareness-class-2025-11-13')
+  })
+
   it('appends a numbered suffix when the generated slug already exists', async () => {
     const { result } = await run(eventOptions, {
       data: { title: 'Avalanche Awareness Class', startDate: '2025-11-13T18:00:00.000Z' },

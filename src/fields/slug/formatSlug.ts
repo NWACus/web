@@ -1,4 +1,6 @@
 import { isRecord } from '@/utilities/isRecord'
+import { TZDate } from '@date-fns/tz'
+import { format } from 'date-fns'
 import type { FieldHook } from 'payload'
 
 export const formatSlug = (val: string | null): string => {
@@ -26,8 +28,9 @@ export const composeSlug = (parts: { prefix?: string; base: string; date?: strin
 export const slugOf = (doc: unknown): string =>
   isRecord(doc) && typeof doc.slug === 'string' ? doc.slug : ''
 
-// Formats a date value as `YYYY-MM-DD` (UTC) for use in a slug; returns '' if not a valid date.
-export const formatDateForSlug = (value: unknown): string => {
+// Formats a date value as `YYYY-MM-DD` for use in a slug, on its calendar day in `timeZone` (the
+// field's `_tz` value), else UTC; returns '' if not a valid date.
+export const formatDateForSlug = (value: unknown, timeZone?: unknown): string => {
   if (typeof value !== 'string' && !(value instanceof Date)) {
     return ''
   }
@@ -37,7 +40,10 @@ export const formatDateForSlug = (value: unknown): string => {
     return ''
   }
 
-  return date.toISOString().slice(0, 10)
+  const zoned = typeof timeZone === 'string' && timeZone ? new TZDate(date, timeZone) : null
+  return zoned && !isNaN(zoned.getTime())
+    ? format(zoned, 'yyyy-MM-dd')
+    : date.toISOString().slice(0, 10)
 }
 
 export const formatSlugHook =
