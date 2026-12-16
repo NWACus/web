@@ -2023,7 +2023,7 @@ sig = "70481a218c6de3e7"
 [[bindings]]
 doc = "docs/events-and-courses.md"
 target = "src/fields/slug/ensureUniqueSlug.ts"
-sig = "2fe674d8f967b6ea"
+sig = "436742d712e5c5af"
 
 [[bindings]]
 doc = "docs/events-and-courses.md"
