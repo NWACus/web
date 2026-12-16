@@ -8,8 +8,6 @@ import { isValidFullUrl } from '@/utilities/validateUrl'
 import { ExternalLink, Mail, Phone } from 'lucide-react'
 import { AccordionContent, AccordionItem, AccordionTrigger } from './ui/accordion'
 
-// Expands inline rather than in a modal: a fixed-position dialog centers on the whole
-// auto-height embed iframe, which can land off-screen in the host page (#1162).
 export const ProviderPreview = (props: { doc?: Provider }) => {
   const { doc } = props
 
