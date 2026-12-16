@@ -83,7 +83,7 @@ Pre-filtered to show only Washington and Oregon providers:
 - If no providers match the selected filters, a "No providers found for the selected filters." message is shown instead of the accordion
 - State sections start collapsed by default; when the `states` or `curriculum` param is present, the shown sections start expanded
 - States are sorted alphabetically and split into two columns
-- Clicking a provider opens a modal with details: name, course types offered, curricula, email, phone, and website
+- Clicking a provider expands its details inline below its name: course types offered, curricula, description, email, phone, and website. Several providers can be open at once. Details expand in place rather than in a modal because a fixed-position modal centers on the whole auto-height iframe, which can be off-screen in the host page
 
 ## Courses Embed
 
@@ -237,7 +237,7 @@ src/app/(embeds)/
 
 ### Related Components
 
-- `src/components/ProviderPreview.tsx` - Provider detail modal
+- `src/components/ProviderPreview.tsx` - Expandable provider details
 - `src/components/CoursesList.tsx` - Courses list with infinite scroll
 - `src/components/CoursePreviewSmallRow.tsx` - Individual course card
 - `src/utilities/queries/getCourses.ts` - Course query logic

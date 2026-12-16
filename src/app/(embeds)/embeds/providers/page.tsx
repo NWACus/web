@@ -134,10 +134,12 @@ function StatesAccordion({
             >
               {stateLabel}
             </AccordionTrigger>
-            <AccordionContent className="pl-7 flex flex-col gap-1 pt-1.5">
-              {providers.map((provider) => (
-                <ProviderPreview key={provider.id} doc={provider} />
-              ))}
+            <AccordionContent className="pl-7 pt-1.5">
+              <Accordion type="multiple" className="flex flex-col gap-1">
+                {providers.map((provider) => (
+                  <ProviderPreview key={provider.id} doc={provider} />
+                ))}
+              </Accordion>
             </AccordionContent>
           </AccordionItem>
         )
