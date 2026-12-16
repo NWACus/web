@@ -16,6 +16,7 @@ import { validateZipCode } from '@/utilities/validateZipCode'
 import { CollectionConfig, DateField, ValidateOptions } from 'payload'
 import { date } from 'payload/shared'
 import { accessByProviderOrProviderManager } from './access/byProviderOrProviderManager'
+import { revalidateCourses, revalidateCoursesDelete } from './hooks/revalidateCourses'
 
 export const Courses: CollectionConfig = {
   slug: 'courses',
@@ -204,6 +205,8 @@ export const Courses: CollectionConfig = {
   hooks: {
     beforeValidate: [validateEventDates],
     beforeChange: [populatePublishedAt],
+    afterChange: [revalidateCourses],
+    afterDelete: [revalidateCoursesDelete],
   },
   versions: {
     drafts: true,

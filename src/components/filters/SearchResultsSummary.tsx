@@ -7,6 +7,7 @@ import { cn } from '@/utilities/ui'
 import { useSpinDelay } from '@/utilities/useSpinDelay'
 import { Search, X } from 'lucide-react'
 import { parseAsString, useQueryState } from 'nuqs'
+import { useFilterParamKey } from './FilterParamsContext'
 
 const matchCount = (total: number, docLabel: string, docLabelSingular: string) => {
   if (total === 0) return `No ${docLabel} match`
@@ -29,7 +30,8 @@ export const SearchResultsSummary = ({
   docLabelSingular: string
   className?: string
 }) => {
-  const [query, setQuery] = useQueryState(SEARCH_PARAM, parseAsString.withDefault(''))
+  const paramKey = useFilterParamKey()
+  const [query, setQuery] = useQueryState(paramKey(SEARCH_PARAM), parseAsString.withDefault(''))
   const { total, isUpdating, totalCounts } = useFiltersTotalContext()
   const searchedFor = normalizeSearchQuery(query)
   // The list hasn't caught up with the URL yet, or is refetching for it

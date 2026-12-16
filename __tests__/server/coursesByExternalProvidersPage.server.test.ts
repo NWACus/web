@@ -26,18 +26,12 @@ describe('coursesByExternalProvidersPage embed origin', () => {
   it('points the iframes at SEED_EMBED_ORIGIN when set (preview seeds)', () => {
     process.env.SEED_EMBED_ORIGIN = 'https://branch.preview.avy-fx.org'
 
-    expect(embedSrcs()).toEqual([
-      'https://branch.preview.avy-fx.org/embeds/providers',
-      'https://branch.preview.avy-fx.org/embeds/courses?showFilters=true',
-    ])
+    expect(embedSrcs()).toEqual(['https://branch.preview.avy-fx.org/embeds/providers'])
   })
 
   it('falls back to getURL() when SEED_EMBED_ORIGIN is unset (local seeds)', () => {
     delete process.env.SEED_EMBED_ORIGIN
 
-    expect(embedSrcs()).toEqual([
-      `${getURL()}/embeds/providers`,
-      `${getURL()}/embeds/courses?showFilters=true`,
-    ])
+    expect(embedSrcs()).toEqual([`${getURL()}/embeds/providers`])
   })
 })

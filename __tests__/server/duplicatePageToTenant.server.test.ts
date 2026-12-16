@@ -148,6 +148,19 @@ describe('duplicatePageToTenant', () => {
     layout.forEach((block) => expect(block).not.toHaveProperty('id'))
   })
 
+  it("keeps a Courses block's providers, which no center owns", async () => {
+    const req = buildRequest('42', {
+      newPage: {
+        title: 'Courses',
+        slug: 'courses',
+        layout: [{ blockType: 'courses', providers: [3, 4], states: ['CA'] }],
+      },
+    })
+    await duplicatePageToTenant(req)
+    const layout = mockCreate.mock.calls[0][0].data.layout
+    expect(layout[0]).toMatchObject({ providers: [3, 4], states: ['CA'] })
+  })
+
   it("drops the Observations Widget's zones, which belong to the source center", async () => {
     const req = buildRequest('42', {
       newPage: {

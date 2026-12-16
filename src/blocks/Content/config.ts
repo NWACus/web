@@ -13,6 +13,7 @@ import { select } from 'payload/shared'
 import { BlogListBlock } from '../BlogList/config'
 import { ButtonBlock } from '../Button/config'
 import { CalloutBlock } from '../Callout/config'
+import { CoursesBlock } from '../Courses/config'
 import { DocumentBlock } from '../Document/config'
 import { EventListBlock } from '../EventList/config'
 import { EventTableBlock } from '../EventTable/config'
@@ -163,6 +164,7 @@ export const ContentBlock: Block = {
                     BlogListBlock,
                     ButtonBlock,
                     CalloutBlock,
+                    CoursesBlock,
                     DocumentBlock,
                     EventListBlock,
                     EventTableBlock,

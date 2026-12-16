@@ -1,7 +1,9 @@
 'use client'
 
+import { useFilterParamKey } from '@/components/filters/FilterParamsContext'
 import { SEARCH_PARAM } from '@/constants/search'
 import { useFiltersTotalContext } from '@/contexts/FiltersTotalContext'
+import { toFilterQuery } from '@/utilities/filterQuery'
 import { normalizeSearchQuery } from '@/utilities/fuzzySearch'
 import { cn } from '@/utilities/ui'
 import { useSpinDelay } from '@/utilities/useSpinDelay'
@@ -30,6 +32,12 @@ interface InfiniteListOptions<T extends ListItem, R extends ListResult> {
   filters?: Record<string, string>
   /** The `filters` the server rendered the first page with, where they differ from `filters`. */
   initialFilters?: Record<string, string>
+  /**
+   * The whole filter query the server rendered the first page for, from `toFilterQuery`, when it
+   * couldn't read the page URL (a statically rendered page). When the URL asks for other filters, the
+   * list shows its loading state instead of `initialItems` until their first page lands.
+   */
+  renderedQuery?: string
   /** Pulls the page's items out of the endpoint's result. Keep it stable: it's an effect dependency. */
   itemsOf: (result: R) => T[]
   /** Plural label for the list's messages, e.g. "events". */
@@ -83,19 +91,15 @@ const appendNew = <T extends ListItem>(shown: T[], page: T[]): T[] => {
 
 const buildFilterQuery = (
   searchParams: Pick<URLSearchParams, 'get'>,
+  paramKey: (key: string) => string,
   filterKeys: readonly string[],
   filterDefaults: Record<string, string>,
   filters: Record<string, string>,
 ) => {
-  const query = new URLSearchParams()
-  for (const key of filterKeys) {
-    const value = searchParams.get(key) || filterDefaults[key]
-    if (value) query.set(key, value)
-  }
-  for (const [key, value] of Object.entries(filters)) {
-    if (value) query.set(key, value)
-  }
-  return query.toString()
+  const fromUrl = Object.fromEntries(
+    filterKeys.map((key) => [key, searchParams.get(paramKey(key)) || filterDefaults[key]]),
+  )
+  return toFilterQuery({ ...fromUrl, ...filters })
 }
 
 /** The filter query now, and the one the server rendered the first page with. */
@@ -104,19 +108,29 @@ const useFilterQueries = ({
   filterDefaults = {},
   filters = {},
   initialFilters = filters,
+  renderedQuery,
 }: Pick<
   InfiniteListOptions<ListItem, ListResult>,
-  'filterKeys' | 'filterDefaults' | 'filters' | 'initialFilters'
+  'filterKeys' | 'filterDefaults' | 'filters' | 'initialFilters' | 'renderedQuery'
 >) => {
   const searchParams = useSearchParams()
-  const [initialQuery] = useState(() =>
-    buildFilterQuery(searchParams, filterKeys, filterDefaults, initialFilters),
+  const paramKey = useFilterParamKey()
+  const [initialQuery] = useState(
+    () =>
+      renderedQuery ??
+      buildFilterQuery(searchParams, paramKey, filterKeys, filterDefaults, initialFilters),
   )
-  return {
-    filterQuery: buildFilterQuery(searchParams, filterKeys, filterDefaults, filters),
-    initialQuery,
-  }
+  const filterQuery = buildFilterQuery(searchParams, paramKey, filterKeys, filterDefaults, filters)
+  // Read once: whether the server rendered other filters than the URL asks for
+  const [rendersOtherFilters] = useState(
+    renderedQuery !== undefined && filterQuery !== renderedQuery,
+  )
+  return { filterQuery, initialQuery, rendersOtherFilters }
 }
+
+/** None while the server's items are for other filters than the URL's. */
+const firstPage = <T,>(initialItems: T[], rendersOtherFilters: boolean): T[] =>
+  rendersOtherFilters ? [] : initialItems
 
 const useInfiniteList = <T extends ListItem, R extends ListResult>({
   initialItems,
@@ -127,12 +141,13 @@ const useInfiniteList = <T extends ListItem, R extends ListResult>({
   itemsLabel,
   ...filterOptions
 }: InfiniteListOptions<T, R>) => {
-  const [items, setItems] = useState<T[]>(initialItems)
-  const [offset, setOffset] = useState(initialItems.length)
+  const { filterQuery, initialQuery, rendersOtherFilters } = useFilterQueries(filterOptions)
+  const shownItems = firstPage(initialItems, rendersOtherFilters)
+  const [items, setItems] = useState<T[]>(shownItems)
+  const [offset, setOffset] = useState(shownItems.length)
   const [hasMoreData, setHasMoreData] = useState(initialHasMore)
-  const [isLoading, setIsLoading] = useState(false)
+  const [isLoading, setIsLoading] = useState(rendersOtherFilters)
   const [error, setError] = useState<string | null>(initialError || null)
-  const { filterQuery, initialQuery } = useFilterQueries(filterOptions)
   const previousFilterQueryRef = useRef(initialQuery)
   const [loadedQuery, setLoadedQuery] = useState(initialQuery)
   const requestRef = useRef<AbortController | null>(null)
@@ -266,7 +281,7 @@ export const InfiniteList = <T extends ListItem, R extends ListResult>({
     >
       {items.map((item, index) => renderItem(item, index, { items, loadedQuery }))}
 
-      {hasMoreData && (
+      {(hasMoreData || items.length === 0) && (
         <div ref={ref} className="flex justify-center py-8">
           {isLoading && <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />}
         </div>

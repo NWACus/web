@@ -1,5 +1,6 @@
 import { accessByTenantRole } from '@/access/byTenantRole'
 import { filterByTenant } from '@/access/filterByTenant'
+import { assignCoursesParamPrefixes } from '@/blocks/Courses/hooks/assignCoursesParamPrefixes'
 import { contentHashField } from '@/fields/contentHashField'
 import { documentReferencesField } from '@/fields/documentReferencesField'
 import { tenantField } from '@/fields/tenantField'
@@ -162,7 +163,7 @@ export const HomePages: CollectionConfig = {
   ],
   hooks: {
     afterChange: [revalidateHomePage, syncReferenceCounts],
-    beforeChange: [populatePublishedAt, populateDocumentReferences],
+    beforeChange: [populatePublishedAt, populateDocumentReferences, assignCoursesParamPrefixes],
     afterDelete: [revalidateHomePageDelete, syncReferenceCountsOnDelete],
   },
   versions: {

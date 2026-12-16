@@ -105,11 +105,10 @@ export const coursesByExternalProvidersPage: (
         blockType: 'headerBlock',
       },
       {
-        html: `<iframe src="${url}/embeds/courses?showFilters=true" height="800px" scrolling="true" width="100%"></iframe>`,
+        showFilters: true,
         backgroundColor: 'transparent',
-        alignContent: 'left',
         blockName: null,
-        blockType: 'genericEmbed',
+        blockType: 'courses',
       },
     ],
     meta: {

@@ -3,12 +3,12 @@ version = 1
 [[bindings]]
 doc = "CLAUDE.md"
 target = "docs/a3-embeds.md"
-sig = "c950d09e41153567"
+sig = "bb39146a7976da58"
 
 [[bindings]]
 doc = "CLAUDE.md"
 target = "docs/coding-guide.md"
-sig = "eedbe690670280b1"
+sig = "1e64e3229e4096bb"
 
 [[bindings]]
 doc = "CLAUDE.md"
@@ -58,7 +58,7 @@ sig = "592eed5d59dd9856"
 [[bindings]]
 doc = "CLAUDE.md"
 target = "docs/events-and-courses.md"
-sig = "354076622a98b89a"
+sig = "eb6e692febf28f1a"
 
 [[bindings]]
 doc = "CLAUDE.md"
@@ -78,7 +78,7 @@ sig = "d9ee416f159571ab"
 [[bindings]]
 doc = "CLAUDE.md"
 target = "docs/revalidation.md"
-sig = "87a3dead5d96f8ee"
+sig = "94ac4b70999bfdf7"
 
 [[bindings]]
 doc = "CLAUDE.md"
@@ -107,18 +107,13 @@ sig = "557bf3262bf05be3"
 
 [[bindings]]
 doc = "docs/a3-embeds.md"
-target = "src/app/(embeds)/embeds/courses/CoursesFilters.tsx"
-sig = "aacecba6e819d838"
-
-[[bindings]]
-doc = "docs/a3-embeds.md"
 target = "src/app/(embeds)/embeds/courses/CoursesMobileFilters.tsx"
-sig = "2ed03d739d330b98"
+sig = "813003b42e50156a"
 
 [[bindings]]
 doc = "docs/a3-embeds.md"
 target = "src/app/(embeds)/embeds/courses/page.tsx"
-sig = "616bf878bb90e4ab"
+sig = "f28a6e8bc82dd41a"
 
 [[bindings]]
 doc = "docs/a3-embeds.md"
@@ -132,18 +127,28 @@ sig = "75c2b5ba3463fd29"
 
 [[bindings]]
 doc = "docs/a3-embeds.md"
+target = "src/blocks/Courses/Component.tsx"
+sig = "8198f4460b16dcca"
+
+[[bindings]]
+doc = "docs/a3-embeds.md"
 target = "src/components/CoursePreviewSmallRow.tsx"
 sig = "427b676771be1782"
 
 [[bindings]]
 doc = "docs/a3-embeds.md"
-target = "src/components/CoursesList.tsx"
-sig = "d72662ba9e8f8fb8"
+target = "src/components/ProviderPreview.tsx"
+sig = "9040b51fa901d0a6"
 
 [[bindings]]
 doc = "docs/a3-embeds.md"
-target = "src/components/ProviderPreview.tsx"
-sig = "9040b51fa901d0a6"
+target = "src/components/courses/CoursesFilters.tsx"
+sig = "fc01eade101264d3"
+
+[[bindings]]
+doc = "docs/a3-embeds.md"
+target = "src/components/courses/CoursesList.tsx"
+sig = "736fbf3f9e679ae1"
 
 [[bindings]]
 doc = "docs/a3-embeds.md"
@@ -943,7 +948,7 @@ sig = "eb24f127761f7a4d"
 [[bindings]]
 doc = "docs/coding-guide.md"
 target = "src/blocks/RenderBlocks.tsx"
-sig = "f43871fb7d3ff5cf"
+sig = "dbbcf4e7ab2bd8f1"
 
 [[bindings]]
 doc = "docs/coding-guide.md"
@@ -958,7 +963,7 @@ sig = "1f3fa07c611dc9fd"
 [[bindings]]
 doc = "docs/coding-guide.md"
 target = "src/components/RichText/index.tsx"
-sig = "bdee95c6ea9c78b7"
+sig = "441deb1d8a7d1fef"
 
 [[bindings]]
 doc = "docs/coding-guide.md"
@@ -1108,7 +1113,7 @@ sig = "c995ef0ec2eae6b4"
 [[bindings]]
 doc = "docs/decisions/012-non-rbac-access-patterns.md"
 target = "src/collections/Courses/index.ts"
-sig = "81aef2a075da3de2"
+sig = "79d7a86e3c964c9e"
 
 [[bindings]]
 doc = "docs/decisions/012-non-rbac-access-patterns.md"
@@ -1153,7 +1158,7 @@ sig = "87edaf45aa7ca99c"
 [[bindings]]
 doc = "docs/decisions/015-national-course-catalog.md"
 target = "src/collections/Courses/index.ts"
-sig = "81aef2a075da3de2"
+sig = "79d7a86e3c964c9e"
 
 [[bindings]]
 doc = "docs/decisions/015-national-course-catalog.md"
@@ -1163,7 +1168,7 @@ sig = "94e4ae6312ce47e0"
 [[bindings]]
 doc = "docs/decisions/016-per-tenant-globals-as-unique-tenant-collections.md"
 target = "src/collections/HomePages/index.tsx"
-sig = "149248bba9393561"
+sig = "6878952cd80ae40f"
 
 [[bindings]]
 doc = "docs/decisions/016-per-tenant-globals-as-unique-tenant-collections.md"
@@ -1578,7 +1583,7 @@ sig = "ca5cf38382269b19"
 [[bindings]]
 doc = "docs/decisions/022-shared-content.md"
 target = "src/utilities/clearLayoutRelationships.ts"
-sig = "e16ff47b3c70164e"
+sig = "f349c4ba71613c7f"
 
 [[bindings]]
 doc = "docs/decisions/022-shared-content.md"
@@ -1823,7 +1828,7 @@ sig = "86711e2fa1d03421"
 [[bindings]]
 doc = "docs/events-and-courses.md"
 target = "src/collections/Courses/index.ts"
-sig = "81aef2a075da3de2"
+sig = "79d7a86e3c964c9e"
 
 [[bindings]]
 doc = "docs/events-and-courses.md"
@@ -1982,13 +1987,18 @@ sig = "eb2718b09a4b6ff6"
 
 [[bindings]]
 doc = "docs/events-and-courses.md"
+target = "src/components/filters/FilterParamsContext.tsx"
+sig = "b70ea03c61df23e1"
+
+[[bindings]]
+doc = "docs/events-and-courses.md"
 target = "src/components/filters/SearchFilter.tsx"
-sig = "514e44a38fb9771a"
+sig = "d2711d5bdecb3033"
 
 [[bindings]]
 doc = "docs/events-and-courses.md"
 target = "src/components/filters/SearchResultsSummary.tsx"
-sig = "5aacc58df7e20a2b"
+sig = "76d05b71c5127718"
 
 [[bindings]]
 doc = "docs/events-and-courses.md"
@@ -2158,7 +2168,7 @@ sig = "f3230eac010baa8c"
 [[bindings]]
 doc = "docs/migration-safety.md"
 target = "src/migrations/index.ts"
-sig = "b0b28a34e3484a5e"
+sig = "6d09f780a0912796"
 
 [[bindings]]
 doc = "docs/migration-safety.md"
@@ -2357,6 +2367,16 @@ sig = "d0b4ab0ff0768fca"
 
 [[bindings]]
 doc = "docs/revalidation.md"
+target = "src/blocks/Courses/Component.client.tsx"
+sig = "a9d05adbbb23fb3d"
+
+[[bindings]]
+doc = "docs/revalidation.md"
+target = "src/blocks/Courses/Component.tsx"
+sig = "8198f4460b16dcca"
+
+[[bindings]]
+doc = "docs/revalidation.md"
 target = "src/collections/Announcements/hooks/revalidateAnnouncement.ts"
 sig = "f21bd8501d2e4171"
 
@@ -2364,6 +2384,11 @@ sig = "f21bd8501d2e4171"
 doc = "docs/revalidation.md"
 target = "src/collections/Biographies/hooks/revalidateBiography.ts"
 sig = "b920b03ac8fd82e9"
+
+[[bindings]]
+doc = "docs/revalidation.md"
+target = "src/collections/Courses/hooks/revalidateCourses.ts"
+sig = "8239c6822d3e5033"
 
 [[bindings]]
 doc = "docs/revalidation.md"
@@ -2394,6 +2419,11 @@ sig = "fdbfad9d5a8c9667"
 doc = "docs/revalidation.md"
 target = "src/collections/Posts/hooks/revalidatePost.ts"
 sig = "7116fe0368ab653c"
+
+[[bindings]]
+doc = "docs/revalidation.md"
+target = "src/collections/Providers/hooks/revalidateProvider.ts"
+sig = "63191caf2f1a69d2"
 
 [[bindings]]
 doc = "docs/revalidation.md"
@@ -2429,6 +2459,11 @@ sig = "44976317e6a1b2e6"
 doc = "docs/revalidation.md"
 target = "src/components/Header/utils.ts"
 sig = "21aeaa52354f18d9"
+
+[[bindings]]
+doc = "docs/revalidation.md"
+target = "src/components/InfiniteList.tsx"
+sig = "beaad1917c1c20c9"
 
 [[bindings]]
 doc = "docs/revalidation.md"
@@ -2484,6 +2519,11 @@ sig = "0cbd7aba6c902eb3"
 doc = "docs/revalidation.md"
 target = "src/utilities/queries/getActiveAnnouncements.ts"
 sig = "d08bd35888f4d468"
+
+[[bindings]]
+doc = "docs/revalidation.md"
+target = "src/utilities/queries/getCachedCourses.ts"
+sig = "1d5ea376e806d4cf"
 
 [[bindings]]
 doc = "docs/revalidation.md"

@@ -16,6 +16,8 @@ import { tenantField } from '@/fields/tenantField'
 
 import { duplicatePageToTenant } from '@/collections/Pages/endpoints/duplicatePageToTenant'
 
+import { CoursesBlock } from '@/blocks/Courses/config'
+import { assignCoursesParamPrefixes } from '@/blocks/Courses/hooks/assignCoursesParamPrefixes'
 import { NACMediaBlock } from '@/blocks/NACMedia/config'
 import { validateLayoutBlocks } from '@/blocks/nacWidgetBlocks'
 import { ObservationsWidgetBlock } from '@/blocks/ObservationsWidget/config'
@@ -69,9 +71,12 @@ export const Pages: CollectionConfig<'pages'> = {
             {
               name: 'layout',
               type: 'blocks',
-              blocks: [...DEFAULT_BLOCKS, NACMediaBlock, ObservationsWidgetBlock].sort((a, b) =>
-                a.slug.localeCompare(b.slug),
-              ),
+              blocks: [
+                ...DEFAULT_BLOCKS,
+                CoursesBlock,
+                NACMediaBlock,
+                ObservationsWidgetBlock,
+              ].sort((a, b) => a.slug.localeCompare(b.slug)),
               required: true,
               admin: {
                 initCollapsed: false,
@@ -138,7 +143,7 @@ export const Pages: CollectionConfig<'pages'> = {
   ],
   hooks: {
     afterChange: [revalidatePage, syncReferenceCounts],
-    beforeChange: [populatePublishedAt, populateDocumentReferences],
+    beforeChange: [populatePublishedAt, populateDocumentReferences, assignCoursesParamPrefixes],
     afterDelete: [revalidatePageDelete, syncReferenceCountsOnDelete],
   },
   versions: {
