@@ -61,7 +61,7 @@ import { LinkLabelField as LinkLabelField_8aeee7844bf821987a6f49df933017ed } fro
 import { ItemTypePicker as ItemTypePicker_afdfb8cff718c5dd75720b5701bd2030 } from '@/components/Navigations/ItemTypePicker'
 import { NavItemRowLabel as NavItemRowLabel_6817042e2277f40fe8e173f2b7e19ac1 } from '@/components/Navigations/NavItemRowLabel'
 import { BannerDescription as BannerDescription_3edfb41266bd8db9320658009eba5899 } from '@/components/BannerDescription'
-import { AvalancheCenterName as AvalancheCenterName_acb7f1a03857e27efe1942bb65ab80ad } from '@/collections/Settings/components/AvalancheCenterName'
+import { AvalancheCenterNameDescription as AvalancheCenterNameDescription_34074c11a35d0fe227e6f0317f1e15f0 } from '@/collections/Settings/components/AvalancheCenterNameDescription'
 import { USFSLogoDescription as USFSLogoDescription_d2eea91290575f9a545768dce25713f4 } from '@/collections/Settings/components/USFSLogoDescription'
 import { NativeProductCheckbox as NativeProductCheckbox_2be46ba709ce10ea0c3fe67495e33beb } from '@/collections/Settings/components/NativeProductCheckbox'
 import { WhereThisIsUsed as WhereThisIsUsed_3c817eccfaa77946710fff3fda18114c } from '@/components/SharedContent/WhereThisIsUsed'
@@ -151,7 +151,7 @@ export const importMap = {
   "@/components/Navigations/ItemTypePicker#ItemTypePicker": ItemTypePicker_afdfb8cff718c5dd75720b5701bd2030,
   "@/components/Navigations/NavItemRowLabel#NavItemRowLabel": NavItemRowLabel_6817042e2277f40fe8e173f2b7e19ac1,
   "@/components/BannerDescription#BannerDescription": BannerDescription_3edfb41266bd8db9320658009eba5899,
-  "@/collections/Settings/components/AvalancheCenterName#AvalancheCenterName": AvalancheCenterName_acb7f1a03857e27efe1942bb65ab80ad,
+  "@/collections/Settings/components/AvalancheCenterNameDescription#AvalancheCenterNameDescription": AvalancheCenterNameDescription_34074c11a35d0fe227e6f0317f1e15f0,
   "@/collections/Settings/components/USFSLogoDescription#USFSLogoDescription": USFSLogoDescription_d2eea91290575f9a545768dce25713f4,
   "@/collections/Settings/components/NativeProductCheckbox#NativeProductCheckbox": NativeProductCheckbox_2be46ba709ce10ea0c3fe67495e33beb,
   "@/components/SharedContent/WhereThisIsUsed#WhereThisIsUsed": WhereThisIsUsed_3c817eccfaa77946710fff3fda18114c,

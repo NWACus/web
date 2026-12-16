@@ -3293,6 +3293,7 @@ export interface Navigation {
 export interface Setting {
   id: number;
   tenant: number | Tenant;
+  avalancheCenterName?: string | null;
   /**
    * A short description of your avalanche center. This will be used in meta tags for search engine optimization and display in previews on social media and in messaging apps.
    */
@@ -5318,6 +5319,7 @@ export interface NavigationsSelect<T extends boolean = true> {
  */
 export interface SettingsSelect<T extends boolean = true> {
   tenant?: T;
+  avalancheCenterName?: T;
   description?: T;
   address?: T;
   phoneLabel?: T;
