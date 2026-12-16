@@ -5,6 +5,7 @@ import { stateOptionsWIntl } from '@/fields/location/states'
 import { modeOfTravelField } from '@/fields/modeOfTravelField'
 import { slugField } from '@/fields/slug'
 import { startAndEndDateField } from '@/fields/startAndEndDateField'
+import { followedTimezoneAdmin } from '@/fields/startAndEndDateField/followedTimezoneAdmin'
 import { titleField } from '@/fields/title'
 import { populatePublishedAt } from '@/hooks/populatePublishedAt'
 import { validateEventDates } from '@/hooks/validateEventDates'
@@ -110,6 +111,7 @@ export const Courses: CollectionConfig = {
         required: true,
       },
       admin: {
+        ...followedTimezoneAdmin,
         date: {
           pickerAppearance: 'dayAndTime',
         },

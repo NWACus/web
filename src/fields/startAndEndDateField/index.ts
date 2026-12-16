@@ -1,6 +1,7 @@
 import { TIMEZONE_OPTIONS } from '@/utilities/timezones'
 import { DateField, RowField, ValidateOptions } from 'payload'
 import { date } from 'payload/shared'
+import { followedTimezoneAdmin } from './followedTimezoneAdmin'
 
 interface EventFormData {
   startDate?: string | Date
@@ -44,6 +45,7 @@ export const startAndEndDateField = ({
         required: true,
       },
       admin: {
+        ...followedTimezoneAdmin,
         date: {
           pickerAppearance: 'dayAndTime',
         },

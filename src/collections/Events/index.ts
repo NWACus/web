@@ -21,6 +21,7 @@ import { modeOfTravelField } from '@/fields/modeOfTravelField'
 import { skillLevelField } from '@/fields/skillLevel'
 import { slugField } from '@/fields/slug'
 import { startAndEndDateField } from '@/fields/startAndEndDateField'
+import { followedTimezoneAdmin } from '@/fields/startAndEndDateField/followedTimezoneAdmin'
 import { tenantField } from '@/fields/tenantField'
 import { titleField } from '@/fields/title'
 import { populateDocumentReferences } from '@/hooks/populateDocumentReferences'
@@ -120,6 +121,7 @@ export const Events: CollectionConfig = {
             supportedTimezones: TIMEZONE_OPTIONS,
           },
           admin: {
+            ...followedTimezoneAdmin,
             date: {
               pickerAppearance: 'dayAndTime',
             },

@@ -1960,7 +1960,7 @@ export interface Announcement {
       )
     | null;
   /**
-   * Timezone always matches the Start Date timezone.
+   * Timezone will always be set to the startDate timezone.
    */
   endDate?: string | null;
   endDate_tz?:
@@ -1974,7 +1974,7 @@ export interface Announcement {
       )
     | null;
   /**
-   * Timezone always matches the Start Date timezone.
+   * Timezone will always be set to the startDate timezone.
    */
   publishedAt?: string | null;
   publishedAt_tz?:

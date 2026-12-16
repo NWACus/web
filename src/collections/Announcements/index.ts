@@ -5,6 +5,7 @@ import { InlineMediaBlock } from '@/blocks/InlineMedia/config'
 import { MediaBlock } from '@/blocks/Media/config'
 import { SponsorsBlock } from '@/blocks/Sponsors/config'
 import { contentHashField } from '@/fields/contentHashField'
+import { followedTimezoneAdmin } from '@/fields/startAndEndDateField/followedTimezoneAdmin'
 import { tenantField } from '@/fields/tenantField'
 import { titleField } from '@/fields/title'
 import { populatePublishedAt } from '@/hooks/populatePublishedAt'
@@ -162,10 +163,11 @@ export const Announcements: CollectionConfig = {
       },
       label: 'End Date',
       admin: {
+        ...followedTimezoneAdmin,
         date: {
           pickerAppearance: 'dayAndTime',
         },
-        description: 'Timezone always matches the Start Date timezone.',
+        description: 'Timezone will always be set to the startDate timezone.',
         position: 'sidebar',
       },
     },
@@ -176,10 +178,11 @@ export const Announcements: CollectionConfig = {
         supportedTimezones: TIMEZONE_OPTIONS,
       },
       admin: {
+        ...followedTimezoneAdmin,
         date: {
           pickerAppearance: 'dayAndTime',
         },
-        description: 'Timezone always matches the Start Date timezone.',
+        description: 'Timezone will always be set to the startDate timezone.',
         position: 'sidebar',
       },
     },

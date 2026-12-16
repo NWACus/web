@@ -39,6 +39,7 @@ import { PublishChangesButton as PublishChangesButton_733c9fec647d0760a6b62cbe16
 import { ViewPostButton as ViewPostButton_c85c9ca228f12030489338b3f3f7139d } from '@/collections/Posts/components/ViewPostButton'
 import { FolderTableCell as FolderTableCell_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
 import { FolderField as FolderField_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
+import { FollowedTimezone as FollowedTimezone_1ef67879cbccf516c55d83b94558aea8 } from '@/fields/startAndEndDateField/components/FollowedTimezone'
 import { InitialTimezoneSetter as InitialTimezoneSetter_dd8e8082c690d540f5c5f13991e25643 } from '@/fields/startAndEndDateField/components/InitialTimezoneSetter'
 import { DescriptionWithCharCount as DescriptionWithCharCount_4674dac41783437cfe61c23a5fed911b } from '@/components/DescriptionWithCharCount'
 import { CoordinatesPicker as CoordinatesPicker_c471a56056f9110f371000bb3e19a92c } from '@/fields/location/components/CoordinatesPicker'
@@ -129,6 +130,7 @@ export const importMap = {
   "@/collections/Posts/components/ViewPostButton#ViewPostButton": ViewPostButton_c85c9ca228f12030489338b3f3f7139d,
   "@payloadcms/next/rsc#FolderTableCell": FolderTableCell_f9c02e79a4aed9a3924487c0cd4cafb1,
   "@payloadcms/next/rsc#FolderField": FolderField_f9c02e79a4aed9a3924487c0cd4cafb1,
+  "@/fields/startAndEndDateField/components/FollowedTimezone#FollowedTimezone": FollowedTimezone_1ef67879cbccf516c55d83b94558aea8,
   "@/fields/startAndEndDateField/components/InitialTimezoneSetter#InitialTimezoneSetter": InitialTimezoneSetter_dd8e8082c690d540f5c5f13991e25643,
   "@/components/DescriptionWithCharCount#DescriptionWithCharCount": DescriptionWithCharCount_4674dac41783437cfe61c23a5fed911b,
   "@/fields/location/components/CoordinatesPicker#CoordinatesPicker": CoordinatesPicker_c471a56056f9110f371000bb3e19a92c,

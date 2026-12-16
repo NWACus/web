@@ -29,6 +29,9 @@ export const COURSE_TIMEZONE_OPTIONS: { label: string; value: string; abbreviati
   { label: 'Japan Time (JST)', value: 'Asia/Tokyo', abbreviation: 'JST' },
 ]
 
+export const timezoneLabel = (timezone: string) =>
+  COURSE_TIMEZONE_OPTIONS.find((option) => option.value === timezone)?.label ?? timezone
+
 /**
  * Whether two IANA zones put a given instant at the same wall clock time.
  *
