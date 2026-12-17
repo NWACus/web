@@ -4,7 +4,7 @@ import {
 } from '@/fields/startAndEndDateField/components/InitialTimezoneSetter'
 import { US_TIMEZONES } from '@/utilities/timezones'
 import '@testing-library/jest-dom'
-import { act, render, screen } from '@testing-library/react'
+import { act, render } from '@testing-library/react'
 
 const mockUseField = jest.fn()
 const mockUseTenantSelection = jest.fn()
@@ -175,90 +175,6 @@ describe('InitialTimezoneSetter', () => {
     expect(setters.publishedAt_tz).toHaveBeenCalledWith(US_TIMEZONES.MOUNTAIN, true)
     expect(setters.registrationDeadline_tz).not.toHaveBeenCalled()
     expect(mockUseField).not.toHaveBeenCalledWith({ path: 'registrationDeadline_tz' })
-  })
-
-  it('shows the browser mismatch note on announcements', () => {
-    stubBrowserTimezone(US_TIMEZONES.MOUNTAIN)
-    stubFields({
-      startDate_tz: US_TIMEZONES.PACIFIC,
-      endDate_tz: US_TIMEZONES.PACIFIC,
-      publishedAt_tz: US_TIMEZONES.PACIFIC,
-    })
-
-    renderSetter({ followerTimezonePaths: ANNOUNCEMENT_FOLLOWERS })
-    act(() => {
-      jest.runAllTimers()
-    })
-
-    expect(screen.getByRole('status')).toHaveTextContent(
-      'Times are in Pacific Time (PT). Your browser is in Mountain Time (MT).',
-    )
-  })
-
-  it('tells the editor when the chosen timezone differs from their browser', () => {
-    stubBrowserTimezone(US_TIMEZONES.MOUNTAIN)
-    stubFields({ startDate_tz: US_TIMEZONES.PACIFIC, endDate_tz: US_TIMEZONES.PACIFIC })
-
-    renderSetter()
-    act(() => {
-      jest.runAllTimers()
-    })
-
-    expect(screen.getByRole('status')).toHaveTextContent(
-      'Times are in Pacific Time (PT). Your browser is in Mountain Time (MT).',
-    )
-  })
-
-  it('renders nothing when the timezones match', () => {
-    stubBrowserTimezone(US_TIMEZONES.PACIFIC)
-    stubFields({ startDate_tz: US_TIMEZONES.PACIFIC, endDate_tz: US_TIMEZONES.PACIFIC })
-
-    const { container } = renderSetter()
-    act(() => {
-      jest.runAllTimers()
-    })
-
-    expect(container).toBeEmptyDOMElement()
-  })
-
-  it('stays quiet when the browser zone is another name for the same offset', () => {
-    stubBrowserTimezone('America/Boise')
-    stubFields({ startDate_tz: US_TIMEZONES.MOUNTAIN, endDate_tz: US_TIMEZONES.MOUNTAIN })
-
-    const { container } = renderSetter()
-    act(() => {
-      jest.runAllTimers()
-    })
-
-    expect(container).toBeEmptyDOMElement()
-  })
-
-  it('warns an Arizona browser about a summer Mountain event but not a winter one', () => {
-    stubBrowserTimezone(US_TIMEZONES.ARIZONA)
-    stubFields({
-      startDate: '2026-07-15T12:00:00.000Z',
-      startDate_tz: US_TIMEZONES.MOUNTAIN,
-      endDate_tz: US_TIMEZONES.MOUNTAIN,
-    })
-
-    const summer = renderSetter()
-    act(() => {
-      jest.runAllTimers()
-    })
-    expect(screen.getByRole('status')).toBeInTheDocument()
-    summer.unmount()
-
-    stubFields({
-      startDate: '2026-01-15T12:00:00.000Z',
-      startDate_tz: US_TIMEZONES.MOUNTAIN,
-      endDate_tz: US_TIMEZONES.MOUNTAIN,
-    })
-
-    const { container } = renderSetter()
-    act(() => {
-      jest.runAllTimers()
-    })
-    expect(container).toBeEmptyDOMElement()
   })
 })
 

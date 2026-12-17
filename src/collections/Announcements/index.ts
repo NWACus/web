@@ -148,6 +148,11 @@ export const Announcements: CollectionConfig = {
       },
       label: 'Start Date',
       admin: {
+        components: {
+          afterInput: [
+            '@/fields/startAndEndDateField/components/BrowserTimezoneNote#BrowserTimezoneNote',
+          ],
+        },
         date: {
           pickerAppearance: 'dayAndTime',
         },

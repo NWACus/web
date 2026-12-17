@@ -31,6 +31,11 @@ export const startAndEndDateField = ({
       },
       required: true,
       admin: {
+        components: {
+          afterInput: [
+            '@/fields/startAndEndDateField/components/BrowserTimezoneNote#BrowserTimezoneNote',
+          ],
+        },
         date: {
           pickerAppearance: 'dayAndTime',
         },

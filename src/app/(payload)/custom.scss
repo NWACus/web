@@ -372,8 +372,3 @@
   display: flex;
   color: var(--theme-elevation-400);
 }
-
-// Sidebar fields are spaced by margin, which the setter's note doesn't get
-.document-fields__sidebar-fields .timezone-mismatch-note {
-  margin-bottom: var(--spacing-field);
-}

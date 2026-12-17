@@ -3,7 +3,7 @@
 import { useTenantSelection } from '@/providers/TenantSelectionProvider/index.client'
 import { getBrowserTimezone } from '@/utilities/getBrowserTimezone'
 import { AVALANCHE_CENTERS, isValidTenantSlug } from '@/utilities/tenancy/avalancheCenters'
-import { TIMEZONE_OPTIONS, timezoneLabel, timezonesAgreeAt } from '@/utilities/timezones'
+import { TIMEZONE_OPTIONS } from '@/utilities/timezones'
 import { useField } from '@payloadcms/ui'
 import { UIFieldClientProps } from 'payload'
 import { useEffect, useState } from 'react'
@@ -20,12 +20,6 @@ export function defaultTimezoneFor(
     return AVALANCHE_CENTERS[tenantSlug].timezone
   }
   return TIMEZONE_OPTIONS.find((option) => option.value === browserTimezone)?.value
-}
-
-/** The instant the editor is scheduling, which is when the two timezones have to be compared. */
-function comparisonInstant(startDate: string | undefined): Date {
-  const startsAt = startDate ? new Date(startDate) : null
-  return startsAt && !Number.isNaN(startsAt.getTime()) ? startsAt : new Date()
 }
 
 const EVENT_FOLLOWER_TIMEZONE_PATHS = ['endDate_tz', 'registrationDeadline_tz']
@@ -61,7 +55,6 @@ export const InitialTimezoneSetter = ({
   followerTimezonePaths = EVENT_FOLLOWER_TIMEZONE_PATHS,
 }: InitialTimezoneSetterProps) => {
   const { selectedTenantSlug } = useTenantSelection()
-  const { value: startDate } = useField<string>({ path: datePath })
   const { value: startDateTz, setValue: setStartDateTz } = useField<string>({
     path: `${datePath}_tz`,
   })
@@ -87,25 +80,7 @@ export const InitialTimezoneSetter = ({
     [browserTimezone, defaultToCenterTimezone, selectedTenantSlug, setStartDateTz, startDateTz],
   )
 
-  const followers = followerTimezonePaths.map((path) => (
+  return followerTimezonePaths.map((path) => (
     <TimezoneFollower key={path} path={path} timezone={startDateTz} />
   ))
-
-  if (
-    !startDateTz ||
-    !browserTimezone ||
-    timezonesAgreeAt(startDateTz, browserTimezone, comparisonInstant(startDate))
-  ) {
-    return followers
-  }
-
-  return (
-    <>
-      {followers}
-      <p className="field-description timezone-mismatch-note" role="status">
-        Times are in {timezoneLabel(startDateTz)}. Your browser is in{' '}
-        {timezoneLabel(browserTimezone)}.
-      </p>
-    </>
-  )
 }
