@@ -363,9 +363,14 @@
 .followed-timezone {
   min-height: 24px;
 
-  > span:last-child {
+  > span:nth-child(2) {
     margin-left: calc(var(--base) / 4 + 2px);
   }
+}
+
+.followed-timezone__link {
+  display: flex;
+  color: var(--theme-elevation-400);
 }
 
 // Sidebar fields are spaced by margin, which the setter's note doesn't get

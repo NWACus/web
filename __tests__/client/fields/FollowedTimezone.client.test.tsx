@@ -6,6 +6,7 @@ import { render, screen } from '@testing-library/react'
 const mockUseField = jest.fn()
 
 jest.mock('@payloadcms/ui', () => ({
+  LinkIcon: () => <svg data-testid="link-icon" />,
   useField: (...args: unknown[]) => mockUseField(...args),
 }))
 
@@ -21,6 +22,9 @@ describe('FollowedTimezone', () => {
 
     expect(mockUseField).toHaveBeenCalledWith({ path: 'endDate_tz' })
     expect(screen.getByText('Pacific Time (PT)')).toBeInTheDocument()
+    expect(screen.getByTitle('Linked to the Start Date timezone')).toContainElement(
+      screen.getByTestId('link-icon'),
+    )
   })
 
   it('renders nothing before a timezone is set', () => {
