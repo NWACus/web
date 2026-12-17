@@ -145,7 +145,8 @@ const QuickFilterButtons = ({
           onClick={() => onSelect(filter.id)}
           variant={quickFilter === filter.id ? 'default' : 'outline'}
           aria-pressed={quickFilter === filter.id}
-          className="flex-1"
+          // A tap leaves :hover on touch screens, which tinted the selected button lighter
+          className="flex-1 aria-pressed:hover:bg-primary"
         >
           {filter.label}
         </Button>
