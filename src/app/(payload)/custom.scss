@@ -367,3 +367,8 @@
     margin-left: calc(var(--base) / 4 + 2px);
   }
 }
+
+// Sidebar fields are spaced by margin, which the setter's note doesn't get
+.document-fields__sidebar-fields .timezone-mismatch-note {
+  margin-bottom: var(--spacing-field);
+}

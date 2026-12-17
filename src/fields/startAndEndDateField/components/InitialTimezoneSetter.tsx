@@ -102,7 +102,7 @@ export const InitialTimezoneSetter = ({
   return (
     <>
       {followers}
-      <p className="field-description" role="status">
+      <p className="field-description timezone-mismatch-note" role="status">
         Times are in {timezoneLabel(startDateTz)}. Your browser is in{' '}
         {timezoneLabel(browserTimezone)}.
       </p>
