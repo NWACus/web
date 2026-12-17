@@ -59,7 +59,7 @@ const hideListScript = (keys: string[]) =>
 /** What the static render and hydration show: the scope's first page. */
 export const CoursesFallback = ({ prefix, initial, filterOptions }: Props) => (
   <div className="flex gap-6">
-    <div className="group flex-1 min-w-0">
+    <div className="group flex-1 min-w-0" suppressHydrationWarning>
       {filterOptions && (
         <script
           dangerouslySetInnerHTML={{
@@ -141,7 +141,7 @@ const FilterableCourses = ({
         />
       </div>
       <aside className="hidden @3xl:block w-80 shrink-0">
-        <div className="sticky top-2.5 max-h-[calc(100dvh-1.25rem)] overflow-y-auto -mx-1 px-1">
+        <div className="sticky top-2.5 max-h-[calc(100dvh-1.25rem)] overflow-y-auto [scrollbar-gutter:stable] -mx-1 px-1">
           {filters}
         </div>
       </aside>

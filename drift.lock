@@ -2368,7 +2368,7 @@ sig = "d0b4ab0ff0768fca"
 [[bindings]]
 doc = "docs/revalidation.md"
 target = "src/blocks/Courses/Component.client.tsx"
-sig = "a9d05adbbb23fb3d"
+sig = "f1ff738abba11228"
 
 [[bindings]]
 doc = "docs/revalidation.md"
