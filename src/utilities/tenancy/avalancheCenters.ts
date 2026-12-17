@@ -113,8 +113,8 @@ export const AVALANCHE_CENTERS = {
     timezone: US_TIMEZONES.PACIFIC,
   },
   nysac: {
-    name: 'New York State Avalanche Center',
-    customDomain: 'avalanche.ny.gov',
+    name: 'Department of Environmental Conservation Avalanche Forecast Center',
+    customDomain: 'nyavalanche.com',
     timezone: US_TIMEZONES.EASTERN,
   },
   pac: {
