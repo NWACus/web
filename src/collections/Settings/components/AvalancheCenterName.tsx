@@ -28,7 +28,7 @@ export const AvalancheCenterName: FieldServerComponent = async ({ data, payload 
       Label={<label className="field-label">Name</label>}
       Description={
         <p className="field-description field-description-description">
-          Super Admins can change this under Permissions → Avalanche Centers.
+          Contact super admin to change this under Permissions → Avalanche Centers.
         </p>
       }
     />
