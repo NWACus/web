@@ -8,7 +8,6 @@ import type { Event, EventListBlock as EventListBlockProps } from '@/payload-typ
 import { useTenant } from '@/providers/TenantProvider'
 import { filterValidPublishedRelationships } from '@/utilities/relationships'
 import { cn } from '@/utilities/ui'
-import { format } from 'date-fns'
 import { useEffect, useState } from 'react'
 
 type EventListComponentProps = EventListBlockProps & {
@@ -65,7 +64,6 @@ export const EventListBlockComponent = (args: EventListComponentProps) => {
           eventsPageParams.append('tags', tagSlugs.join(','))
         }
       }
-      eventsPageParams.append('startDate', format(new Date(), 'MM-dd-yyyy'))
       setEventsPageParamsString(eventsPageParams.toString())
 
       const allParams = new URLSearchParams([...params, ...eventsPageParams])

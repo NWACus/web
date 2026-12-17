@@ -1,13 +1,16 @@
 import { eventTypesData } from '@/constants/eventTypes'
 import { cssVariables } from '@/cssVariables'
 import type { Event } from '@/payload-types'
-import { formatDateTime } from '@/utilities/formatDateTime'
+import { eventToCalendarEntry } from '@/utilities/calendar/calendarEntry'
 import { cn } from '@/utilities/ui'
 import Link from 'next/link'
+import { AddToCalendar } from '../AddToCalendar'
 import { EventInfo } from '../EventInfo'
+import { Highlight } from '../Highlight'
 import { ImageMedia } from '../Media/ImageMedia'
 import { Badge } from '../ui/badge'
 import { EventActions } from './EventActions'
+import { EventStartDate } from './EventStartDate'
 import { LocationPopover } from './LocationPopover'
 
 const { breakpoints } = cssVariables
@@ -27,25 +30,9 @@ const imageSizes = `(max-width: ${breakpoints.lg}px) 100vw, 256px`
 
 function EventDate({ startDate, startDate_tz }: Pick<Event, 'startDate' | 'startDate_tz'>) {
   if (!startDate) return null
-  const isPastEvent = new Date(startDate) < new Date()
   return (
     <div className="hidden @xl:flex flex-col min-w-[80px] gap-1 items-center text-center">
-      <div
-        className={cn('flex flex-col pt-4', {
-          'text-muted-foreground italic': isPastEvent,
-        })}
-      >
-        <div className="text-2xl font-bold">{formatDateTime(startDate, startDate_tz, 'MMM')}</div>
-        <div className="text-2xl font-bold leading-none pb-1">
-          {formatDateTime(startDate, startDate_tz, 'd')}
-        </div>
-        <div className="text-sm pb-2">{formatDateTime(startDate, startDate_tz, 'yyyy')}</div>
-        {isPastEvent && (
-          <Badge variant="secondary" className="text-xs whitespace-nowrap not-italic">
-            Past Event
-          </Badge>
-        )}
-      </div>
+      <EventStartDate startDate={startDate} startDate_tz={startDate_tz} />
     </div>
   )
 }
@@ -53,9 +40,11 @@ function EventDate({ startDate, startDate_tz }: Pick<Event, 'startDate' | 'start
 function EventHeading({
   event: { type, title, subtitle, description },
   eventUrl,
+  highlight,
 }: {
   event: Event
   eventUrl: string
+  highlight?: string | null
 }) {
   const eventTypeDisplay = type ? eventTypesData.find((et) => et.value === type)?.label : null
   return (
@@ -65,20 +54,32 @@ function EventHeading({
         <div>
           <Link href={eventUrl}>
             <h3 className="text-lg @lg:text-xl font-semibold leading-tight group-hover:underline">
-              {title}
+              <Highlight text={title} query={highlight} />
             </h3>
           </Link>
-          {subtitle && <p className="text-muted-foreground line-clamp-2">{subtitle}</p>}
+          {subtitle && (
+            <p className="text-muted-foreground line-clamp-2">
+              <Highlight text={subtitle} query={highlight} />
+            </p>
+          )}
         </div>
       )}
       {description && (
-        <p className="text-muted-foreground text-sm @lg:text-base line-clamp-3">{description}</p>
+        <p className="text-muted-foreground text-sm @lg:text-base line-clamp-3">
+          <Highlight text={description} query={highlight} />
+        </p>
       )}
     </>
   )
 }
 
-function EventWhere({ location }: { location: Event['location'] }) {
+function EventWhere({
+  location,
+  highlight,
+}: {
+  location: Event['location']
+  highlight?: string | null
+}) {
   if (location?.isVirtual) {
     return (
       <Badge variant="outline" className="text-xs whitespace-nowrap not-italic my-2 w-fit">
@@ -86,7 +87,20 @@ function EventWhere({ location }: { location: Event['location'] }) {
       </Badge>
     )
   }
-  return location ? <LocationPopover location={location} /> : null
+  return location ? <LocationPopover location={location} highlight={highlight} /> : null
+}
+
+function EventCalendarAction({ event, eventUrl }: { event: Event; eventUrl: string }) {
+  if (!event.slug) return null
+  return (
+    <AddToCalendar
+      hideAfter={event.startDate}
+      entry={eventToCalendarEntry(event)}
+      icsHref={`${eventUrl}/event.ics`}
+      kind="event"
+      placement="card"
+    />
+  )
 }
 
 function EventThumbnail({ image, eventUrl }: { image: Event['thumbnailImage']; eventUrl: string }) {
@@ -113,12 +127,24 @@ export const EventPreview = (props: {
   alignItems?: 'center'
   className?: string
   event?: Event
+  /** A free-text search whose matching words are marked in the title, subtitle, description and location. */
+  highlight?: string | null
 }) => {
-  const { className, event } = props
+  const { className, event, highlight } = props
 
   if (!event) return null
 
-  const { slug, thumbnailImage, startDate, startDate_tz, endDate, skillLevel, location } = event
+  const {
+    slug,
+    thumbnailImage,
+    startDate,
+    startDate_tz,
+    endDate,
+    skillLevel,
+    location,
+    registrationDeadline,
+    registrationUrl,
+  } = event
   const eventUrl = `/events/${slug}`
 
   return (
@@ -132,7 +158,7 @@ export const EventPreview = (props: {
 
       <div className="flex flex-col justify-between flex-grow min-w-0 gap-4">
         <div className="flex flex-col gap-2">
-          <EventHeading event={event} eventUrl={eventUrl} />
+          <EventHeading event={event} eventUrl={eventUrl} highlight={highlight} />
           <div className="flex flex-col gap-1">
             <EventInfo
               startDate={startDate}
@@ -140,12 +166,16 @@ export const EventPreview = (props: {
               endDate={endDate}
               skillLevel={skillLevel}
               className="flex flex-col gap-1"
+              dateAction={<EventCalendarAction event={event} eventUrl={eventUrl} />}
             />
-            <EventWhere location={location} />
+            <EventWhere location={location} highlight={highlight} />
           </div>
         </div>
 
-        <EventActions event={event} className="flex @sm:flex-col @md:flex-row gap-3" />
+        <EventActions
+          event={{ slug, startDate, registrationDeadline, registrationUrl }}
+          className="flex @sm:flex-col @md:flex-row gap-3"
+        />
       </div>
       <EventThumbnail image={thumbnailImage} eventUrl={eventUrl} />
     </article>

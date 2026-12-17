@@ -64,7 +64,7 @@ authTest.describe('Pages collection publishedAt field', () => {
 })
 
 // Draft → publish → public → unpublish → gone. Pages are force-static with a
-// 1h revalidate window, so a change is only visible once the publish hooks
+// 24h revalidate window, so a change is only visible once the publish hooks
 // revalidate the page's paths (see docs/revalidation.md); the public checks
 // poll rather than assuming an instant flip.
 authTest.describe('Pages publish lifecycle', () => {

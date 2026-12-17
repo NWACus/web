@@ -1,5 +1,5 @@
 import '@testing-library/jest-dom'
-import { fireEvent, render, screen, within } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 
 jest.mock('next/link', () => ({
   __esModule: true,
@@ -75,9 +75,12 @@ describe('CoursePreviewSmallRow subtitle', () => {
     }
     render(<CoursePreviewSmallRow doc={doc} />)
 
-    const link = screen.getByRole('link')
-    const subtitle = within(link).getByText('3-day comprehensive avalanche course')
-    expect(subtitle).toBeInTheDocument()
+    // The title link stretches over the row, so the subtitle sits beside it rather than inside it
+    const link = screen.getByRole('link', { name: 'AIARE Recreational Level 1' })
+    expect(link).toHaveAttribute('href', 'https://example.com/register')
+    const subtitle = screen.getByText('3-day comprehensive avalanche course')
+    expect(link.closest('article')).toContainElement(subtitle)
+    expect(link.compareDocumentPosition(subtitle) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
   })
 
   it('does not render an empty gap when no subtitle is provided', () => {
@@ -127,5 +130,47 @@ describe('CoursePreviewSmallRow dates', () => {
     const time = container.querySelector('time')
     expect(time).toHaveTextContent(/^Feb 14 - Feb 16, 2027$/)
     expect(time).toHaveAttribute('datetime', baseCourse.startDate)
+  })
+})
+
+describe('CoursePreviewSmallRow search highlighting', () => {
+  it('marks the title and subtitle words matching the search', () => {
+    const { container } = render(
+      <CoursePreviewSmallRow
+        doc={{ ...baseCourse, subtitle: 'Splitboard and ski touring' }}
+        highlight="recreationl splitbord"
+      />,
+    )
+    const marks = [...container.querySelectorAll('mark')].map((mark) => mark.textContent)
+    expect(marks).toEqual(['Recreational', 'Splitboard'])
+  })
+
+  it('marks the description words matching the search once expanded', () => {
+    const { container } = render(
+      <CoursePreviewSmallRow
+        doc={{ ...baseCourse, courseUrl: null, description: 'Companion rescue with beacons' }}
+        highlight="beacon"
+      />,
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'Expand details' }))
+    const marks = [...container.querySelectorAll('mark')].map((mark) => mark.textContent)
+    expect(marks).toEqual(['beacons'])
+  })
+
+  it('marks the location and provider words matching the search', () => {
+    const { container } = render(
+      <CoursePreviewSmallRow
+        doc={{ ...baseCourse, location: { placeName: 'Stevens Pass', state: 'WA' } }}
+        highlight="stevens mountain"
+      />,
+    )
+    const marks = [...container.querySelectorAll('mark')].map((mark) => mark.textContent)
+    expect(marks).toEqual(['Mountain', 'Stevens'])
+  })
+
+  it('marks nothing without a search', () => {
+    const { container } = render(<CoursePreviewSmallRow doc={baseCourse} />)
+    expect(container.querySelector('mark')).toBeNull()
+    expect(screen.getByRole('heading', { name: 'AIARE Recreational Level 1' })).toBeInTheDocument()
   })
 })

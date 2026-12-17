@@ -1,4 +1,5 @@
 import { HomePage } from '@/payload-types'
+import { NotFoundError } from '@/utilities/notFoundError'
 import { publishedFilter } from '@/utilities/publishedFilter'
 import configPromise from '@payload-config'
 import { unstable_cache } from 'next/cache'
@@ -33,7 +34,7 @@ export const getCachedHomePage = (center: string, draft: boolean = false) =>
       const homePage = homePageRes.docs[0]
 
       if (!homePage) {
-        throw new Error(
+        throw new NotFoundError(
           `No ${draft ? '' : 'published '}home page found for tenant "${center}". Refusing to cache the miss.`,
         )
       }

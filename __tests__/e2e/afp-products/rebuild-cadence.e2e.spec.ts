@@ -14,7 +14,9 @@ const NATIVE_WINDOW = 300
 /** The map layer's data-cache window. */
 const WIDGET_ZONE_WINDOW = 300
 /** The content routes' literal. */
-const CONTENT_WINDOW = 3600
+const CONTENT_WINDOW = 86400
+/** Center metadata's data-cache window, the shortest read on a widget route that exports `false`. */
+const CENTER_METADATA_WINDOW = 86400
 
 function sMaxAge(cacheControl: string | undefined): number {
   // `s-maxage=<seconds>` from e.g. "s-maxage=300, stale-while-revalidate=31535700"
@@ -48,8 +50,8 @@ test.describe('Rebuild cadence', () => {
     page,
   }) => {
     expect(await windowOf(page, `${tenant('snfac')}/forecasts/avalanche`)).toBe(NATIVE_WINDOW)
-    expect(await windowOf(page, `${tenant('dvac')}/forecasts/avalanche`)).toBeGreaterThan(
-      CONTENT_WINDOW,
+    expect(await windowOf(page, `${tenant('dvac')}/forecasts/avalanche`)).toBe(
+      CENTER_METADATA_WINDOW,
     )
   })
 
@@ -58,8 +60,6 @@ test.describe('Rebuild cadence', () => {
   }) => {
     expect(await windowOf(page, `${tenant('snfac')}/weather/forecast`)).toBe(NATIVE_WINDOW)
     expect(await windowOf(page, `${tenant('nwac')}/weather/forecast`)).toBe(NATIVE_WINDOW)
-    expect(await windowOf(page, `${tenant('sac')}/weather/forecast`)).toBeGreaterThan(
-      CONTENT_WINDOW,
-    )
+    expect(await windowOf(page, `${tenant('sac')}/weather/forecast`)).toBe(CENTER_METADATA_WINDOW)
   })
 })

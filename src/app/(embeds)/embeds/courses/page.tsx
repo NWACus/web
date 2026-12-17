@@ -1,6 +1,9 @@
 import { A3Banner } from '@/components/A3Banner'
 import { CoursesList } from '@/components/CoursesList'
+import { SearchResultsSummary } from '@/components/filters/SearchResultsSummary'
+import { SEARCH_PARAM } from '@/constants/search'
 import { FiltersTotalProvider } from '@/contexts/FiltersTotalContext'
+import { normalizeSearchQuery } from '@/utilities/fuzzySearch'
 import { getCourses } from '@/utilities/queries/getCourses'
 import { getCoursesStates } from '@/utilities/queries/getCoursesStates'
 import { getProviders } from '@/utilities/queries/getProviders'
@@ -20,6 +23,7 @@ const coursesSearchParams = {
   modesOfTravel: parseAsString,
   startDate: parseAsString,
   endDate: parseAsString,
+  [SEARCH_PARAM]: parseAsString,
 }
 const loadSearchParams = createLoader(coursesSearchParams)
 
@@ -38,6 +42,7 @@ export default async function CoursesEmbedPage({
     modesOfTravel,
     startDate,
     endDate,
+    q,
   } = await loadSearchParams(searchParams)
 
   const filters = {
@@ -48,6 +53,7 @@ export default async function CoursesEmbedPage({
     modesOfTravel,
     startDate,
     endDate,
+    q,
   }
 
   const { courses, hasMore, total, error } = await getCourses(filters)
@@ -58,13 +64,21 @@ export default async function CoursesEmbedPage({
     ? await getCoursesStartDateBounds()
     : { earliest: null, latest: null }
 
+  const search = normalizeSearchQuery(q)
   const hasActiveFilters = Boolean(
-    types || providers || states || affinityGroups || modesOfTravel || startDate || endDate,
+    types ||
+      providers ||
+      states ||
+      affinityGroups ||
+      modesOfTravel ||
+      startDate ||
+      endDate ||
+      search,
   )
 
   return (
     <>
-      <FiltersTotalProvider initialTotal={total}>
+      <FiltersTotalProvider initialTotal={total} initialSearch={search}>
         <div>
           {title && (
             <div className="mb-6">
@@ -88,6 +102,7 @@ export default async function CoursesEmbedPage({
 
           <div className="flex gap-6">
             <div className="flex-1">
+              <SearchResultsSummary docLabel="courses" docLabelSingular="course" className="mb-4" />
               <CoursesList initialCourses={courses} initialHasMore={hasMore} initialError={error} />
             </div>
             {showFilters && (

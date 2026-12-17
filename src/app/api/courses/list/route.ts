@@ -1,3 +1,4 @@
+import { SEARCH_PARAM } from '@/constants/search'
 import { getCourses } from '@/utilities/queries/getCourses'
 import { NextRequest, NextResponse } from 'next/server'
 
@@ -14,6 +15,7 @@ export async function GET(request: NextRequest) {
     modesOfTravel: searchParams.get('modesOfTravel'),
     startDate: searchParams.get('startDate'),
     endDate: searchParams.get('endDate'),
+    q: searchParams.get(SEARCH_PARAM),
   }
 
   const result = await getCourses(params)

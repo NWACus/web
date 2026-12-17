@@ -428,6 +428,50 @@
   --nav-underline: hsl(24 90% 55%);
   --link: hsl(20 80% 33%);
 }
+/* DEC Avalanche Forecast Center */
+.nysac {
+  --brand-50: hsl(140 7% 97%);
+  --brand-100: hsl(140 7% 94%);
+  --brand-200: hsl(140 7% 88%);
+  --brand-300: hsl(140 7% 76%);
+  --brand-400: hsl(140 7% 62%);
+  --brand-500: hsl(140 7% 48%);
+  --brand-600: hsl(140 7% 38%);
+  --brand-700: hsl(140 7% 29%);
+  --brand-800: hsl(140 7% 20%);
+  --brand-900: hsl(140 7% 13%);
+  --brand-950: hsl(140 7% 8%);
+
+  --brand-foreground-50: hsl(240 10% 3.9%);
+  --brand-foreground-100: hsl(240 10% 3.9%);
+  --brand-foreground-200: hsl(240 10% 3.9%);
+  --brand-foreground-300: hsl(240 10% 3.9%);
+  --brand-foreground-400: hsl(240 10% 3.9%);
+  --brand-foreground-500: hsl(240 10% 3.9%);
+  --brand-foreground-600: hsl(0 0% 100%);
+  --brand-foreground-700: hsl(0 0% 100%);
+  --brand-foreground-800: hsl(0 0% 100%);
+  --brand-foreground-900: hsl(0 0% 100%);
+  --brand-foreground-950: hsl(0 0% 100%);
+
+  --primary: hsl(137 29% 19%);
+  --primary-hover: hsla(137 29% 19% / 0.85);
+  --primary-foreground: hsl(0 0% 100%);
+  --secondary: hsl(207 69% 27%);
+  --secondary-hover: hsla(207 69% 27% / 0.85);
+  --secondary-foreground: hsl(0 0% 100%);
+  --header: hsl(137 29% 19%);
+  --header-foreground: hsl(0 0% 100%);
+  --header-foreground-highlight: hsl(49.4 100% 49%);
+  --footer: hsl(150 12% 87%);
+  --footer-foreground: hsl(137 29% 19%);
+  --footer-foreground-highlight: hsl(207 69% 27%);
+  --callout: hsl(49.4 100% 49%);
+  --callout-hover: hsla(49.4 100% 49% / 0.85);
+  --callout-foreground: hsl(137 29% 19%);
+  --nav-underline: hsl(49.4 100% 49%);
+  --link: hsl(207 69% 27%);
+}
 
 /* --link must pass on white and brand-100/200; darker shades use the block's
    own contrasting text color. Rich-text links stay underlined either way. */

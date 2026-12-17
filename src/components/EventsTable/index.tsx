@@ -11,7 +11,9 @@ import {
 } from '@/components/ui/table'
 import { ZonedDateTime } from '@/components/ZonedDateTime'
 import type { Event } from '@/payload-types'
+import { useNow } from '@/providers/RenderedAtProvider'
 import { formatDateTime } from '@/utilities/formatDateTime'
+import { eventTiming } from '@/utilities/useEventTiming'
 import {
   ChevronDown,
   ChevronRight,
@@ -65,6 +67,29 @@ const SortableHeader = ({
   </button>
 )
 
+// An event's status label and badge color at `now`, from `useNow`
+const getStatus = (event: Event, now: number | undefined) => {
+  const { isPastEvent: isPast, isRegistrationClosed } = eventTiming(event, now)
+
+  let label = 'Open'
+  let color = 'bg-brand-700'
+
+  if (isRegistrationClosed) {
+    label = 'Closed'
+    color = 'bg-brand-400'
+  } else if (isPast) {
+    label = 'Past'
+    color = 'bg-secondary'
+  }
+
+  return {
+    label,
+    color,
+    isPast,
+    isRegistrationClosed,
+  }
+}
+
 export function EventTable({ events = [] }: { events: Event[] }) {
   const [sortConfig, setSortConfig] = useState<{
     key: keyof Event
@@ -75,33 +100,7 @@ export function EventTable({ events = [] }: { events: Event[] }) {
   })
   const [expandedRows, setExpandedRows] = useState<Set<string>>(new Set())
 
-  // Determine status based on event data
-  const getStatus = (event: Event) => {
-    const now = new Date()
-    const isPast = event.startDate ? new Date(event.startDate) < now : false
-    const isRegistrationClosed = event.registrationDeadline
-      ? new Date(event.registrationDeadline) < now
-      : false
-
-    // Determine label and color
-    let label = 'Open'
-    let color = 'bg-brand-700'
-
-    if (isRegistrationClosed) {
-      label = 'Closed'
-      color = 'bg-brand-400'
-    } else if (isPast) {
-      label = 'Past'
-      color = 'bg-secondary'
-    }
-
-    return {
-      label,
-      color,
-      isPast,
-      isRegistrationClosed,
-    }
-  }
+  const now = useNow()
 
   // Get display address
   const getAddress = (event: Event) => {
@@ -142,8 +141,8 @@ export function EventTable({ events = [] }: { events: Event[] }) {
 
       // Handle special cases
       if (sortConfig.key === 'type') {
-        aValue = getStatus(a).label
-        bValue = getStatus(b).label
+        aValue = getStatus(a, now).label
+        bValue = getStatus(b, now).label
       }
 
       if (aValue == null) return 1
@@ -160,7 +159,7 @@ export function EventTable({ events = [] }: { events: Event[] }) {
     })
 
     return sorted
-  }, [events, sortConfig])
+  }, [events, sortConfig, now])
 
   const handleSort = useCallback(
     (key: keyof Event) => {
@@ -220,7 +219,7 @@ export function EventTable({ events = [] }: { events: Event[] }) {
         </TableHeader>
         <TableBody>
           {sortedEvents.map((event) => {
-            const status = getStatus(event)
+            const status = getStatus(event, now)
             const { isPast, isRegistrationClosed } = status
             const isExpanded = expandedRows.has(String(event.id))
             const eventUrl = `/events/${event.slug}`

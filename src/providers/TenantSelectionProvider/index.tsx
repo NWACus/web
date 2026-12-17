@@ -1,10 +1,10 @@
-import type { CollectionSlug, OptionObject, Payload, TypedUser } from 'payload'
+import type { CollectionSlug, Payload, TypedUser } from 'payload'
 
 import { cookies as getCookies } from 'next/headers.js'
 
 import { isValidTenantSlug } from '@/utilities/tenancy/avalancheCenters'
 import { getTenantOptions } from '@/utilities/tenancy/getTenantOptions'
-import { TenantSelectionProviderClient } from './index.client'
+import { TenantSelectionProviderClient, type TenantOption } from './index.client'
 
 type Args = {
   children: React.ReactNode
@@ -21,7 +21,7 @@ export const TenantSelectionProvider = async ({
   useAsTitle,
   user,
 }: Args) => {
-  let tenantOptions: OptionObject[] = []
+  let tenantOptions: TenantOption[] = []
 
   try {
     const { docs } = await getTenantOptions({
@@ -32,6 +32,7 @@ export const TenantSelectionProvider = async ({
       user,
     })
     tenantOptions = docs.map((doc) => ({
+      id: doc.id,
       label: String(doc[useAsTitle]),
       value: doc.slug,
     }))

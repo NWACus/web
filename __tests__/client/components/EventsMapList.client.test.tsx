@@ -32,10 +32,10 @@ const taproom = {
 
 const selection = { hover: () => {}, isSelected: () => false, showOnMap: () => {} }
 
-function renderCards(events: Event[], cardSelection = selection) {
+function renderCards(events: Event[], cardSelection = selection, search = '') {
   render(
     <EventsMapList
-      state={{ events, total: events.length, error: null, loading: false }}
+      state={{ events, total: events.length, search, error: null, loading: false }}
       searchingArea={false}
       selection={cardSelection}
     />,
@@ -107,5 +107,11 @@ describe('EventsMapList cards', () => {
     fireEvent.click(card('Event 1').getByText('Virtual Event'))
     expect(showOnMap).not.toHaveBeenCalled()
     expect(screen.queryByRole('button', { name: /Show on map/ })).not.toBeInTheDocument()
+  })
+
+  it('marks the words matching the search the events were loaded for', () => {
+    renderCards([event(1, '2099-01-01T18:00:00.000Z', taproom)], selection, 'taproom')
+
+    expect(card('Event 1').getByText('Taproom').tagName).toBe('MARK')
   })
 })

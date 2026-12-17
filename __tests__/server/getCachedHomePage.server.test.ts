@@ -1,4 +1,5 @@
 import { getCachedHomePage } from '@/utilities/getCachedHomePage'
+import { NotFoundError } from '@/utilities/notFoundError'
 
 const mockFind = jest.fn()
 
@@ -38,6 +39,8 @@ describe('utilities: getCachedHomePage', () => {
     await expect(getCachedHomePage('nwac')()).rejects.toThrow(
       'No published home page found for tenant "nwac"',
     )
+    // A NotFoundError, so the fallback render keeps its day instead of retrying every minute
+    await expect(getCachedHomePage('nwac')()).rejects.toBeInstanceOf(NotFoundError)
   })
 
   it('throws when no draft home page matches', async () => {

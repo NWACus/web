@@ -1,10 +1,18 @@
-import { EVENTS_LIMIT } from '@/constants/defaults'
+import { EVENTS_LIMIT, MAX_EVENTS_LIMIT } from '@/constants/defaults'
 import type { Event } from '@/payload-types'
 import config from '@/payload.config'
+import { dayRangeWhere, startDayOrToday } from '@/utilities/dayRangeWhere'
+import {
+  joinSearchText,
+  locationSearchParts,
+  normalizeSearchQuery,
+  searchPage,
+} from '@/utilities/fuzzySearch'
 import { nearestFirst, type BoundingBox, type LatLng } from '@/utilities/geo/distance'
 import { withinBoxWhere } from '@/utilities/geo/where'
+import { filterValidRelationships } from '@/utilities/relationships'
+import { centerTimezone } from '@/utilities/tenancy/avalancheCenters'
 import * as Sentry from '@sentry/nextjs'
-import { format } from 'date-fns'
 import type { Payload, Where } from 'payload'
 import { getPayload } from 'payload'
 
@@ -21,6 +29,8 @@ export interface GetEventsParams {
   box?: BoundingBox | null
   /** Sorts the events nearest this point first, with virtual and unplaced events last. */
   near?: LatLng | null
+  /** Free-text search; when set, results are ranked by relevance instead of date or distance. */
+  q?: string | null
   center: string
 }
 
@@ -79,6 +89,7 @@ export async function getEvents(params: GetEventsParams): Promise<GetEventsResul
 
     const offset = Math.max(0, Math.floor(Number(params.offset)) || 0)
     const limit = Math.max(0, Math.floor(Number(params.limit))) || EVENTS_LIMIT
+    const query = normalizeSearchQuery(params.q)
 
     const conditions: Where[] = [
       {
@@ -125,32 +136,10 @@ export async function getEvents(params: GetEventsParams): Promise<GetEventsResul
       })
     }
 
-    if (startDate && endDate) {
-      conditions.push({
-        startDate: {
-          greater_than_equal: startDate,
-          less_than_equal: endDate,
-        },
-      })
-    } else if (startDate) {
-      conditions.push({
-        startDate: {
-          greater_than_equal: startDate,
-        },
-      })
-    } else if (endDate) {
-      conditions.push({
-        startDate: {
-          less_than_equal: endDate,
-        },
-      })
-    } else if (!startDate && !endDate) {
-      conditions.push({
-        startDate: {
-          greater_than_equal: format(new Date(), 'MM-dd-yyyy'),
-        },
-      })
-    }
+    const timeZone = centerTimezone(center)
+    const fromDay = startDayOrToday(startDate, endDate, timeZone)
+    const dateRange = dayRangeWhere('startDate', fromDay, endDate, timeZone)
+    if (dateRange) conditions.push(dateRange)
 
     if (box) {
       // Saving as virtual clears the point; this also covers rows written around the hook.
@@ -160,6 +149,11 @@ export async function getEvents(params: GetEventsParams): Promise<GetEventsResul
     }
 
     const where: Where = conditions.length > 0 ? { and: conditions } : {}
+
+    if (query) {
+      const { docs, hasMore, total } = await searchEvents({ payload, where, query, offset, limit })
+      return { events: docs, hasMore, total }
+    }
 
     if (near) return await findNearestEvents(payload, where, near, offset, limit)
 
@@ -187,4 +181,61 @@ export async function getEvents(params: GetEventsParams): Promise<GetEventsResul
       error: 'Failed to load events. Please reload the page or clear your filters.',
     }
   }
+}
+
+type SearchEventsArgs = {
+  payload: Payload
+  where: Where
+  query: string
+  offset: number
+  limit: number
+}
+
+function searchEvents({ payload, where, query, offset, limit }: SearchEventsArgs) {
+  return searchPage({
+    query,
+    offset,
+    limit,
+    // The map view loads every match at once
+    maxPageSize: MAX_EVENTS_LIMIT,
+    findCandidates: async () => {
+      const { docs } = await payload.find({
+        collection: 'events',
+        where,
+        sort: 'startDate',
+        pagination: false,
+        depth: 1,
+        select: {
+          title: true,
+          subtitle: true,
+          description: true,
+          location: true,
+          eventGroups: true,
+          eventTags: true,
+        },
+        populate: { eventGroups: { title: true }, eventTags: { title: true } },
+      })
+      return docs.map((event) => ({
+        id: event.id,
+        title: event.title,
+        text: joinSearchText([
+          event.subtitle,
+          event.description,
+          ...locationSearchParts(event.location),
+          ...filterValidRelationships(event.eventGroups).map((group) => group.title),
+          ...filterValidRelationships(event.eventTags).map((tag) => tag.title),
+        ]),
+      }))
+    },
+    findByIds: async (ids) => {
+      const { docs } = await payload.find({
+        collection: 'events',
+        // The filters again, in case a document was unpublished since the ranking query
+        where: { and: [where, { id: { in: ids } }] },
+        pagination: false,
+        depth: 2,
+      })
+      return docs
+    },
+  })
 }

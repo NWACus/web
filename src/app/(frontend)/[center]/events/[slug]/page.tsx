@@ -1,3 +1,4 @@
+import { AddToCalendar } from '@/components/AddToCalendar'
 import { Breadcrumbs } from '@/components/Breadcrumbs/Breadcrumbs'
 import { Redirects } from '@/components/Redirects'
 import RichText from '@/components/RichText'
@@ -6,20 +7,20 @@ import { draftMode } from 'next/headers'
 import { getPayload, Where } from 'payload'
 import { cache } from 'react'
 
-import { ButtonLink } from '@/components/ButtonLink'
 import { EventInfo } from '@/components/EventInfo'
+import { EventRegistration } from '@/components/EventRegistration'
 import { Media } from '@/components/Media'
+import { eventToCalendarEntry } from '@/utilities/calendar/calendarEntry'
 import { contentPopulate } from '@/utilities/contentPopulate'
 import { formatDateTime } from '@/utilities/formatDateTime'
 import { generateMetaForEvent } from '@/utilities/generateMeta'
 import { cn } from '@/utilities/ui'
-import { ExternalLink } from 'lucide-react'
 import { Metadata, ResolvedMetadata } from 'next'
 import { redirect } from 'next/navigation'
 
 export const dynamic = 'force-static'
 export const dynamicParams = true
-export const revalidate = 3600 // Next.js requires a static literal here
+export const revalidate = 86400 // 24 hours. Next.js requires a static literal here
 
 export async function generateStaticParams() {
   const payload = await getPayload({ config: configPromise })
@@ -75,10 +76,6 @@ export default async function Event({ params: paramsPromise }: Args) {
     redirect(event.externalEventUrl)
   }
 
-  const isPastEvent = event.startDate && new Date(event.startDate) < new Date()
-  const isRegistrationClosed =
-    event.registrationDeadline && new Date(event.registrationDeadline) < new Date()
-
   return (
     <>
       <Breadcrumbs center={center} path={url} title={event.title} />
@@ -109,6 +106,15 @@ export default async function Event({ params: paramsPromise }: Args) {
                 location={event.location}
                 skillLevel={event.skillLevel}
                 showLabels={true}
+                dateAction={
+                  <AddToCalendar
+                    hideAfter={event.startDate}
+                    entry={eventToCalendarEntry(event)}
+                    icsHref={`${url}/event.ics`}
+                    kind="event"
+                    placement="detail"
+                  />
+                }
                 className="columns-1 sm:columns-2"
                 itemsClassName="break-inside-avoid mb-4"
               />
@@ -125,21 +131,11 @@ export default async function Event({ params: paramsPromise }: Args) {
                       )}
                     </p>
                   )}
-                  {!isPastEvent && !isRegistrationClosed ? (
-                    <ButtonLink
-                      href={event.registrationUrl}
-                      size="lg"
-                      className="w-full md:w-auto"
-                      newTab
-                    >
-                      Register for Event
-                      <ExternalLink className="w-4 h-4 flex-shrink-0 ml-2 -mt-1.5 lg:-mt-0.5 text-muted" />
-                    </ButtonLink>
-                  ) : (
-                    <p className="text-destructive font-medium">
-                      {isPastEvent ? 'This event has passed' : 'Registration is closed'}
-                    </p>
-                  )}
+                  <EventRegistration
+                    registrationUrl={event.registrationUrl}
+                    startDate={event.startDate}
+                    registrationDeadline={event.registrationDeadline}
+                  />
                 </div>
               )}
             </div>

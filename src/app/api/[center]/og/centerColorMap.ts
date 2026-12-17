@@ -29,6 +29,10 @@ export const centerColorMap = {
     header: 'hsl(20 50% 9%)',
     headerForeground: 'hsl(30 20% 96%)',
   },
+  nysac: {
+    header: 'hsl(137 29% 19%)',
+    headerForeground: 'hsl(0 0% 100%)',
+  },
   default: {
     header: 'hsl(0 0% 100%)',
     headerForeground: 'hsl(240 10% 3.9%)',

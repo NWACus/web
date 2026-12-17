@@ -1,3 +1,5 @@
+'use client'
+
 import { cn } from '@/utilities/ui'
 import Link from 'next/link'
 
@@ -5,6 +7,7 @@ import type { Post } from '@/payload-types'
 
 export type PostPreviewSmallRowData = Pick<Post, 'featuredImage' | 'publishedAt' | 'slug' | 'title'>
 
+import { useNow } from '@/providers/RenderedAtProvider'
 import { getRelativeTime } from '@/utilities/getRelativeTime'
 import { BookText } from 'lucide-react'
 import { ImageMedia } from './Media/ImageMedia'
@@ -14,12 +17,14 @@ export const PostPreviewSmallRow = (props: {
   doc?: PostPreviewSmallRowData
 }) => {
   const { className, doc } = props
+  const now = useNow()
 
   if (!doc) return null
 
   const { featuredImage, publishedAt, slug, title } = doc
 
-  const relativePublishedAt = publishedAt ? getRelativeTime(publishedAt) : null
+  const relativePublishedAt =
+    publishedAt && now !== undefined ? getRelativeTime(publishedAt, now) : null
 
   return (
     <Link href={`/blog/${slug}`} className={cn('group', className)}>

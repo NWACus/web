@@ -40,6 +40,8 @@ export const EventsMobileFilters = ({
       hasActiveFilters={hasActiveFilters}
       open={open}
       onOpenChange={setFiltersDrawerOpen}
+      // With the search box's own pt-1, a 16px gap like the date buttons'
+      bodyClassName="pt-3"
     >
       <EventsFilters
         startDate={startDate}

@@ -154,6 +154,34 @@ describe('WidgetZoneWeather', () => {
     )
   })
 
+  it("copies only the page's own stylesheets, past links with no usable address", async () => {
+    const links = ['/page.css', 'https://elsewhere.example/other.css', null, 'https://'].map(
+      (href) => {
+        const link = document.createElement('link')
+        link.rel = 'stylesheet'
+        if (href !== null) link.setAttribute('href', href)
+        document.head.append(link)
+        return link
+      },
+    )
+    try {
+      const { container } = renderInWidget()
+      fireNacLoaded({ zone_id: OLYMPICS, published: '2026-09-15T01:00:00Z' })
+      const mount = await waitFor(() => {
+        const found = shadowMount(container)
+        if (!found) throw new Error('no section in the slot yet')
+        return found
+      })
+      expect(within(mount).getByText('Mountain Weather')).toBeInTheDocument()
+
+      const root = container.querySelector('#nac-additional-content > div')?.shadowRoot
+      const copied = [...(root?.querySelectorAll('link') ?? [])].map((l) => l.getAttribute('href'))
+      expect(copied).toEqual(['/page.css'])
+    } finally {
+      links.forEach((link) => link.remove())
+    }
+  })
+
   it('shows nothing for an event without a zone or a published time', () => {
     const { container } = renderInWidget()
     fireNacLoaded({ zone_name: 'Olympics' })

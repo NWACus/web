@@ -19,15 +19,17 @@ jest.mock('@payloadcms/ui', () => ({
   useConfig: () => ({ config: mockConfig }),
 }))
 
-const nwac = { label: 'NWAC', value: 'nwac' }
-const sac = { label: 'SAC', value: 'sac' }
+const nwac = { id: 1, label: 'NWAC', value: 'nwac' }
+const sac = { id: 2, label: 'SAC', value: 'sac' }
 
 const originalFetch = global.fetch
 const mockFetch = jest.fn()
 
-const respondWith = (...options: { label: string; value: string }[]) =>
+const respondWith = (...options: { id: number; label: string; value: string }[]) =>
   mockFetch.mockImplementation(async () => ({
-    json: async () => ({ docs: options.map(({ label, value }) => ({ name: label, slug: value })) }),
+    json: async () => ({
+      docs: options.map(({ id, label, value }) => ({ id, name: label, slug: value })),
+    }),
   }))
 
 const setCookie = (slug: string) => {
@@ -146,6 +148,41 @@ describe('TenantSelectionProviderClient', () => {
     expect(document.cookie).not.toContain('payload-tenant')
     expect(mockRouter.refresh).toHaveBeenCalledTimes(1)
     expect(mockFetch).not.toHaveBeenCalled()
+  })
+
+  describe('center ids', () => {
+    let selection: ReturnType<typeof useTenantSelection> | undefined
+    const Probe = () => {
+      selection = useTenantSelection()
+      return null
+    }
+    const probeTree = (options: (typeof nwac)[]) => (
+      <TenantSelectionProviderClient
+        initialTenantOptions={options}
+        initialValue="nwac"
+        tenantsCollectionSlug="tenants"
+      >
+        <Probe />
+      </TenantSelectionProviderClient>
+    )
+
+    it('are kept when the options are fetched again', async () => {
+      setCookie('nwac')
+      render(probeTree([]))
+      await act(async () => selection?.syncTenants())
+
+      expect(selection?.options).toEqual([nwac, sac])
+    })
+
+    it('survive a rename', async () => {
+      // Never resolves, so the options are the renamed ones and not a fresh fetch
+      mockFetch.mockImplementation(() => new Promise(() => {}))
+      setCookie('nwac')
+      render(probeTree([nwac, sac]))
+      act(() => selection?.updateTenants({ slug: 'sac', label: 'Sierra' }))
+
+      expect(selection?.options).toEqual([nwac, { id: 2, label: 'Sierra', value: 'sac' }])
+    })
   })
 
   describe('with two copies of the cookie', () => {
