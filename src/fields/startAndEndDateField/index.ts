@@ -49,8 +49,7 @@ export const startAndEndDateField = ({
         date: {
           pickerAppearance: 'dayAndTime',
         },
-        description:
-          'Optional end date for multi-day events. Timezone will always be set to the Start Date timezone.',
+        description: 'Optional end date for multi-day events. Uses the Start Date timezone.',
         width: '50%',
       },
       validate: (

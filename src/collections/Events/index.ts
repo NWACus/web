@@ -125,8 +125,7 @@ export const Events: CollectionConfig = {
             date: {
               pickerAppearance: 'dayAndTime',
             },
-            description:
-              'Registration cutoff. Timezone will always be set to the Start Date timezone.',
+            description: 'Registration cutoff. Uses the Start Date timezone.',
           },
           validate: (
             value,

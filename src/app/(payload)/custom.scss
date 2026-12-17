@@ -358,3 +358,12 @@
 .followed-timezone-field .timezone-picker-wrapper:not(.followed-timezone) {
   display: none;
 }
+
+// Line the followed zone up with the start date's picker, whose value sits inside react-select padding
+.followed-timezone {
+  min-height: 24px;
+
+  > span:last-child {
+    margin-left: calc(var(--base) / 4 + 2px);
+  }
+}

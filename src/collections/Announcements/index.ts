@@ -167,22 +167,7 @@ export const Announcements: CollectionConfig = {
         date: {
           pickerAppearance: 'dayAndTime',
         },
-        description: 'Timezone will always be set to the Start Date timezone.',
-        position: 'sidebar',
-      },
-    },
-    {
-      name: 'publishedAt',
-      type: 'date',
-      timezone: {
-        supportedTimezones: TIMEZONE_OPTIONS,
-      },
-      admin: {
-        ...followedTimezoneAdmin,
-        date: {
-          pickerAppearance: 'dayAndTime',
-        },
-        description: 'Timezone will always be set to the Start Date timezone.',
+        description: 'Optional end date. Uses the Start Date timezone.',
         position: 'sidebar',
       },
     },
@@ -200,6 +185,21 @@ export const Announcements: CollectionConfig = {
             },
           },
         },
+      },
+    },
+    {
+      name: 'publishedAt',
+      type: 'date',
+      timezone: {
+        supportedTimezones: TIMEZONE_OPTIONS,
+      },
+      admin: {
+        ...followedTimezoneAdmin,
+        date: {
+          pickerAppearance: 'dayAndTime',
+        },
+        description: 'Uses the Start Date timezone.',
+        position: 'sidebar',
       },
     },
     contentHashField(),
