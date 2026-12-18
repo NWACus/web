@@ -123,6 +123,21 @@ A curated, named series or collection of Events with its own page (slugged), e.g
 **EventTag**:
 A lightweight, slugged filter label for browsing Events. Categorizes for filtering; not a destination page.
 
+## Integrations
+
+Tenant-scoped — each Integration belongs to one Avalanche Center.
+
+**Integration**:
+One Avalanche Center's connection to an outside system it uses, such as its Salesforce org, holding the credentials and settings AvyWeb needs to work with that system on the Center's behalf.
+_Avoid_: Connector, plugin
+
+**Sync**:
+One kind of data an Integration carries in one direction, e.g. the Awareness Class Sync, which brings a Center's confirmed awareness classes from Salesforce into AvyWeb as Events. An Integration can carry more than one Sync over the same credentials.
+_Avoid_: Feed, import (an import is a one-off; a Sync keeps going)
+
+**Synced Event**:
+An Event created and kept up to date by a Sync from a record in an outside system. The fields that system supplies are edited there, not in AvyWeb; the Center's own additions (images, content, groupings) stay editable. Unlinking it turns it back into an ordinary Event that no Sync touches.
+
 ## Forecast Glossary
 
 This cluster is **Shared Content** — standard avalanche vocabulary, not center-specific, so no Tenant owns it.

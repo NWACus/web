@@ -48,7 +48,7 @@ sig = "82d1359c10cc2a6a"
 [[bindings]]
 doc = "CLAUDE.md"
 target = "docs/decisions/README.md"
-sig = "22c6376371fa5359"
+sig = "a2e49c336d032101"
 
 [[bindings]]
 doc = "CLAUDE.md"
