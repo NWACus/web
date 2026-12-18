@@ -74,6 +74,7 @@ import * as migration_20261027_230050_add_provider_curriculum from './20261027_2
 import * as migration_20261028_180035_add_media_folders from './20261028_180035_add_media_folders'
 import * as migration_20261029_055256_add_event_location_coordinates from './20261029_055256_add_event_location_coordinates'
 import * as migration_20261208_203333_content_block_layout_options from './20261208_203333_content_block_layout_options'
+import * as migration_20261216_220037_add_courses_block from './20261216_220037_add_courses_block'
 
 export const migrations = [
   {
@@ -455,5 +456,10 @@ export const migrations = [
     up: migration_20261208_203333_content_block_layout_options.up,
     down: migration_20261208_203333_content_block_layout_options.down,
     name: '20261208_203333_content_block_layout_options',
+  },
+  {
+    up: migration_20261216_220037_add_courses_block.up,
+    down: migration_20261216_220037_add_courses_block.down,
+    name: '20261216_220037_add_courses_block',
   },
 ]

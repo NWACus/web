@@ -9,6 +9,7 @@ import Fuse from 'fuse.js'
 import { Search, X } from 'lucide-react'
 import { parseAsArrayOf, parseAsString, useQueryState, useQueryStates } from 'nuqs'
 import { useCallback, useId, useMemo, useState } from 'react'
+import { useFilterParamKey } from './FilterParamsContext'
 import { FilterSection } from './FilterSection'
 
 export type CheckboxOption = {
@@ -53,12 +54,13 @@ export const CheckboxFilter = ({
   shallow = true,
   resetParams = EMPTY_RESET_PARAMS,
 }: CheckboxFilterProps) => {
+  const paramKey = useFilterParamKey()
   const [selectedValues, setSelectedValues] = useQueryState(
-    urlParam,
+    paramKey(urlParam),
     parseAsArrayOf(parseAsString).withDefault([]).withOptions({ shallow }),
   )
   const [, setResetParams] = useQueryStates(
-    Object.fromEntries(resetParams.map((key) => [key, parseAsString])),
+    Object.fromEntries(resetParams.map((key) => [paramKey(key), parseAsString])),
     { shallow },
   )
   // The same filter renders twice on a page — in the sidebar and again in the mobile drawer — so
@@ -90,8 +92,8 @@ export const CheckboxFilter = ({
   // params beside the value is a single navigation.
   const clearResetParams = useCallback(() => {
     if (resetParams.length === 0) return
-    setResetParams(Object.fromEntries(resetParams.map((key) => [key, null])))
-  }, [resetParams, setResetParams])
+    setResetParams(Object.fromEntries(resetParams.map((key) => [paramKey(key), null])))
+  }, [resetParams, setResetParams, paramKey])
 
   const toggleValue = useCallback(
     (value: string) => {

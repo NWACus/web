@@ -22,10 +22,12 @@ jest.mock('../../../src/components/CoursePreviewSmallRow', () => ({
   CoursePreviewSmallRow: () => null,
 }))
 
-import { CoursesList } from '@/components/CoursesList'
+import { CoursesList } from '@/components/courses/CoursesList'
 import { EventsList } from '@/components/EventsList'
+import { FilterParamsProvider } from '@/components/filters/FilterParamsContext'
 import { PostsList } from '@/components/PostsList'
 import { FiltersTotalProvider, useFiltersTotalContext } from '@/contexts/FiltersTotalContext'
+import { buildCourse } from '../../builders'
 
 let mockFetch: jest.Mock
 
@@ -303,5 +305,53 @@ describe('InfiniteList', () => {
     expect(
       screen.getByText('An unexpected error occurred while loading more courses.'),
     ).toBeVisible()
+  })
+})
+
+describe('CoursesList on a statically rendered page', () => {
+  const course = buildCourse({ id: 7 })
+
+  it('keeps the rendered courses when the URL asks for nothing else', async () => {
+    mockInView = false
+    render(
+      withTotal(
+        <CoursesList
+          initialCourses={[course]}
+          initialHasMore={false}
+          filters={{ states: 'CA,NV' }}
+          renderedQuery="states=CA%2CNV"
+        />,
+      ),
+    )
+
+    await act(async () => {})
+    expect(mockFetch).not.toHaveBeenCalled()
+  })
+
+  it("hides the rendered courses and refetches when the URL holds the reader's filters", async () => {
+    mockInView = false
+    mockSearchParams = new URLSearchParams('types=rec-1')
+    render(
+      withTotal(<CoursesList initialCourses={[course]} initialHasMore={false} renderedQuery="" />),
+    )
+
+    expect(screen.queryByText('No courses found matching your criteria.')).not.toBeInTheDocument()
+    await waitFor(() => expect(mockFetch).toHaveBeenCalledTimes(1))
+    expect(fetchedUrl(0).searchParams.get('types')).toBe('rec-1')
+  })
+
+  it('reads its prefixed params and sends the API the plain names', async () => {
+    mockSearchParams = new URLSearchParams('types=rec-1&courses2-types=rec-2&courses2-q=stevens')
+    render(
+      withTotal(
+        <FilterParamsProvider prefix="courses2-">
+          <CoursesList initialCourses={[]} initialHasMore />
+        </FilterParamsProvider>,
+      ),
+    )
+
+    await waitFor(() => expect(mockFetch).toHaveBeenCalled())
+    expect(fetchedUrl(0).searchParams.get('types')).toBe('rec-2')
+    expect(fetchedUrl(0).searchParams.get('q')).toBe('stevens')
   })
 })

@@ -9,10 +9,20 @@ import { SearchFilter } from '@/components/filters/SearchFilter'
 import { StatesFilter } from '@/components/filters/StatesFilter'
 import { courseTypesData } from '@/constants/courseTypes'
 import { QUICK_DATE_FILTERS_COURSES } from '@/constants/quickDateFilters'
+import { affinityGroupOptions } from '@/fields/affinityGroupField'
+import { modeOfTravelOptions } from '@/fields/modeOfTravelField'
 import type { StartDateBounds } from '@/utilities/queries/getStartDateBounds'
+import type { CourseFacet, CourseScope, FilterOption } from './courseScope'
 
-export type FilterProvider = { label: string; value: string }
-export type FilterState = { label: string; value: string }
+export type FilterProvider = FilterOption
+export type FilterState = FilterOption
+
+/** A scoped facet offers only its scope's options, and none at all when there's one to pick. */
+const facetOptions = (scope: CourseScope, facet: CourseFacet, all: FilterOption[]) => {
+  const scoped = scope[facet]
+  if (!scoped) return all
+  return scoped.length > 1 ? scoped : []
+}
 
 export const CoursesFilters = ({
   startDate,
@@ -20,12 +30,15 @@ export const CoursesFilters = ({
   dateBounds,
   states,
   providers,
+  scope = {},
 }: {
   providers: FilterProvider[]
   states: FilterState[]
   startDate: string
   endDate: string
   dateBounds: StartDateBounds
+  /** Options a Courses block is limited to, by facet. */
+  scope?: CourseScope
 }) => {
   return (
     <>
@@ -39,16 +52,26 @@ export const CoursesFilters = ({
         defaultOpen={true}
         titleClassName="text-lg"
       />
-      <ModesOfTravelFilter titleClassName="text-lg" />
+      <ModesOfTravelFilter
+        options={facetOptions(scope, 'modesOfTravel', modeOfTravelOptions)}
+        titleClassName="text-lg"
+      />
       <CheckboxFilter
         title="Course Type"
         urlParam="types"
-        options={courseTypesData}
+        options={facetOptions(scope, 'types', courseTypesData)}
         titleClassName="text-lg"
       />
-      <ProvidersFilter providers={providers} titleClassName="text-lg" />
-      <StatesFilter states={states} titleClassName="text-lg" />
-      <AffinityGroupsFilter showBottomBorder={false} titleClassName="text-lg" />
+      <ProvidersFilter
+        providers={facetOptions(scope, 'providers', providers)}
+        titleClassName="text-lg"
+      />
+      <StatesFilter states={facetOptions(scope, 'states', states)} titleClassName="text-lg" />
+      <AffinityGroupsFilter
+        options={facetOptions(scope, 'affinityGroups', affinityGroupOptions)}
+        showBottomBorder={false}
+        titleClassName="text-lg"
+      />
     </>
   )
 }

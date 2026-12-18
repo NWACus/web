@@ -265,6 +265,7 @@ export const seedCourses = async (
       await payload.create({
         collection: 'courses',
         data: courseData,
+        context: { disableRevalidate: true },
       })
     }
   } else {
@@ -272,12 +273,14 @@ export const seedCourses = async (
     await payload.delete({
       collection: 'courses',
       where: {},
+      context: { disableRevalidate: true },
     })
     payload.logger.info(`— Creating ${coursesData.length} courses...`)
     for (const courseData of coursesData) {
       await payload.create({
         collection: 'courses',
         data: courseData,
+        context: { disableRevalidate: true },
       })
     }
   }

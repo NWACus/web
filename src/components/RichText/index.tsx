@@ -49,7 +49,7 @@ import type {
 import { cn } from '@/utilities/ui'
 import { internalDocToHref } from './internalDocToHref'
 
-type NodeTypes =
+export type RichTextNodeTypes =
   | DefaultNodeTypes
   | SerializedBlockNode<
       | BlogListBlockProps
@@ -71,7 +71,7 @@ type NodeTypes =
     >
   | SerializedInlineBlockNode<InlineMediaBlockProps>
 
-const jsxConverters: JSXConvertersFunction<NodeTypes> = ({ defaultConverters }) => ({
+export const jsxConverters: JSXConvertersFunction<RichTextNodeTypes> = ({ defaultConverters }) => ({
   ...defaultConverters,
   ...LinkJSXConverter({ internalDocToHref }),
   // if block has two variants - to make TS happy we fallback to the default for the block variant
@@ -115,13 +115,15 @@ const jsxConverters: JSXConvertersFunction<NodeTypes> = ({ defaultConverters }) 
 type Props = {
   data: SerializedEditorState
   enableGutter?: boolean
+  /** For a server component caller that adds blocks this client-safe module can't import. */
+  converters?: JSXConvertersFunction
 } & React.HTMLAttributes<HTMLDivElement>
 
 export default function RichText(props: Props) {
-  const { className, enableGutter = true, ...rest } = props
+  const { className, enableGutter = true, converters = jsxConverters, ...rest } = props
   return (
     <RichTextLexical
-      converters={jsxConverters}
+      converters={converters}
       className={cn(
         'mx-auto prose md:prose-md dark:prose-invert',
         {

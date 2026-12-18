@@ -6,6 +6,7 @@ import { cn } from '@/utilities/ui'
 import { Search, X } from 'lucide-react'
 import { parseAsString, useQueryState } from 'nuqs'
 import { useEffect, useRef, useState } from 'react'
+import { useFilterParamKey } from './FilterParamsContext'
 
 const TYPING_DEBOUNCE_MS = 300
 
@@ -23,7 +24,11 @@ export const SearchFilter = ({
   placeholder: string
   className?: string
 }) => {
-  const [urlQuery, setUrlQuery] = useQueryState(SEARCH_PARAM, parseAsString.withDefault(''))
+  const paramKey = useFilterParamKey()
+  const [urlQuery, setUrlQuery] = useQueryState(
+    paramKey(SEARCH_PARAM),
+    parseAsString.withDefault(''),
+  )
   const [query, setQuery] = useState(urlQuery)
   const inputRef = useRef<HTMLInputElement>(null)
   const timerRef = useRef<ReturnType<typeof setTimeout>>(undefined)

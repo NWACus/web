@@ -1,5 +1,6 @@
 import { A3Banner } from '@/components/A3Banner'
-import { CoursesList } from '@/components/CoursesList'
+import { CoursesFilters } from '@/components/courses/CoursesFilters'
+import { CoursesList } from '@/components/courses/CoursesList'
 import { SearchResultsSummary } from '@/components/filters/SearchResultsSummary'
 import { SEARCH_PARAM } from '@/constants/search'
 import { FiltersTotalProvider } from '@/contexts/FiltersTotalContext'
@@ -10,7 +11,6 @@ import { getProviders } from '@/utilities/queries/getProviders'
 import { getCoursesStartDateBounds } from '@/utilities/queries/getStartDateBounds'
 import Script from 'next/script'
 import { createLoader, parseAsBoolean, parseAsString, SearchParams } from 'nuqs/server'
-import { CoursesFilters } from './CoursesFilters'
 import { CoursesMobileFilters } from './CoursesMobileFilters'
 
 const coursesSearchParams = {

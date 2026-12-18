@@ -2,6 +2,8 @@
 
 This document describes the embeddable widgets for American Avalanche Association (A3) course and provider data. These embeds allow external websites to display avalanche education providers and courses via iframes.
 
+A center's own AvyWeb pages list courses with the native **A3 Courses** block (`src/blocks/Courses`) instead of embedding `/embeds/courses`: it uses the center's theme and the shared phone filters drawer, and needs no iframe. Its presets are a hard scope (readers narrow within them), and a second filterable block on a page gets its own URL param prefix (`courses2-`). See [revalidation.md](./revalidation.md#courses-block) for how its static render and URL filters fit together.
+
 ## Embed Generator
 
 There is an embed generator at `/admin/embed-generator` that provides a friendly UI for generating embeds.
@@ -231,14 +233,14 @@ src/app/(embeds)/
     │   └── page.tsx              # Providers embed
     └── courses/
         ├── page.tsx              # Courses embed
-        ├── CoursesFilters.tsx    # Desktop filter sidebar
-        └── CoursesMobileFilters.tsx  # Mobile filter panel
+        └── CoursesMobileFilters.tsx  # Phone filters, opening in place
 ```
 
 ### Related Components
 
 - `src/components/ProviderPreview.tsx` - Provider detail modal
-- `src/components/CoursesList.tsx` - Courses list with infinite scroll
+- `src/components/courses/CoursesList.tsx` - Courses list with infinite scroll, shared with the Courses block
+- `src/components/courses/CoursesFilters.tsx` - Filter sidebar, shared with the Courses block
 - `src/components/CoursePreviewSmallRow.tsx` - Individual course card
 - `src/utilities/queries/getCourses.ts` - Course query logic
 - `src/utilities/queries/getProviders.ts` - Provider query logic

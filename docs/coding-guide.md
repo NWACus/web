@@ -236,6 +236,7 @@ When creating a new block, you must register it in the following locations:
 2. **`src/components/RichText/index.tsx`** - For blocks used inline within rich text editors
    - Set `isLayoutBlock={false}` to avoid double-wrapping (the RichText component already provides a container)
    - Only add blocks that should be available in Lexical editors
+   - `RichText` also renders inside client components, so it can't import a server component. A block that reads data on the server (the Courses block) is converted by its server-rendered caller instead, through `RichText`'s `converters` prop: see `src/blocks/Content/Component.tsx`
 
 3. **`src/constants/defaults.ts`** - Add the block to the defaults configuration
 

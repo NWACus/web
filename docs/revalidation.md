@@ -166,6 +166,7 @@ One exception: a cached function nested inside another cached function should le
 - **Routable collection data**: `{collection}_{slug}` (again, not used at the moment)
 - **Sitemap data**: `{collection}-sitemap-{center}` (for routable collections)
 - **Forecast glossary**: `glossary`
+- **Courses block**: `courses`
 - **Navigation data**: `navigation-{center}`
 - **Center settings**: `settings-{center}`
 
@@ -246,6 +247,12 @@ Note that the declared value is a ceiling, not the effective one. Next takes the
 Keep short-window reads out of `[center]/layout.tsx` for that reason. Announcements are the worked example: see [Announcements](#announcements).
 
 This interval only regenerates the HTML. It does not refresh anything behind `unstable_cache`, which is why a cached miss survives it indefinitely. See [Never cache a miss](#never-cache-a-miss).
+
+### Courses block
+
+The A3 Courses block lists courses, which have no tenant, on center pages, which are static. The server renders the block's scope alone (its preset course types, providers, states and so on) through `getCachedCourses`, tagged `courses`. Any course save or delete, and any provider change, calls `revalidateTag('courses')`, so every page with the block regenerates on its next request; nothing tracks which pages hold one.
+
+A static render can't read the URL, where the reader's filters live: under `force-static`, Next renders `useSearchParams` as empty and then hydrates. So `CoursesBlockClient` renders the server's list (`CoursesFallback`) until hydration is over, and only then the list and filters that read the URL, so the two renders never disagree. The list gets the query the server rendered (`renderedQuery`): when the URL asks for other filters, as a shared link does, it shows its loading state rather than the unfiltered courses until the filtered page lands. Before scripts load, a small inline script in the fallback does the same, hiding the list when the URL holds that block's filter params.
 
 ### Announcements
 

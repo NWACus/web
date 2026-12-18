@@ -5,6 +5,7 @@ import { Payload } from 'payload'
 
 import { BlogListBlockComponent } from '@/blocks/BlogList/Component'
 import { ContentBlockComponent } from '@/blocks/Content/Component'
+import { CoursesBlockComponent } from '@/blocks/Courses/Component'
 import { DocumentBlockComponent } from '@/blocks/Document/Component'
 import { EventListBlockComponent } from '@/blocks/EventList/Component'
 import { EventTableBlockComponent } from '@/blocks/EventTable/Component'
@@ -60,6 +61,8 @@ export const RenderBlock = ({ block }: { block: LayoutBlock }) => {
       return <BlogListBlockComponent {...block} isLayoutBlock={true} />
     case 'content':
       return <ContentBlockComponent {...block} />
+    case 'courses':
+      return <CoursesBlockComponent {...block} isLayoutBlock={true} />
     case 'documentBlock':
       return <DocumentBlockComponent {...block} isLayoutBlock={true} />
     case 'eventList':

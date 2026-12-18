@@ -1,4 +1,4 @@
-import { BuiltInPage, Page, Post, StationPage, Tenant } from '@/payload-types'
+import { BuiltInPage, Course, Page, Post, StationPage, Tenant } from '@/payload-types'
 
 /**
  * Factory helpers that provide defaults for all required fields,
@@ -55,6 +55,23 @@ export function buildStationPage(fields: Partial<StationPage>): StationPage {
     tenant: 0,
     displayName: '',
     slug: '',
+    updatedAt: '',
+    createdAt: '',
+    ...fields,
+  }
+}
+
+export function buildCourse(fields: Partial<Course>): Course {
+  return {
+    id: 0,
+    title: '',
+    startDate: '',
+    startDate_tz: 'America/Los_Angeles',
+    endDate_tz: 'America/Los_Angeles',
+    registrationDeadline_tz: 'America/Los_Angeles',
+    location: { placeName: '', state: 'WA' },
+    courseType: 'rec-1',
+    provider: 0,
     updatedAt: '',
     createdAt: '',
     ...fields,

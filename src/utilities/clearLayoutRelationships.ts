@@ -1,5 +1,6 @@
 import { ButtonBlock } from '@/blocks/Button/config'
 import { CalloutBlock } from '@/blocks/Callout/config'
+import { CoursesBlock } from '@/blocks/Courses/config'
 import { NACMediaBlock } from '@/blocks/NACMedia/config'
 import { ObservationsWidgetBlock } from '@/blocks/ObservationsWidget/config'
 import { DEFAULT_BLOCKS } from '@/constants/defaults'
@@ -11,9 +12,14 @@ type DataObject = Record<string, unknown>
 
 // Includes both top-level page layout blocks AND Lexical-embedded blocks (e.g. ButtonBlock inside richText)
 const allBlocksMap = new Map(
-  [...DEFAULT_BLOCKS, NACMediaBlock, ObservationsWidgetBlock, ButtonBlock, CalloutBlock].map(
-    (b) => [b.slug, b],
-  ),
+  [
+    ...DEFAULT_BLOCKS,
+    CoursesBlock,
+    NACMediaBlock,
+    ObservationsWidgetBlock,
+    ButtonBlock,
+    CalloutBlock,
+  ].map((b) => [b.slug, b]),
 )
 
 function isDataObject(value: unknown): value is DataObject {
@@ -28,8 +34,11 @@ function pointsOnlyAtSharedContent(relationTo: string | string[]): boolean {
   return targets.every(isSharedContentCollection)
 }
 
-// References to tenant-scoped documents, and fields flagged `custom: { tenantScoped: true }`
+// References to tenant-scoped documents, and fields flagged `custom: { tenantScoped: true }`. A
+// reference to a collection no tenant owns that isn't Shared Content, like Providers, opts out
+// with `custom: { tenantScoped: false }`.
 function holdsTenantScopedValue(field: Field): boolean {
+  if (field.custom?.tenantScoped === false) return false
   if (field.type === 'relationship' || field.type === 'upload') {
     return !pointsOnlyAtSharedContent(field.relationTo)
   }

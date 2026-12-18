@@ -414,6 +414,7 @@ export interface Page {
   layout: (
     | BlogListBlock
     | ContentBlock
+    | CoursesBlock
     | DocumentBlock
     | EventListBlock
     | EventTableBlock
@@ -735,6 +736,396 @@ export interface ContentBlock {
   id?: string | null;
   blockName?: string | null;
   blockType: 'content';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "CoursesBlock".
+ */
+export interface CoursesBlock {
+  backgroundColor: string;
+  heading?: string | null;
+  /**
+   * Let readers search and filter the courses.
+   */
+  showFilters?: boolean | null;
+  types?:
+    | (
+        | 'rec-1'
+        | 'rec-2'
+        | 'pro-1'
+        | 'pro-2'
+        | 'rescue'
+        | 'awareness-external'
+        | 'intro-to-avalanches-field-course'
+        | 'pro-rescue'
+        | 'pro-avsar'
+      )[]
+    | null;
+  states?:
+    | (
+        | 'AL'
+        | 'AK'
+        | 'AZ'
+        | 'AR'
+        | 'CA'
+        | 'CO'
+        | 'CT'
+        | 'DE'
+        | 'FL'
+        | 'GA'
+        | 'HI'
+        | 'ID'
+        | 'IL'
+        | 'IN'
+        | 'IA'
+        | 'KS'
+        | 'KY'
+        | 'LA'
+        | 'ME'
+        | 'MD'
+        | 'MA'
+        | 'MI'
+        | 'MN'
+        | 'MS'
+        | 'MO'
+        | 'MT'
+        | 'NE'
+        | 'NV'
+        | 'NH'
+        | 'NJ'
+        | 'NM'
+        | 'NY'
+        | 'NC'
+        | 'ND'
+        | 'OH'
+        | 'OK'
+        | 'OR'
+        | 'PA'
+        | 'RI'
+        | 'SC'
+        | 'SD'
+        | 'TN'
+        | 'TX'
+        | 'UT'
+        | 'VT'
+        | 'VA'
+        | 'WA'
+        | 'WV'
+        | 'WI'
+        | 'WY'
+        | 'DC'
+        | 'INTL'
+      )[]
+    | null;
+  providers?: (number | Provider)[] | null;
+  affinityGroups?: ('bipoc' | 'lgbtq' | 'women' | 'youth')[] | null;
+  modesOfTravel?: ('ski' | 'splitboard' | 'motorized' | 'snowshoe')[] | null;
+  paramPrefix?: string | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'courses';
+}
+/**
+ * Note: This information will be displayed on your public provider listing.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "providers".
+ */
+export interface Provider {
+  id: number;
+  name: string;
+  details?: string | null;
+  email?: string | null;
+  phone?: string | null;
+  website?: string | null;
+  /**
+   * Your organization's business address.
+   */
+  location?: {
+    address?: string | null;
+    city?: string | null;
+    state?:
+      | (
+          | 'AL'
+          | 'AK'
+          | 'AZ'
+          | 'AR'
+          | 'CA'
+          | 'CO'
+          | 'CT'
+          | 'DE'
+          | 'FL'
+          | 'GA'
+          | 'HI'
+          | 'ID'
+          | 'IL'
+          | 'IN'
+          | 'IA'
+          | 'KS'
+          | 'KY'
+          | 'LA'
+          | 'ME'
+          | 'MD'
+          | 'MA'
+          | 'MI'
+          | 'MN'
+          | 'MS'
+          | 'MO'
+          | 'MT'
+          | 'NE'
+          | 'NV'
+          | 'NH'
+          | 'NJ'
+          | 'NM'
+          | 'NY'
+          | 'NC'
+          | 'ND'
+          | 'OH'
+          | 'OK'
+          | 'OR'
+          | 'PA'
+          | 'RI'
+          | 'SC'
+          | 'SD'
+          | 'TN'
+          | 'TX'
+          | 'UT'
+          | 'VT'
+          | 'VA'
+          | 'WA'
+          | 'WV'
+          | 'WI'
+          | 'WY'
+          | 'DC'
+          | 'INTL'
+        )
+      | null;
+    zip?: string | null;
+    country?: 'US' | null;
+  };
+  statesServiced: (
+    | 'AL'
+    | 'AK'
+    | 'AZ'
+    | 'AR'
+    | 'CA'
+    | 'CO'
+    | 'CT'
+    | 'DE'
+    | 'FL'
+    | 'GA'
+    | 'HI'
+    | 'ID'
+    | 'IL'
+    | 'IN'
+    | 'IA'
+    | 'KS'
+    | 'KY'
+    | 'LA'
+    | 'ME'
+    | 'MD'
+    | 'MA'
+    | 'MI'
+    | 'MN'
+    | 'MS'
+    | 'MO'
+    | 'MT'
+    | 'NE'
+    | 'NV'
+    | 'NH'
+    | 'NJ'
+    | 'NM'
+    | 'NY'
+    | 'NC'
+    | 'ND'
+    | 'OH'
+    | 'OK'
+    | 'OR'
+    | 'PA'
+    | 'RI'
+    | 'SC'
+    | 'SD'
+    | 'TN'
+    | 'TX'
+    | 'UT'
+    | 'VT'
+    | 'VA'
+    | 'WA'
+    | 'WV'
+    | 'WI'
+    | 'WY'
+    | 'DC'
+    | 'INTL'
+  )[];
+  courses?: {
+    docs?: (number | Course)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
+  /**
+   * Auto-generated from name. Must be unique; lowercase letters, numbers, and hyphens only.
+   */
+  slug: string;
+  /**
+   * This email will be used for email notifications. Defaults to the contact email if not specified.
+   */
+  notificationEmail?: string | null;
+  /**
+   * These are the course types this provider is approved to create.
+   */
+  courseTypes: (
+    | 'rec-1'
+    | 'rec-2'
+    | 'pro-1'
+    | 'pro-2'
+    | 'rescue'
+    | 'awareness-external'
+    | 'intro-to-avalanches-field-course'
+    | 'pro-rescue'
+    | 'pro-avsar'
+  )[];
+  /**
+   * The avalanche education curriculum(s) this provider teaches.
+   */
+  curriculum?: ('aiare' | 'aai' | 'sas' | 'mtc' | 'provider-developed')[] | null;
+  contentHash?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "courses".
+ */
+export interface Course {
+  id: number;
+  title: string;
+  /**
+   * Use this field as a short description of your course that will appear below the auto-populated course name
+   */
+  subtitle?: string | null;
+  /**
+   * Short description/summary for event previews
+   */
+  description?: string | null;
+  startDate: string;
+  startDate_tz:
+    | 'America/New_York'
+    | 'America/Denver'
+    | 'America/Los_Angeles'
+    | 'America/Phoenix'
+    | 'America/Anchorage'
+    | 'Pacific/Honolulu'
+    | 'Asia/Tokyo';
+  /**
+   * Optional end date for multi-day events. Timezone will always be set to the startDate timezone.
+   */
+  endDate?: string | null;
+  endDate_tz:
+    | 'America/New_York'
+    | 'America/Denver'
+    | 'America/Los_Angeles'
+    | 'America/Phoenix'
+    | 'America/Anchorage'
+    | 'Pacific/Honolulu'
+    | 'Asia/Tokyo';
+  location: {
+    placeName: string;
+    address?: string | null;
+    city?: string | null;
+    state:
+      | 'AL'
+      | 'AK'
+      | 'AZ'
+      | 'AR'
+      | 'CA'
+      | 'CO'
+      | 'CT'
+      | 'DE'
+      | 'FL'
+      | 'GA'
+      | 'HI'
+      | 'ID'
+      | 'IL'
+      | 'IN'
+      | 'IA'
+      | 'KS'
+      | 'KY'
+      | 'LA'
+      | 'ME'
+      | 'MD'
+      | 'MA'
+      | 'MI'
+      | 'MN'
+      | 'MS'
+      | 'MO'
+      | 'MT'
+      | 'NE'
+      | 'NV'
+      | 'NH'
+      | 'NJ'
+      | 'NM'
+      | 'NY'
+      | 'NC'
+      | 'ND'
+      | 'OH'
+      | 'OK'
+      | 'OR'
+      | 'PA'
+      | 'RI'
+      | 'SC'
+      | 'SD'
+      | 'TN'
+      | 'TX'
+      | 'UT'
+      | 'VT'
+      | 'VA'
+      | 'WA'
+      | 'WV'
+      | 'WI'
+      | 'WY'
+      | 'DC'
+      | 'INTL';
+    zip?: string | null;
+    country?: 'US' | null;
+  };
+  /**
+   * External registration link or landing page link
+   */
+  courseUrl?: string | null;
+  /**
+   * Registration cutoff. Timezone will always be set to the startDate timezone.
+   */
+  registrationDeadline?: string | null;
+  registrationDeadline_tz:
+    | 'America/New_York'
+    | 'America/Denver'
+    | 'America/Los_Angeles'
+    | 'America/Phoenix'
+    | 'America/Anchorage'
+    | 'Pacific/Honolulu'
+    | 'Asia/Tokyo';
+  /**
+   * Leave blank to auto-generate from provider + title + start date. Duplicates get a numbered suffix.
+   */
+  slug?: string | null;
+  courseType:
+    | 'rec-1'
+    | 'rec-2'
+    | 'pro-1'
+    | 'pro-2'
+    | 'rescue'
+    | 'awareness-external'
+    | 'intro-to-avalanches-field-course'
+    | 'pro-rescue'
+    | 'pro-avsar';
+  modeOfTravel?: ('ski' | 'splitboard' | 'motorized' | 'snowshoe')[] | null;
+  affinityGroups?: ('bipoc' | 'lgbtq' | 'women' | 'youth')[] | null;
+  provider: number | Provider;
+  contentHash?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1951,308 +2342,6 @@ export interface Announcement {
   startDate?: string | null;
   endDate?: string | null;
   publishedAt?: string | null;
-  contentHash?: string | null;
-  updatedAt: string;
-  createdAt: string;
-  _status?: ('draft' | 'published') | null;
-}
-/**
- * Note: This information will be displayed on your public provider listing.
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "providers".
- */
-export interface Provider {
-  id: number;
-  name: string;
-  details?: string | null;
-  email?: string | null;
-  phone?: string | null;
-  website?: string | null;
-  /**
-   * Your organization's business address.
-   */
-  location?: {
-    address?: string | null;
-    city?: string | null;
-    state?:
-      | (
-          | 'AL'
-          | 'AK'
-          | 'AZ'
-          | 'AR'
-          | 'CA'
-          | 'CO'
-          | 'CT'
-          | 'DE'
-          | 'FL'
-          | 'GA'
-          | 'HI'
-          | 'ID'
-          | 'IL'
-          | 'IN'
-          | 'IA'
-          | 'KS'
-          | 'KY'
-          | 'LA'
-          | 'ME'
-          | 'MD'
-          | 'MA'
-          | 'MI'
-          | 'MN'
-          | 'MS'
-          | 'MO'
-          | 'MT'
-          | 'NE'
-          | 'NV'
-          | 'NH'
-          | 'NJ'
-          | 'NM'
-          | 'NY'
-          | 'NC'
-          | 'ND'
-          | 'OH'
-          | 'OK'
-          | 'OR'
-          | 'PA'
-          | 'RI'
-          | 'SC'
-          | 'SD'
-          | 'TN'
-          | 'TX'
-          | 'UT'
-          | 'VT'
-          | 'VA'
-          | 'WA'
-          | 'WV'
-          | 'WI'
-          | 'WY'
-          | 'DC'
-          | 'INTL'
-        )
-      | null;
-    zip?: string | null;
-    country?: 'US' | null;
-  };
-  statesServiced: (
-    | 'AL'
-    | 'AK'
-    | 'AZ'
-    | 'AR'
-    | 'CA'
-    | 'CO'
-    | 'CT'
-    | 'DE'
-    | 'FL'
-    | 'GA'
-    | 'HI'
-    | 'ID'
-    | 'IL'
-    | 'IN'
-    | 'IA'
-    | 'KS'
-    | 'KY'
-    | 'LA'
-    | 'ME'
-    | 'MD'
-    | 'MA'
-    | 'MI'
-    | 'MN'
-    | 'MS'
-    | 'MO'
-    | 'MT'
-    | 'NE'
-    | 'NV'
-    | 'NH'
-    | 'NJ'
-    | 'NM'
-    | 'NY'
-    | 'NC'
-    | 'ND'
-    | 'OH'
-    | 'OK'
-    | 'OR'
-    | 'PA'
-    | 'RI'
-    | 'SC'
-    | 'SD'
-    | 'TN'
-    | 'TX'
-    | 'UT'
-    | 'VT'
-    | 'VA'
-    | 'WA'
-    | 'WV'
-    | 'WI'
-    | 'WY'
-    | 'DC'
-    | 'INTL'
-  )[];
-  courses?: {
-    docs?: (number | Course)[];
-    hasNextPage?: boolean;
-    totalDocs?: number;
-  };
-  /**
-   * Auto-generated from name. Must be unique; lowercase letters, numbers, and hyphens only.
-   */
-  slug: string;
-  /**
-   * This email will be used for email notifications. Defaults to the contact email if not specified.
-   */
-  notificationEmail?: string | null;
-  /**
-   * These are the course types this provider is approved to create.
-   */
-  courseTypes: (
-    | 'rec-1'
-    | 'rec-2'
-    | 'pro-1'
-    | 'pro-2'
-    | 'rescue'
-    | 'awareness-external'
-    | 'intro-to-avalanches-field-course'
-    | 'pro-rescue'
-    | 'pro-avsar'
-  )[];
-  /**
-   * The avalanche education curriculum(s) this provider teaches.
-   */
-  curriculum?: ('aiare' | 'aai' | 'sas' | 'mtc' | 'provider-developed')[] | null;
-  contentHash?: string | null;
-  updatedAt: string;
-  createdAt: string;
-  _status?: ('draft' | 'published') | null;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "courses".
- */
-export interface Course {
-  id: number;
-  title: string;
-  /**
-   * Use this field as a short description of your course that will appear below the auto-populated course name
-   */
-  subtitle?: string | null;
-  /**
-   * Short description/summary for event previews
-   */
-  description?: string | null;
-  startDate: string;
-  startDate_tz:
-    | 'America/New_York'
-    | 'America/Denver'
-    | 'America/Los_Angeles'
-    | 'America/Phoenix'
-    | 'America/Anchorage'
-    | 'Pacific/Honolulu'
-    | 'Asia/Tokyo';
-  /**
-   * Optional end date for multi-day events. Timezone will always be set to the startDate timezone.
-   */
-  endDate?: string | null;
-  endDate_tz:
-    | 'America/New_York'
-    | 'America/Denver'
-    | 'America/Los_Angeles'
-    | 'America/Phoenix'
-    | 'America/Anchorage'
-    | 'Pacific/Honolulu'
-    | 'Asia/Tokyo';
-  location: {
-    placeName: string;
-    address?: string | null;
-    city?: string | null;
-    state:
-      | 'AL'
-      | 'AK'
-      | 'AZ'
-      | 'AR'
-      | 'CA'
-      | 'CO'
-      | 'CT'
-      | 'DE'
-      | 'FL'
-      | 'GA'
-      | 'HI'
-      | 'ID'
-      | 'IL'
-      | 'IN'
-      | 'IA'
-      | 'KS'
-      | 'KY'
-      | 'LA'
-      | 'ME'
-      | 'MD'
-      | 'MA'
-      | 'MI'
-      | 'MN'
-      | 'MS'
-      | 'MO'
-      | 'MT'
-      | 'NE'
-      | 'NV'
-      | 'NH'
-      | 'NJ'
-      | 'NM'
-      | 'NY'
-      | 'NC'
-      | 'ND'
-      | 'OH'
-      | 'OK'
-      | 'OR'
-      | 'PA'
-      | 'RI'
-      | 'SC'
-      | 'SD'
-      | 'TN'
-      | 'TX'
-      | 'UT'
-      | 'VT'
-      | 'VA'
-      | 'WA'
-      | 'WV'
-      | 'WI'
-      | 'WY'
-      | 'DC'
-      | 'INTL';
-    zip?: string | null;
-    country?: 'US' | null;
-  };
-  /**
-   * External registration link or landing page link
-   */
-  courseUrl?: string | null;
-  /**
-   * Registration cutoff. Timezone will always be set to the startDate timezone.
-   */
-  registrationDeadline?: string | null;
-  registrationDeadline_tz:
-    | 'America/New_York'
-    | 'America/Denver'
-    | 'America/Los_Angeles'
-    | 'America/Phoenix'
-    | 'America/Anchorage'
-    | 'Pacific/Honolulu'
-    | 'Asia/Tokyo';
-  /**
-   * Leave blank to auto-generate from provider + title + start date. Duplicates get a numbered suffix.
-   */
-  slug?: string | null;
-  courseType:
-    | 'rec-1'
-    | 'rec-2'
-    | 'pro-1'
-    | 'pro-2'
-    | 'rescue'
-    | 'awareness-external'
-    | 'intro-to-avalanches-field-course'
-    | 'pro-rescue'
-    | 'pro-avsar';
-  modeOfTravel?: ('ski' | 'splitboard' | 'motorized' | 'snowshoe')[] | null;
-  affinityGroups?: ('bipoc' | 'lgbtq' | 'women' | 'youth')[] | null;
-  provider: number | Provider;
   contentHash?: string | null;
   updatedAt: string;
   createdAt: string;
@@ -4273,6 +4362,7 @@ export interface PagesSelect<T extends boolean = true> {
     | {
         blogList?: T | BlogListBlockSelect<T>;
         content?: T | ContentBlockSelect<T>;
+        courses?: T | CoursesBlockSelect<T>;
         documentBlock?: T | DocumentBlockSelect<T>;
         eventList?: T | EventListBlockSelect<T>;
         eventTable?: T | EventTableBlockSelect<T>;
@@ -4315,6 +4405,23 @@ export interface PagesSelect<T extends boolean = true> {
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "CoursesBlock_select".
+ */
+export interface CoursesBlockSelect<T extends boolean = true> {
+  backgroundColor?: T;
+  heading?: T;
+  showFilters?: T;
+  types?: T;
+  states?: T;
+  providers?: T;
+  affinityGroups?: T;
+  modesOfTravel?: T;
+  paramPrefix?: T;
+  id?: T;
+  blockName?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

@@ -1,9 +1,9 @@
 'use client'
 
+import { CoursesFilters, FilterProvider, FilterState } from '@/components/courses/CoursesFilters'
 import { InlineFiltersPanel } from '@/components/filters/InlineFiltersPanel'
 import { useFiltersTotalContext } from '@/contexts/FiltersTotalContext'
 import type { StartDateBounds } from '@/utilities/queries/getStartDateBounds'
-import { CoursesFilters, FilterProvider, FilterState } from './CoursesFilters'
 
 type Props = {
   providers: FilterProvider[]

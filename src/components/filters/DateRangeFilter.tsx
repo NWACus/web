@@ -8,6 +8,7 @@ import { cn } from '@/utilities/ui'
 import { ChevronDown } from 'lucide-react'
 import { Options, parseAsString, useQueryStates } from 'nuqs'
 import { useCallback, useEffect, useState, useSyncExternalStore } from 'react'
+import { useFilterParamKey } from './FilterParamsContext'
 
 type DateRangeFilterProps = {
   startDate: string
@@ -54,6 +55,7 @@ function useDateRange(
   initialStartDate: string,
   initialEndDate: string,
 ) {
+  const paramKey = useFilterParamKey()
   const [{ startDate, endDate }, setDateParams] = useQueryStates(
     {
       startDate: parseAsString.withDefault(''),
@@ -62,6 +64,7 @@ function useDateRange(
     {
       history: 'push',
       shallow: false,
+      urlKeys: { startDate: paramKey('startDate'), endDate: paramKey('endDate') },
     },
   )
 
@@ -142,7 +145,8 @@ const QuickFilterButtons = ({
           onClick={() => onSelect(filter.id)}
           variant={quickFilter === filter.id ? 'default' : 'outline'}
           aria-pressed={quickFilter === filter.id}
-          className="flex-1"
+          // A tap leaves :hover on touch screens, which tinted the selected button lighter
+          className="flex-1 aria-pressed:hover:bg-primary"
         >
           {filter.label}
         </Button>

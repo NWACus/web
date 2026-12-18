@@ -1,8 +1,28 @@
+import { CoursesBlockComponent } from '@/blocks/Courses/Component'
 import { blockSpacing } from '@/components/BackgroundColorWrapper'
-import RichText from '@/components/RichText'
-import type { ContentBlock as ContentBlockProps } from '@/payload-types'
+import RichText, { jsxConverters, type RichTextNodeTypes } from '@/components/RichText'
+import type {
+  ContentBlock as ContentBlockProps,
+  CoursesBlock as CoursesBlockProps,
+} from '@/payload-types'
 import getTextColorFromBgColor from '@/utilities/getTextColorFromBgColor'
 import { cn } from '@/utilities/ui'
+import type { SerializedBlockNode } from '@payloadcms/richtext-lexical'
+import type { JSXConvertersFunction } from '@payloadcms/richtext-lexical/react'
+
+// The Courses block is a server component, so only this server-rendered caller can convert it
+const contentConverters: JSXConvertersFunction<
+  RichTextNodeTypes | SerializedBlockNode<CoursesBlockProps>
+> = (args) => {
+  const converters = jsxConverters(args)
+  return {
+    ...converters,
+    blocks: {
+      ...converters.blocks,
+      courses: ({ node }) => <CoursesBlockComponent {...node.fields} isLayoutBlock={false} />,
+    },
+  }
+}
 
 export const ContentBlockComponent = (props: ContentBlockProps) => {
   const { columns, backgroundColor, layout, verticalAlignment } = props
@@ -66,6 +86,7 @@ export const ContentBlockComponent = (props: ContentBlockProps) => {
                 {richText && (
                   <RichText
                     data={richText}
+                    converters={contentConverters}
                     enableGutter={false}
                     // Blocks render as divs and text as p, so the last block (not Lexical's trailing
                     // empty paragraph) grows to make side-by-side callouts end flush
