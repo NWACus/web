@@ -31,15 +31,18 @@ beforeEach(() => {
 })
 
 describe('/observations/[id]', () => {
-  it('serves a page nested under the Observations nav tab', async () => {
-    const element = await Page({ params: paramsFor('state-of-the-snowpack') })
+  it.each(['state-of-the-snowpack', `report-${OBSERVATION_ID}`, `${OBSERVATION_ID}-report`])(
+    'serves the page %s nested under the Observations nav tab',
+    async (slug) => {
+      const element = await Page({ params: paramsFor(slug) })
 
-    expect(element.type).toBe(NestedPage)
-    expect(await element.props.params).toEqual({
-      center: 'sac',
-      segments: ['observations', 'state-of-the-snowpack'],
-    })
-  })
+      expect(element.type).toBe(NestedPage)
+      expect(await element.props.params).toEqual({
+        center: 'sac',
+        segments: ['observations', slug],
+      })
+    },
+  )
 
   it("uses the nested page's metadata", async () => {
     mockNestedMetadata.mockResolvedValue({ title: 'State of the Snowpack | SAC' })
