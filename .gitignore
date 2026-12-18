@@ -60,3 +60,6 @@ __tests__/e2e/.auth/
 
 # pnpm report:404s output
 /404-reports/
+
+# center-analytics-report working files: center traffic data, kept out of this public repo
+/.context/reports/
