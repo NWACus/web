@@ -154,6 +154,7 @@ const config = {
       },
       fontFamily: {
         sans: ['var(--font-lato)'],
+        'a3-body': ['var(--font-libre-franklin)', 'sans-serif'],
       },
       keyframes: {
         'accordion-down': {
