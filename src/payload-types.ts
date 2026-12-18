@@ -875,7 +875,7 @@ export interface Event {
     | 'America/Anchorage'
     | 'Pacific/Honolulu';
   /**
-   * Optional end date for multi-day events. Timezone will always be set to the startDate timezone.
+   * Optional end date for multi-day events. Uses the Start Date timezone.
    */
   endDate?: string | null;
   endDate_tz:
@@ -982,7 +982,7 @@ export interface Event {
    */
   externalEventUrl?: string | null;
   /**
-   * Registration cutoff. Timezone will always be set to the startDate timezone.
+   * Registration cutoff. Uses the Start Date timezone.
    */
   registrationDeadline?: string | null;
   registrationDeadline_tz?:
@@ -1949,8 +1949,44 @@ export interface Announcement {
    */
   deviceTarget?: ('all' | 'mobile_only' | 'desktop_only') | null;
   startDate?: string | null;
+  startDate_tz?:
+    | (
+        | 'America/New_York'
+        | 'America/Denver'
+        | 'America/Los_Angeles'
+        | 'America/Phoenix'
+        | 'America/Anchorage'
+        | 'Pacific/Honolulu'
+      )
+    | null;
+  /**
+   * Optional end date. Uses the Start Date timezone.
+   */
   endDate?: string | null;
+  endDate_tz?:
+    | (
+        | 'America/New_York'
+        | 'America/Denver'
+        | 'America/Los_Angeles'
+        | 'America/Phoenix'
+        | 'America/Anchorage'
+        | 'Pacific/Honolulu'
+      )
+    | null;
+  /**
+   * Uses the Start Date timezone.
+   */
   publishedAt?: string | null;
+  publishedAt_tz?:
+    | (
+        | 'America/New_York'
+        | 'America/Denver'
+        | 'America/Los_Angeles'
+        | 'America/Phoenix'
+        | 'America/Anchorage'
+        | 'Pacific/Honolulu'
+      )
+    | null;
   contentHash?: string | null;
   updatedAt: string;
   createdAt: string;
@@ -2149,7 +2185,7 @@ export interface Course {
     | 'Pacific/Honolulu'
     | 'Asia/Tokyo';
   /**
-   * Optional end date for multi-day events. Timezone will always be set to the startDate timezone.
+   * Optional end date for multi-day events. Uses the Start Date timezone.
    */
   endDate?: string | null;
   endDate_tz:
@@ -2225,7 +2261,7 @@ export interface Course {
    */
   courseUrl?: string | null;
   /**
-   * Registration cutoff. Timezone will always be set to the startDate timezone.
+   * Registration cutoff. Uses the Start Date timezone.
    */
   registrationDeadline?: string | null;
   registrationDeadline_tz:
@@ -4476,8 +4512,11 @@ export interface AnnouncementsSelect<T extends boolean = true> {
   pageScope?: T;
   deviceTarget?: T;
   startDate?: T;
+  startDate_tz?: T;
   endDate?: T;
+  endDate_tz?: T;
   publishedAt?: T;
+  publishedAt_tz?: T;
   contentHash?: T;
   updatedAt?: T;
   createdAt?: T;

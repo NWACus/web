@@ -4,7 +4,7 @@ import {
 } from '@/fields/startAndEndDateField/components/InitialTimezoneSetter'
 import { US_TIMEZONES } from '@/utilities/timezones'
 import '@testing-library/jest-dom'
-import { act, render, screen } from '@testing-library/react'
+import { act, render } from '@testing-library/react'
 
 const mockUseField = jest.fn()
 const mockUseTenantSelection = jest.fn()
@@ -23,7 +23,12 @@ jest.mock('../../../src/utilities/getBrowserTimezone', () => ({
   getBrowserTimezone: () => mockGetBrowserTimezone(),
 }))
 
-type TimezonePath = 'startDate' | 'startDate_tz' | 'endDate_tz' | 'registrationDeadline_tz'
+type TimezonePath =
+  | 'startDate'
+  | 'startDate_tz'
+  | 'endDate_tz'
+  | 'registrationDeadline_tz'
+  | 'publishedAt_tz'
 
 function stubBrowserTimezone(timeZone: string) {
   mockGetBrowserTimezone.mockReturnValue(timeZone)
@@ -35,6 +40,7 @@ function stubFields(values: Partial<Record<TimezonePath, string>>) {
     startDate_tz: jest.fn(),
     endDate_tz: jest.fn(),
     registrationDeadline_tz: jest.fn(),
+    publishedAt_tz: jest.fn(),
   }
   mockUseField.mockImplementation(({ path }: { path: TimezonePath }) => ({
     value: values[path],
@@ -43,15 +49,21 @@ function stubFields(values: Partial<Record<TimezonePath, string>>) {
   return setters
 }
 
-function renderSetter({ defaultToCenterTimezone = true } = {}) {
+function renderSetter({
+  defaultToCenterTimezone = true,
+  followerTimezonePaths,
+}: { defaultToCenterTimezone?: boolean; followerTimezonePaths?: string[] } = {}) {
   return render(
     <InitialTimezoneSetter
       path="initialTimezoneSetter"
       field={{ name: 'initialTimezoneSetter', admin: {} }}
       defaultToCenterTimezone={defaultToCenterTimezone}
+      followerTimezonePaths={followerTimezonePaths}
     />,
   )
 }
+
+const ANNOUNCEMENT_FOLLOWERS = ['endDate_tz', 'publishedAt_tz']
 
 describe('InitialTimezoneSetter', () => {
   beforeEach(() => {
@@ -76,7 +88,7 @@ describe('InitialTimezoneSetter', () => {
       jest.runAllTimers()
     })
 
-    expect(setters.startDate_tz).toHaveBeenCalledWith(US_TIMEZONES.PACIFIC)
+    expect(setters.startDate_tz).toHaveBeenCalledWith(US_TIMEZONES.PACIFIC, true)
   })
 
   it('ignores the selected center when the collection is not tenant-scoped', () => {
@@ -89,7 +101,7 @@ describe('InitialTimezoneSetter', () => {
       jest.runAllTimers()
     })
 
-    expect(setters.startDate_tz).toHaveBeenCalledWith(US_TIMEZONES.MOUNTAIN)
+    expect(setters.startDate_tz).toHaveBeenCalledWith(US_TIMEZONES.MOUNTAIN, true)
   })
 
   it('falls back to the browser timezone when no tenant is selected', () => {
@@ -101,7 +113,7 @@ describe('InitialTimezoneSetter', () => {
       jest.runAllTimers()
     })
 
-    expect(setters.startDate_tz).toHaveBeenCalledWith(US_TIMEZONES.MOUNTAIN)
+    expect(setters.startDate_tz).toHaveBeenCalledWith(US_TIMEZONES.MOUNTAIN, true)
   })
 
   it('leaves an already-set timezone alone', () => {
@@ -120,70 +132,49 @@ describe('InitialTimezoneSetter', () => {
     expect(setters.startDate_tz).not.toHaveBeenCalled()
   })
 
-  it('tells the editor when the chosen timezone differs from their browser', () => {
-    stubBrowserTimezone(US_TIMEZONES.MOUNTAIN)
-    stubFields({ startDate_tz: US_TIMEZONES.PACIFIC, endDate_tz: US_TIMEZONES.PACIFIC })
+  it('keeps the event end date and registration deadline in the start date timezone', () => {
+    stubBrowserTimezone(US_TIMEZONES.PACIFIC)
+    const setters = stubFields({ startDate_tz: US_TIMEZONES.MOUNTAIN })
 
     renderSetter()
     act(() => {
       jest.runAllTimers()
     })
 
-    expect(screen.getByRole('status')).toHaveTextContent(
-      'Times are in Pacific Time (PT). Your browser is in Mountain Time (MT).',
-    )
+    expect(setters.endDate_tz).toHaveBeenCalledWith(US_TIMEZONES.MOUNTAIN, true)
+    expect(setters.registrationDeadline_tz).toHaveBeenCalledWith(US_TIMEZONES.MOUNTAIN, true)
+    expect(setters.publishedAt_tz).not.toHaveBeenCalled()
   })
 
-  it('renders nothing when the timezones match', () => {
+  it('defaults a new announcement to the selected center timezone', () => {
+    stubBrowserTimezone(US_TIMEZONES.MOUNTAIN)
+    mockUseTenantSelection.mockReturnValue({ selectedTenantSlug: 'nwac' })
+    const setters = stubFields({})
+
+    renderSetter({ followerTimezonePaths: ANNOUNCEMENT_FOLLOWERS })
+    act(() => {
+      jest.runAllTimers()
+    })
+
+    expect(setters.startDate_tz).toHaveBeenCalledWith(US_TIMEZONES.PACIFIC, true)
+  })
+
+  it('keeps announcement end and published dates in the start date timezone', () => {
     stubBrowserTimezone(US_TIMEZONES.PACIFIC)
-    stubFields({ startDate_tz: US_TIMEZONES.PACIFIC, endDate_tz: US_TIMEZONES.PACIFIC })
-
-    const { container } = renderSetter()
-    act(() => {
-      jest.runAllTimers()
-    })
-
-    expect(container).toBeEmptyDOMElement()
-  })
-
-  it('stays quiet when the browser zone is another name for the same offset', () => {
-    stubBrowserTimezone('America/Boise')
-    stubFields({ startDate_tz: US_TIMEZONES.MOUNTAIN, endDate_tz: US_TIMEZONES.MOUNTAIN })
-
-    const { container } = renderSetter()
-    act(() => {
-      jest.runAllTimers()
-    })
-
-    expect(container).toBeEmptyDOMElement()
-  })
-
-  it('warns an Arizona browser about a summer Mountain event but not a winter one', () => {
-    stubBrowserTimezone(US_TIMEZONES.ARIZONA)
-    stubFields({
-      startDate: '2026-07-15T12:00:00.000Z',
+    const setters = stubFields({
       startDate_tz: US_TIMEZONES.MOUNTAIN,
-      endDate_tz: US_TIMEZONES.MOUNTAIN,
+      endDate_tz: US_TIMEZONES.PACIFIC,
     })
 
-    const summer = renderSetter()
+    renderSetter({ followerTimezonePaths: ANNOUNCEMENT_FOLLOWERS })
     act(() => {
       jest.runAllTimers()
     })
-    expect(screen.getByRole('status')).toBeInTheDocument()
-    summer.unmount()
 
-    stubFields({
-      startDate: '2026-01-15T12:00:00.000Z',
-      startDate_tz: US_TIMEZONES.MOUNTAIN,
-      endDate_tz: US_TIMEZONES.MOUNTAIN,
-    })
-
-    const { container } = renderSetter()
-    act(() => {
-      jest.runAllTimers()
-    })
-    expect(container).toBeEmptyDOMElement()
+    expect(setters.endDate_tz).toHaveBeenCalledWith(US_TIMEZONES.MOUNTAIN, true)
+    expect(setters.publishedAt_tz).toHaveBeenCalledWith(US_TIMEZONES.MOUNTAIN, true)
+    expect(setters.registrationDeadline_tz).not.toHaveBeenCalled()
+    expect(mockUseField).not.toHaveBeenCalledWith({ path: 'registrationDeadline_tz' })
   })
 })
 
