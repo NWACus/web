@@ -2,7 +2,7 @@ import { isValidTenantSlug } from './avalancheCenters'
 import { PRODUCTION_TENANTS } from './tenants'
 
 /** The template tenant, never a real center, so it stays off the directory even in PRODUCTION_TENANTS. */
-const TEMPLATE_TENANT_SLUG = 'dvac'
+export const TEMPLATE_TENANT_SLUG = 'dvac'
 
 /**
  * Whether a tenant belongs in the root landing page's center directory. Local dev has no
