@@ -1,4 +1,5 @@
 import { getURL } from '@/utilities/getURL'
+import { isIndexableHost } from '@/utilities/tenancy/isIndexableHost'
 import { getServerSideSitemapIndex } from 'next-sitemap'
 import { headers } from 'next/headers'
 
@@ -10,8 +11,12 @@ export type SitemapField = {
 export async function GET() {
   const headersList = await headers()
   const currentHost = headersList.get('host')
-  const serverURL = getURL(currentHost)
 
+  if (!isIndexableHost(currentHost)) {
+    return getServerSideSitemapIndex([])
+  }
+
+  const serverURL = getURL(currentHost)
   const sitemaps = [`${serverURL}/pages-sitemap.xml`, `${serverURL}/posts-sitemap.xml`]
 
   return getServerSideSitemapIndex(sitemaps)

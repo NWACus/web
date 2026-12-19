@@ -6,6 +6,7 @@ import {
   isValidTenantSlug,
   ValidTenantSlug,
 } from './utilities/tenancy/avalancheCenters'
+import { isIndexableHost, NOINDEX_HEADER_VALUE } from './utilities/tenancy/isIndexableHost'
 import { getProductionCustomDomain, isProductionTenant } from './utilities/tenancy/tenants'
 
 export const config = {
@@ -58,6 +59,17 @@ function setCookieIfNeeded(
   return false
 }
 
+/** Marks non-indexable hosts with `X-Robots-Tag: noindex, nofollow` without touching redirects. */
+function applyIndexabilityHeader(
+  response: NextResponse,
+  requestedHost: string | null,
+): NextResponse {
+  if (!isIndexableHost(requestedHost)) {
+    response.headers.set('X-Robots-Tag', NOINDEX_HEADER_VALUE)
+  }
+  return response
+}
+
 export default function middleware(req: NextRequest) {
   if (isDeadLegacyPath(req.nextUrl.pathname)) {
     return new NextResponse(GONE_BODY, {
@@ -95,11 +107,11 @@ export default function middleware(req: NextRequest) {
           const response = NextResponse.next()
           if (setCookieIfNeeded(response, tenantSlug, existingCookieValue)) {
             logCompletion('custom-domain-admin-cookie-set')
-            return response
+            return applyIndexabilityHeader(response, requestedHost)
           }
 
           logCompletion('custom-domain-admin-passthrough')
-          return
+          return applyIndexabilityHeader(response, requestedHost)
         }
 
         const rewrite = req.nextUrl.clone()
@@ -109,11 +121,11 @@ export default function middleware(req: NextRequest) {
         const response = NextResponse.rewrite(rewrite)
         if (setCookieIfNeeded(response, tenantSlug, existingCookieValue)) {
           logCompletion('custom-domain-rewrite-with-cookie')
-          return response
+          return applyIndexabilityHeader(response, requestedHost)
         }
 
         logCompletion('custom-domain-rewrite')
-        return NextResponse.rewrite(rewrite)
+        return applyIndexabilityHeader(response, requestedHost)
       }
 
       // Custom domain maps to a tenant in avalancheCenters.ts but not a production tenant —
@@ -121,7 +133,7 @@ export default function middleware(req: NextRequest) {
       const rewrite = req.nextUrl.clone()
       rewrite.pathname = `/${tenantSlug}${rewrite.pathname}`
       logCompletion('rewrite-non-production-custom-domain')
-      return NextResponse.rewrite(rewrite)
+      return applyIndexabilityHeader(NextResponse.rewrite(rewrite), requestedHost)
     }
   }
 
@@ -191,11 +203,11 @@ export default function middleware(req: NextRequest) {
           const response = NextResponse.next()
           if (setCookieIfNeeded(response, slug, existingCookieValue)) {
             logCompletion('admin-cookie-set')
-            return response
+            return applyIndexabilityHeader(response, requestedHost)
           }
 
           logCompletion('admin-passthrough')
-          return
+          return applyIndexabilityHeader(response, requestedHost)
         }
 
         const original = req.nextUrl.clone()
@@ -207,20 +219,21 @@ export default function middleware(req: NextRequest) {
         const response = NextResponse.rewrite(rewrite)
         if (setCookieIfNeeded(response, slug, existingCookieValue)) {
           logCompletion('rewrite-with-cookie')
-          return response
+          return applyIndexabilityHeader(response, requestedHost)
         }
 
         logCompletion('rewrite')
-        return NextResponse.rewrite(rewrite)
+        return applyIndexabilityHeader(response, requestedHost)
       }
 
       // Subdomain extracted but not a valid tenant — rewrite so the layout renders a styled 404
       const rewrite = req.nextUrl.clone()
       rewrite.pathname = `/${subdomain}${rewrite.pathname}`
       logCompletion('rewrite-unrecognized-subdomain')
-      return NextResponse.rewrite(rewrite)
+      return applyIndexabilityHeader(NextResponse.rewrite(rewrite), requestedHost)
     }
   }
 
   logCompletion('passthrough')
+  return applyIndexabilityHeader(NextResponse.next(), requestedHost)
 }

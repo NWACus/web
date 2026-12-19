@@ -1,5 +1,5 @@
 import { getURL } from '@/utilities/getURL'
-import type { MetadataRoute } from 'next'
+import { isIndexableHost } from '@/utilities/tenancy/isIndexableHost'
 import { headers } from 'next/headers'
 
 export async function GET(): Promise<Response> {
@@ -7,21 +7,12 @@ export async function GET(): Promise<Response> {
   const currentHost = headersList.get('host')
   const serverURL = getURL(currentHost)
 
-  const robots: MetadataRoute.Robots = {
-    rules: {
-      userAgent: '*',
-      allow: '/',
-      disallow: ['/admin', '/admin/'],
-    },
-    sitemap: `${serverURL}/sitemap.xml`,
+  // Keep `Allow: /` so crawlers can read `X-Robots-Tag: noindex, nofollow` and drop indexed URLs.
+  const lines = ['User-agent: *', 'Allow: /', 'Disallow: /admin', 'Disallow: /admin/']
+  if (isIndexableHost(currentHost)) {
+    lines.push('', `Sitemap: ${serverURL}/sitemap.xml`)
   }
-
-  const rules = Array.isArray(robots.rules) ? robots.rules[0] : robots.rules
-  const robotsTxt = `User-agent: ${rules.userAgent}
-Allow: ${rules.allow}
-Disallow: ${rules.disallow}
-
-Sitemap: ${robots.sitemap}`
+  const robotsTxt = lines.join('\n')
 
   return new Response(robotsTxt, {
     headers: {
