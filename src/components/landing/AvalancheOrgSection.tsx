@@ -1,5 +1,8 @@
 import Image from 'next/image'
 
+import { cn } from '@/utilities/ui'
+
+import { latoDisplay } from './fonts'
 import { LinkList } from './LinkList'
 
 export const AVALANCHE_ORG_URL = 'https://avalanche.org/'
@@ -30,7 +33,10 @@ export function AvalancheOrgSection() {
         </a>
 
         <div>
-          <h2 id="avalanche-org-heading" className="text-3xl font-black leading-tight">
+          <h2
+            id="avalanche-org-heading"
+            className={cn(latoDisplay.className, 'text-3xl font-black leading-tight')}
+          >
             In collaboration with avalanche.org
           </h2>
           <p className="mt-3 text-base leading-relaxed text-slate-600">

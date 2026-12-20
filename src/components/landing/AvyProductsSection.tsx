@@ -3,6 +3,8 @@ import type { ReactNode } from 'react'
 
 import { cn } from '@/utilities/ui'
 
+import { latoDisplay } from './fonts'
+
 const APP_STORE_URL = 'https://apps.apple.com/us/app/avy-avalanche-weather-info/id6444379522'
 const PLAY_STORE_URL = 'https://play.google.com/store/apps/details?id=us.nwac.forecast'
 
@@ -13,7 +15,10 @@ export function AvyProductsSection() {
       <div className="container py-16 md:py-24">
         <h2
           id="avy-products-heading"
-          className="max-w-2xl text-4xl font-black leading-tight md:text-5xl"
+          className={cn(
+            latoDisplay.className,
+            'max-w-2xl text-4xl font-black leading-tight md:text-5xl',
+          )}
         >
           Shared tools for every center
         </h2>
@@ -81,10 +86,22 @@ function ProductCard({ eyebrow, name, accentClassName, lead, children, footer }:
     <article className="relative flex flex-col overflow-hidden rounded-md bg-[#1c3a6b] p-8 md:p-10">
       <span aria-hidden className={cn('absolute inset-x-0 top-0 h-1.5', accentClassName)} />
       <p className="text-sm font-bold uppercase tracking-[0.2em] text-[#93ceff]">{eyebrow}</p>
-      <h3 className="mt-4 text-5xl font-black leading-none tracking-tight md:text-6xl">
+      <h3
+        className={cn(
+          latoDisplay.className,
+          'mt-4 text-5xl font-black leading-none tracking-tight md:text-6xl',
+        )}
+      >
         Avy<span className="text-[#40a9ff]">{name}</span>
       </h3>
-      <p className="mt-6 text-balance text-xl font-light leading-snug md:text-2xl">{lead}</p>
+      <p
+        className={cn(
+          latoDisplay.className,
+          'mt-6 text-balance text-xl font-light leading-snug md:text-2xl',
+        )}
+      >
+        {lead}
+      </p>
       <div className="mt-4 grid gap-4 text-base leading-relaxed text-[#c9d6e8]">{children}</div>
       {footer && <div className="mt-auto pt-8">{footer}</div>}
     </article>
