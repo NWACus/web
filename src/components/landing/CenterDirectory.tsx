@@ -1,7 +1,9 @@
 import { ImageMedia } from '@/components/Media/ImageMedia'
 import { getImageWidthFromMaxHeight } from '@/utilities/getImageWidthFromMaxHeight'
+import { cn } from '@/utilities/ui'
 
 import { DirectoryMap } from './DirectoryMap'
+import { latoDisplay } from './fonts'
 import type { DirectoryCenter } from './types'
 
 /** Logos are sized by height so a wide wordmark and a square badge both read at the same scale. */
@@ -38,10 +40,20 @@ function CenterRow({ center }: { center: DirectoryCenter }) {
             />
           )}
           <span className="min-w-0">
-            <span className="block text-2xl font-black leading-tight xl:text-3xl">
+            <span
+              className={cn(
+                latoDisplay.className,
+                'block text-2xl font-black leading-tight xl:text-3xl',
+              )}
+            >
               {center.name}
             </span>
-            <span className="mt-1 block text-base font-light text-[#1b3a5c] underline-offset-4 group-hover:underline md:text-lg">
+            <span
+              className={cn(
+                latoDisplay.className,
+                'mt-1 block text-base font-light text-[#1b3a5c] underline-offset-4 group-hover:underline md:text-lg',
+              )}
+            >
               {center.domain}
             </span>
           </span>
