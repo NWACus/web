@@ -1,14 +1,22 @@
 import { NACWidget } from '@/components/NACWidget'
 import { NACWidgetsConfigProvider } from '@/providers/NACWidgetsConfigProvider'
 import '@testing-library/jest-dom'
-import { render } from '@testing-library/react'
+import { fireEvent, render, waitFor } from '@testing-library/react'
 import posthog from 'posthog-js'
 
-// The widget script is loaded from a remote CDN; never fetch it in tests.
-jest.mock('next/script', () => ({
-  __esModule: true,
-  default: () => null,
-}))
+const mockPreloadModule = jest.fn()
+const mockPreload = jest.fn()
+const mockPreconnect = jest.fn()
+
+jest.mock('react-dom', () => {
+  const actual = jest.requireActual('react-dom')
+  return {
+    ...actual,
+    preloadModule: (...args: unknown[]) => mockPreloadModule(...args),
+    preload: (...args: unknown[]) => mockPreload(...args),
+    preconnect: (...args: unknown[]) => mockPreconnect(...args),
+  }
+})
 
 // Stand-in for the posthog-js singleton; the test only checks the same object is handed over.
 jest.mock('posthog-js', () => ({
@@ -24,6 +32,12 @@ describe('NACWidget', () => {
   afterEach(() => {
     delete window.mapWidgetData
     delete window.forecastWidgetData
+    delete window.mapWidget
+    document.querySelectorAll('script[type="module"]').forEach((el) => el.remove())
+    document.querySelectorAll('link[rel="stylesheet"]').forEach((el) => el.remove())
+    mockPreloadModule.mockClear()
+    mockPreload.mockClear()
+    mockPreconnect.mockClear()
     // Assigning undefined to process.env stores the string "undefined", so delete instead.
     if (originalPostHogKey === undefined) {
       delete process.env.NEXT_PUBLIC_POSTHOG_KEY
@@ -90,5 +104,87 @@ describe('NACWidget', () => {
 
     expect(window.forecastWidgetData).toMatchObject({ centerId: 'NWAC' })
     expect(window.forecastWidgetData).not.toHaveProperty('posthog')
+  })
+
+  it('emits modulepreload, stylesheet preload, and API preconnect hints', () => {
+    const hintConfig = { ...config, version: 'hint-test' }
+
+    render(
+      <NACWidgetsConfigProvider config={hintConfig}>
+        <NACWidget center="nwac" widget="forecast" />
+      </NACWidgetsConfigProvider>,
+    )
+
+    expect(mockPreloadModule).toHaveBeenCalledWith(
+      'https://widgets.example.com/hint-test/forecasts.js',
+      { as: 'script', crossOrigin: 'anonymous' },
+    )
+    expect(mockPreload).toHaveBeenCalledWith(
+      'https://widgets.example.com/hint-test/forecasts.css',
+      { as: 'style' },
+    )
+    expect(mockPreconnect).toHaveBeenCalledWith('https://api.avalanche.org', {
+      crossOrigin: 'anonymous',
+    })
+  })
+
+  it('appends a stylesheet link even when a preload link for the same CSS already exists', () => {
+    const cssConfig = { ...config, version: 'css-test' }
+    const cssHref = 'https://widgets.example.com/css-test/forecasts.css'
+    const preloadLink = document.createElement('link')
+    preloadLink.rel = 'preload'
+    preloadLink.as = 'style'
+    preloadLink.href = cssHref
+    document.head.appendChild(preloadLink)
+
+    render(
+      <NACWidgetsConfigProvider config={cssConfig}>
+        <NACWidget center="nwac" widget="forecast" />
+      </NACWidgetsConfigProvider>,
+    )
+
+    expect(
+      document.head.querySelectorAll(`link[rel="stylesheet"][href="${cssHref}"]`),
+    ).toHaveLength(1)
+    preloadLink.remove()
+  })
+
+  it('appends a single module script, mounts on load, and deduplicates across remounts', async () => {
+    const mountConfig = { ...config, version: 'mount-test' }
+    const mount = jest.fn()
+    const unmount = jest.fn()
+    window.mapWidget = { _mounted: false, mount, unmount }
+
+    const { unmount: unmountFirst } = render(
+      <NACWidgetsConfigProvider config={mountConfig}>
+        <NACWidget center="nwac" widget="map" mapHeight={500} />
+      </NACWidgetsConfigProvider>,
+    )
+
+    const scripts = document.querySelectorAll(
+      'script[src="https://widgets.example.com/mount-test/danger-map.js"]',
+    )
+    expect(scripts).toHaveLength(1)
+    expect(scripts[0]).toHaveAttribute('type', 'module')
+    expect(scripts[0]).toHaveAttribute('crossorigin', 'anonymous')
+    expect(mount).not.toHaveBeenCalled()
+
+    fireEvent.load(scripts[0])
+    await waitFor(() => expect(mount).toHaveBeenCalledTimes(1))
+
+    // Remounting after load should reuse the cached script state without appending a second tag.
+    unmountFirst()
+    render(
+      <NACWidgetsConfigProvider config={mountConfig}>
+        <NACWidget center="nwac" widget="map" mapHeight={500} />
+      </NACWidgetsConfigProvider>,
+    )
+
+    expect(
+      document.querySelectorAll(
+        'script[src="https://widgets.example.com/mount-test/danger-map.js"]',
+      ),
+    ).toHaveLength(1)
+    await waitFor(() => expect(mount).toHaveBeenCalledTimes(2))
   })
 })

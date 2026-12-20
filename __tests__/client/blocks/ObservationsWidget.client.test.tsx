@@ -24,12 +24,6 @@ jest.mock('next/navigation', () => ({
   useRouter: () => ({ push: jest.fn() }),
 }))
 
-// The widget script is loaded from a remote CDN; never fetch it in tests.
-jest.mock('next/script', () => ({
-  __esModule: true,
-  default: () => null,
-}))
-
 jest.mock('@sentry/nextjs', () => ({ captureMessage: jest.fn() }))
 
 const config = { version: '1.0.0', baseUrl: 'https://widgets.example.com', devMode: false }
@@ -50,6 +44,8 @@ describe('ObservationsWidgetBlockComponent', () => {
     mockTenant = { slug: 'ewyaix' }
     mockPlatforms = { obs: true }
     delete window.obsWidgetData
+    document.querySelectorAll('script[type="module"]').forEach((el) => el.remove())
+    document.querySelectorAll('link[rel="stylesheet"]').forEach((el) => el.remove())
     window.history.replaceState(null, '', '/')
   })
 
