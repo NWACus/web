@@ -14,12 +14,13 @@ jest.mock('../../../src/components/RichText', () => ({
 const MOBILE_WIDTH = 375
 const STORAGE_KEY = 'announcement-banners'
 
-function makeBanner(overrides: Partial<Announcement> = {}): Announcement {
+function makeBanner(overrides: Partial<Omit<Announcement, 'startDate_tz'>> = {}): Announcement {
   return {
     id: 1,
     tenant: 1,
     title: 'Test banner',
     type: 'banner',
+    startDate_tz: 'America/Los_Angeles',
     createdAt: '',
     updatedAt: '',
     ...overrides,

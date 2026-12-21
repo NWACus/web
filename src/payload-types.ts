@@ -1949,16 +1949,13 @@ export interface Announcement {
    */
   deviceTarget?: ('all' | 'mobile_only' | 'desktop_only') | null;
   startDate?: string | null;
-  startDate_tz?:
-    | (
-        | 'America/New_York'
-        | 'America/Denver'
-        | 'America/Los_Angeles'
-        | 'America/Phoenix'
-        | 'America/Anchorage'
-        | 'Pacific/Honolulu'
-      )
-    | null;
+  startDate_tz:
+    | 'America/New_York'
+    | 'America/Denver'
+    | 'America/Los_Angeles'
+    | 'America/Phoenix'
+    | 'America/Anchorage'
+    | 'Pacific/Honolulu';
   /**
    * Optional end date. Uses the Start Date timezone.
    */

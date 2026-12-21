@@ -1272,6 +1272,11 @@ sig = "2cd6bbba3c53a66f"
 
 [[bindings]]
 doc = "docs/decisions/020-center-timezone-is-a-hardcoded-fact.md"
+target = "src/collections/Announcements/index.ts"
+sig = "334f957a42f7600c"
+
+[[bindings]]
+doc = "docs/decisions/020-center-timezone-is-a-hardcoded-fact.md"
 target = "src/fields/startAndEndDateField/components/InitialTimezoneSetter.tsx"
 sig = "8844a90b40375125"
 
@@ -1279,6 +1284,11 @@ sig = "8844a90b40375125"
 doc = "docs/decisions/020-center-timezone-is-a-hardcoded-fact.md"
 target = "src/fields/startAndEndDateField/index.ts"
 sig = "db609e1a40cb8016"
+
+[[bindings]]
+doc = "docs/decisions/020-center-timezone-is-a-hardcoded-fact.md"
+target = "src/migrations/20261221_183559_backfill_announcement_timezones.ts"
+sig = "ece3a0321cb541ed"
 
 [[bindings]]
 doc = "docs/decisions/020-center-timezone-is-a-hardcoded-fact.md"
@@ -2168,7 +2178,7 @@ sig = "f3230eac010baa8c"
 [[bindings]]
 doc = "docs/migration-safety.md"
 target = "src/migrations/index.ts"
-sig = "468785d00368199f"
+sig = "1297f6e03cc0f2d9"
 
 [[bindings]]
 doc = "docs/migration-safety.md"

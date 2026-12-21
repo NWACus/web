@@ -17,7 +17,7 @@ export const getAnnouncementsData = (
   oneWeekAgo.setDate(oneWeekAgo.getDate() - 7)
   const timezone = centerTimezone(tenant.slug)
 
-  const announcements: RequiredDataFromCollectionSlug<'announcements'>[] = [
+  const announcements: Omit<RequiredDataFromCollectionSlug<'announcements'>, 'startDate_tz'>[] = [
     {
       title: 'Backcountry Access Road Closure',
       type: 'banner',

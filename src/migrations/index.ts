@@ -75,6 +75,7 @@ import * as migration_20261028_180035_add_media_folders from './20261028_180035_
 import * as migration_20261029_055256_add_event_location_coordinates from './20261029_055256_add_event_location_coordinates'
 import * as migration_20261208_203333_content_block_layout_options from './20261208_203333_content_block_layout_options'
 import * as migration_20261215_224412_add_announcement_timezones from './20261215_224412_add_announcement_timezones'
+import * as migration_20261221_183559_backfill_announcement_timezones from './20261221_183559_backfill_announcement_timezones'
 
 export const migrations = [
   {
@@ -461,5 +462,10 @@ export const migrations = [
     up: migration_20261215_224412_add_announcement_timezones.up,
     down: migration_20261215_224412_add_announcement_timezones.down,
     name: '20261215_224412_add_announcement_timezones',
+  },
+  {
+    up: migration_20261221_183559_backfill_announcement_timezones.up,
+    down: migration_20261221_183559_backfill_announcement_timezones.down,
+    name: '20261221_183559_backfill_announcement_timezones',
   },
 ]

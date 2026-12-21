@@ -17,6 +17,7 @@ const doc: Announcement = {
   tenant: 2,
   title: 'Road closure',
   type: 'banner',
+  startDate_tz: 'America/Los_Angeles',
   createdAt: '',
   updatedAt: '',
 }

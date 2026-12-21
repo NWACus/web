@@ -145,6 +145,7 @@ export const Announcements: CollectionConfig = {
       type: 'date',
       timezone: {
         supportedTimezones: TIMEZONE_OPTIONS,
+        required: true,
       },
       label: 'Start Date',
       admin: {
