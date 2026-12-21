@@ -1,6 +1,7 @@
 import { TIMEZONE_OPTIONS } from '@/utilities/timezones'
 import { DateField, RowField, ValidateOptions } from 'payload'
 import { date } from 'payload/shared'
+import { followedTimezoneAdmin } from './followedTimezoneAdmin'
 
 interface EventFormData {
   startDate?: string | Date
@@ -30,6 +31,11 @@ export const startAndEndDateField = ({
       },
       required: true,
       admin: {
+        components: {
+          afterInput: [
+            '@/fields/startAndEndDateField/components/BrowserTimezoneNote#BrowserTimezoneNote',
+          ],
+        },
         date: {
           pickerAppearance: 'dayAndTime',
         },
@@ -44,11 +50,11 @@ export const startAndEndDateField = ({
         required: true,
       },
       admin: {
+        ...followedTimezoneAdmin,
         date: {
           pickerAppearance: 'dayAndTime',
         },
-        description:
-          'Optional end date for multi-day events. Timezone will always be set to the startDate timezone.',
+        description: 'Optional end date for multi-day events. Uses the Start Date timezone.',
         width: '50%',
       },
       validate: (

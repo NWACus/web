@@ -58,7 +58,7 @@ sig = "592eed5d59dd9856"
 [[bindings]]
 doc = "CLAUDE.md"
 target = "docs/events-and-courses.md"
-sig = "354076622a98b89a"
+sig = "1e0e23dde8ffedb0"
 
 [[bindings]]
 doc = "CLAUDE.md"
@@ -1108,7 +1108,7 @@ sig = "c995ef0ec2eae6b4"
 [[bindings]]
 doc = "docs/decisions/012-non-rbac-access-patterns.md"
 target = "src/collections/Courses/index.ts"
-sig = "81aef2a075da3de2"
+sig = "7f66f24dcec75c39"
 
 [[bindings]]
 doc = "docs/decisions/012-non-rbac-access-patterns.md"
@@ -1153,7 +1153,7 @@ sig = "87edaf45aa7ca99c"
 [[bindings]]
 doc = "docs/decisions/015-national-course-catalog.md"
 target = "src/collections/Courses/index.ts"
-sig = "81aef2a075da3de2"
+sig = "7f66f24dcec75c39"
 
 [[bindings]]
 doc = "docs/decisions/015-national-course-catalog.md"
@@ -1272,13 +1272,23 @@ sig = "2cd6bbba3c53a66f"
 
 [[bindings]]
 doc = "docs/decisions/020-center-timezone-is-a-hardcoded-fact.md"
+target = "src/collections/Announcements/index.ts"
+sig = "334f957a42f7600c"
+
+[[bindings]]
+doc = "docs/decisions/020-center-timezone-is-a-hardcoded-fact.md"
 target = "src/fields/startAndEndDateField/components/InitialTimezoneSetter.tsx"
-sig = "0caf2dc48b07ffdf"
+sig = "8844a90b40375125"
 
 [[bindings]]
 doc = "docs/decisions/020-center-timezone-is-a-hardcoded-fact.md"
 target = "src/fields/startAndEndDateField/index.ts"
-sig = "ffd3cff1983e1b99"
+sig = "db609e1a40cb8016"
+
+[[bindings]]
+doc = "docs/decisions/020-center-timezone-is-a-hardcoded-fact.md"
+target = "src/migrations/20261221_183559_backfill_announcement_timezones.ts"
+sig = "ece3a0321cb541ed"
 
 [[bindings]]
 doc = "docs/decisions/020-center-timezone-is-a-hardcoded-fact.md"
@@ -1293,7 +1303,7 @@ sig = "586d177b03f8e35e"
 [[bindings]]
 doc = "docs/decisions/020-center-timezone-is-a-hardcoded-fact.md"
 target = "src/utilities/timezones.ts"
-sig = "bcf5b0e73d294432"
+sig = "770dddaf20c2de93"
 
 [[bindings]]
 doc = "docs/decisions/021-weather-station-pages.md"
@@ -1823,7 +1833,7 @@ sig = "86711e2fa1d03421"
 [[bindings]]
 doc = "docs/events-and-courses.md"
 target = "src/collections/Courses/index.ts"
-sig = "81aef2a075da3de2"
+sig = "7f66f24dcec75c39"
 
 [[bindings]]
 doc = "docs/events-and-courses.md"
@@ -1843,7 +1853,7 @@ sig = "973dad9208d1309f"
 [[bindings]]
 doc = "docs/events-and-courses.md"
 target = "src/collections/Events/index.ts"
-sig = "dda71b89808862b1"
+sig = "d3c84411f7a2f18a"
 
 [[bindings]]
 doc = "docs/events-and-courses.md"
@@ -2027,6 +2037,16 @@ sig = "436742d712e5c5af"
 
 [[bindings]]
 doc = "docs/events-and-courses.md"
+target = "src/fields/startAndEndDateField/components/BrowserTimezoneNote.tsx"
+sig = "933a3e3604d3adc0"
+
+[[bindings]]
+doc = "docs/events-and-courses.md"
+target = "src/fields/startAndEndDateField/followedTimezoneAdmin.ts"
+sig = "76822f8164fda85c"
+
+[[bindings]]
+doc = "docs/events-and-courses.md"
 target = "src/scripts/geo-near-poc.ts"
 sig = "96f0fb89190cc3df"
 
@@ -2158,7 +2178,7 @@ sig = "f3230eac010baa8c"
 [[bindings]]
 doc = "docs/migration-safety.md"
 target = "src/migrations/index.ts"
-sig = "b0b28a34e3484a5e"
+sig = "1297f6e03cc0f2d9"
 
 [[bindings]]
 doc = "docs/migration-safety.md"

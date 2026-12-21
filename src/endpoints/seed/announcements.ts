@@ -1,4 +1,5 @@
 import type { Tenant } from '@/payload-types'
+import { centerTimezone } from '@/utilities/tenancy/avalancheCenters'
 import type { RequiredDataFromCollectionSlug } from 'payload'
 import { blockNode, paragraphNode, richTextRoot } from './utilities'
 
@@ -14,8 +15,9 @@ export const getAnnouncementsData = (
   twoMonthsAgo.setMonth(twoMonthsAgo.getMonth() - 2)
   const oneWeekAgo = new Date(now)
   oneWeekAgo.setDate(oneWeekAgo.getDate() - 7)
+  const timezone = centerTimezone(tenant.slug)
 
-  return [
+  const announcements: Omit<RequiredDataFromCollectionSlug<'announcements'>, 'startDate_tz'>[] = [
     {
       title: 'Backcountry Access Road Closure',
       type: 'banner',
@@ -130,4 +132,11 @@ export const getAnnouncementsData = (
       _status: 'published',
     },
   ]
+
+  return announcements.map((announcement) => ({
+    ...announcement,
+    startDate_tz: timezone,
+    endDate_tz: timezone,
+    publishedAt_tz: timezone,
+  }))
 }

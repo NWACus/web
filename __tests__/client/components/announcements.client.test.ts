@@ -7,12 +7,15 @@ import { isExpired } from '@/components/Announcements/isExpired'
 import { scrollAnnouncementsIntoView } from '@/components/Announcements/scrollAnnouncementsIntoView'
 import type { Announcement } from '@/payload-types'
 
-function makeAnnouncement(overrides: Partial<Announcement> = {}): Announcement {
+function makeAnnouncement(
+  overrides: Partial<Omit<Announcement, 'startDate_tz'>> = {},
+): Announcement {
   return {
     id: 1,
     tenant: 1,
     title: 'Test',
     type: 'popup',
+    startDate_tz: 'America/Los_Angeles',
     createdAt: '',
     updatedAt: '',
     ...overrides,

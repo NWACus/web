@@ -353,3 +353,22 @@
     color: var(--theme-text);
   }
 }
+
+// See followedTimezoneAdmin: the zone follows the start date, so show it as text instead of a picker
+.followed-timezone-field .timezone-picker-wrapper:not(.followed-timezone) {
+  display: none;
+}
+
+// Line the followed zone up with the start date's picker, whose value sits inside react-select padding
+.followed-timezone {
+  min-height: 24px;
+
+  > span:nth-child(2) {
+    margin-left: calc(var(--base) / 4 + 2px);
+  }
+}
+
+.followed-timezone__link {
+  display: flex;
+  color: var(--theme-elevation-400);
+}

@@ -5,10 +5,12 @@ import { InlineMediaBlock } from '@/blocks/InlineMedia/config'
 import { MediaBlock } from '@/blocks/Media/config'
 import { SponsorsBlock } from '@/blocks/Sponsors/config'
 import { contentHashField } from '@/fields/contentHashField'
+import { followedTimezoneAdmin } from '@/fields/startAndEndDateField/followedTimezoneAdmin'
 import { tenantField } from '@/fields/tenantField'
 import { titleField } from '@/fields/title'
 import { populatePublishedAt } from '@/hooks/populatePublishedAt'
 import { Announcement } from '@/payload-types'
+import { TIMEZONE_OPTIONS } from '@/utilities/timezones'
 import {
   BlocksFeature,
   HorizontalRuleFeature,
@@ -141,8 +143,17 @@ export const Announcements: CollectionConfig = {
     {
       name: 'startDate',
       type: 'date',
+      timezone: {
+        supportedTimezones: TIMEZONE_OPTIONS,
+        required: true,
+      },
       label: 'Start Date',
       admin: {
+        components: {
+          afterInput: [
+            '@/fields/startAndEndDateField/components/BrowserTimezoneNote#BrowserTimezoneNote',
+          ],
+        },
         date: {
           pickerAppearance: 'dayAndTime',
         },
@@ -153,21 +164,47 @@ export const Announcements: CollectionConfig = {
     {
       name: 'endDate',
       type: 'date',
+      timezone: {
+        supportedTimezones: TIMEZONE_OPTIONS,
+      },
       label: 'End Date',
       admin: {
+        ...followedTimezoneAdmin,
         date: {
           pickerAppearance: 'dayAndTime',
         },
+        description: 'Optional end date. Uses the Start Date timezone.',
         position: 'sidebar',
+      },
+    },
+    {
+      type: 'ui',
+      name: 'initialTimezoneSetter',
+      admin: {
+        position: 'sidebar',
+        components: {
+          Field: {
+            path: '@/fields/startAndEndDateField/components/InitialTimezoneSetter#InitialTimezoneSetter',
+            clientProps: {
+              defaultToCenterTimezone: true,
+              followerTimezonePaths: ['endDate_tz', 'publishedAt_tz'],
+            },
+          },
+        },
       },
     },
     {
       name: 'publishedAt',
       type: 'date',
+      timezone: {
+        supportedTimezones: TIMEZONE_OPTIONS,
+      },
       admin: {
+        ...followedTimezoneAdmin,
         date: {
           pickerAppearance: 'dayAndTime',
         },
+        description: 'Uses the Start Date timezone.',
         position: 'sidebar',
       },
     },
