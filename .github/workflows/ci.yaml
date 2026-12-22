@@ -59,19 +59,19 @@ jobs:
       - name: 📦 Opt out of image optimization
         run: "sed -i 's/unoptimized: false/unoptimized: true/' next.config.ts"
         shell: bash
+      - name: 🔑 Generate a throwaway Payload secret
+        run: echo "PAYLOAD_SECRET=$(openssl rand -hex 32)" >> "$GITHUB_ENV"
       - name: 🧹 Run seed
         run: pnpm seed:standalone
         shell: bash
         env:
           DATABASE_URI: 'file:./dev.db'
-          PAYLOAD_SECRET: ${{ secrets.PAYLOAD_SECRET }}
           ALLOW_SIMPLE_PASSWORDS: 'true'
       - name: 🧹 Run build
         run: pnpm build
         shell: bash
         env:
           DATABASE_URI: 'file:./dev.db'
-          PAYLOAD_SECRET: ${{ secrets.PAYLOAD_SECRET }}
 
   prettier:
     name: prettier
@@ -317,6 +317,8 @@ jobs:
       - name: 📦 Install dependencies
         run: pnpm ii
         shell: bash
+      - name: 🔑 Generate a throwaway Payload secret
+        run: echo "PAYLOAD_SECRET=$(openssl rand -hex 32)" >> "$GITHUB_ENV"
       - name: Check if a migration is needed
         run: |
           set -o errexit
@@ -334,7 +336,6 @@ jobs:
           fi
         env:
           DATABASE_URI: 'file:./dev.db'
-          PAYLOAD_SECRET: ${{ secrets.PAYLOAD_SECRET }}
 
   migration-safety:
     name: migration-safety
