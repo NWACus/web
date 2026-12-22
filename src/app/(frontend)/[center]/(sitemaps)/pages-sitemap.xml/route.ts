@@ -5,6 +5,7 @@ import {
 } from '@/components/Header/utils'
 import { getURL } from '@/utilities/getURL'
 import { publishedFilter } from '@/utilities/publishedFilter'
+import { isIndexableHost } from '@/utilities/tenancy/isIndexableHost'
 import config from '@payload-config'
 import { getServerSideSitemap } from 'next-sitemap'
 import { unstable_cache } from 'next/cache'
@@ -94,9 +95,14 @@ const getPagesSitemap = (center: string) =>
   )
 
 export async function GET(_request: Request, { params }: { params: Promise<{ center: string }> }) {
-  const { center } = await params
   const headersList = await headers()
   const currentHost = headersList.get('host')
+
+  if (!isIndexableHost(currentHost)) {
+    return getServerSideSitemap([])
+  }
+
+  const { center } = await params
   const serverURL = getURL(currentHost)
 
   const sitemap = await getPagesSitemap(center)({ center, serverURL })

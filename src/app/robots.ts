@@ -1,8 +1,12 @@
 import { getURL } from '@/utilities/getURL'
+import { isIndexableHost } from '@/utilities/tenancy/isIndexableHost'
 import type { MetadataRoute } from 'next'
+import { headers } from 'next/headers'
 
-export default function robots(): MetadataRoute.Robots {
-  const SITE_URL = getURL()
+export default async function robots(): Promise<MetadataRoute.Robots> {
+  const headersList = await headers()
+  const currentHost = headersList.get('host')
+  const SITE_URL = getURL(currentHost)
 
   return {
     rules: [
@@ -28,6 +32,6 @@ export default function robots(): MetadataRoute.Robots {
         disallow: ['/*.pdf', '/*.jpg', '/*.jpeg', '/*.png', '/*.gif', '/*.svg', '/*.webp'],
       },
     ],
-    sitemap: `${SITE_URL}/sitemap.xml`,
+    ...(isIndexableHost(currentHost) ? { sitemap: `${SITE_URL}/sitemap.xml` } : {}),
   }
 }

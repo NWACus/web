@@ -241,20 +241,25 @@ test.describe('Tenant routing', () => {
 
   const TENANTS: TenantSlug[] = ['nwac', 'sac']
   for (const tenant of TENANTS) {
-    test(`robots.txt and sitemap.xml are served for ${tenant}`, async ({ page }) => {
+    test(`robots.txt and sitemap.xml are served non-indexably for ${tenant} subdomain`, async ({
+      page,
+    }) => {
       const origin = tenantBaseUrl(tenant)
 
       const robots = await page.goto(`${origin}/robots.txt`)
       expect(robots?.status()).toBe(200)
+      expect(robots?.headers()['x-robots-tag']).toBe('noindex, nofollow')
       const robotsText = (await robots?.text()) ?? ''
+      expect(robotsText).toContain('Allow: /')
       expect(robotsText).toContain('Disallow: /admin')
-      expect(robotsText).toContain(`Sitemap: ${origin}/sitemap.xml`)
+      expect(robotsText).not.toContain('Sitemap:')
 
       const sitemap = await page.goto(`${origin}/sitemap.xml`)
       expect(sitemap?.status()).toBe(200)
+      expect(sitemap?.headers()['x-robots-tag']).toBe('noindex, nofollow')
       const sitemapText = (await sitemap?.text()) ?? ''
-      expect(sitemapText).toContain(`${origin}/pages-sitemap.xml`)
-      expect(sitemapText).toContain(`${origin}/posts-sitemap.xml`)
+      expect(sitemapText).not.toContain('pages-sitemap.xml')
+      expect(sitemapText).not.toContain('posts-sitemap.xml')
     })
   }
 

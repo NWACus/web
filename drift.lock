@@ -73,7 +73,7 @@ sig = "047c7529199a3343"
 [[bindings]]
 doc = "CLAUDE.md"
 target = "docs/onboarding.md"
-sig = "d9ee416f159571ab"
+sig = "376156b5743d459e"
 
 [[bindings]]
 doc = "CLAUDE.md"
@@ -1688,7 +1688,7 @@ sig = "1109f2020067761a"
 [[bindings]]
 doc = "docs/error-tracking.md"
 target = "next.config.ts"
-sig = "8b1d5aafca5bcb3c"
+sig = "35acee0a23598cdf"
 
 [[bindings]]
 doc = "docs/error-tracking.md"
@@ -2233,7 +2233,7 @@ sig = "006ace2d385d431e"
 [[bindings]]
 doc = "docs/onboarding.md"
 target = "next.config.ts"
-sig = "8b1d5aafca5bcb3c"
+sig = "35acee0a23598cdf"
 
 [[bindings]]
 doc = "docs/onboarding.md"
@@ -2318,7 +2318,7 @@ sig = "76d25f34cc58b62c"
 [[bindings]]
 doc = "docs/revalidation.md"
 target = "src/app/(frontend)/[center]/(sitemaps)/pages-sitemap.xml/route.ts"
-sig = "57977783926aa724"
+sig = "c63a14bdd12a8218"
 
 [[bindings]]
 doc = "docs/revalidation.md"
