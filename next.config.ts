@@ -4,6 +4,7 @@ import type { NextConfig } from 'next'
 
 import redirects from './redirects.js'
 import { centerRemotePatterns } from './src/utilities/tenancy/centerRemotePatterns'
+import { noindexHeaders } from './src/utilities/tenancy/isIndexableHost'
 
 const PROTOCOL: 'http' | 'https' =
   process.env.NODE_ENV === 'production' &&
@@ -34,6 +35,7 @@ const nextConfig: NextConfig = {
     ],
   },
   reactStrictMode: true,
+  headers: async () => noindexHeaders(),
   redirects,
   async rewrites() {
     return [

@@ -1,15 +1,27 @@
 import {
   isIndexableHost,
-  isIndexableTenant,
   NOINDEX_HEADER_VALUE,
+  noindexHeaders,
+  type NoindexHeaderRule,
 } from '@/utilities/tenancy/isIndexableHost'
-import { NextRequest } from 'next/server'
+
+function shouldTagHost(rules: NoindexHeaderRule[], host: string): boolean {
+  // Mirrors Next.js matchHas() in prepare-destination.ts: strip port, lowercase, full-string regex.
+  const hostname = host.split(':', 1)[0].toLowerCase()
+  return rules.some((rule) => {
+    const missing = rule.missing ?? []
+    const skipped = missing.some(
+      (item) => item.type === 'host' && new RegExp(`^${item.value}$`).test(hostname),
+    )
+    return !skipped
+  })
+}
 
 describe('isIndexableHost', () => {
   const baseOptions = {
     productionTenants: ['nwac', 'sac', 'dvac', 'nysac'] as const,
     rootDomain: 'avy-fx.org',
-    allowRootDomain: true,
+    isProductionEnv: true,
   }
 
   it.each(['nwac.us', 'www.nwac.us', 'NWAC.US:443', 'www.sierraavalanchecenter.org'])(
@@ -18,6 +30,12 @@ describe('isIndexableHost', () => {
       expect(isIndexableHost(host, baseOptions)).toBe(true)
     },
   )
+
+  it('rejects all hosts when isProductionEnv is false, even production custom domains and root', () => {
+    for (const host of ['nwac.us', 'www.nwac.us', 'avy-fx.org', 'www.avy-fx.org']) {
+      expect(isIndexableHost(host, { ...baseOptions, isProductionEnv: false })).toBe(false)
+    }
+  })
 
   it('rejects a custom domain when its tenant is not in productionTenants', () => {
     expect(isIndexableHost('nwac.us', { ...baseOptions, productionTenants: ['sac'] })).toBe(false)
@@ -44,22 +62,22 @@ describe('isIndexableHost', () => {
     expect(isIndexableHost('avy-fx-demo.org', baseOptions)).toBe(false)
   })
 
-  it('allows the bare root domain only when allowRootDomain is true', () => {
-    expect(isIndexableHost('avy-fx.org', { ...baseOptions, allowRootDomain: true })).toBe(true)
-    expect(isIndexableHost('www.avy-fx.org', { ...baseOptions, allowRootDomain: true })).toBe(true)
-    expect(isIndexableHost('avy-fx.org', { ...baseOptions, allowRootDomain: false })).toBe(false)
+  it('allows the bare or www root domain only when isProductionEnv is true', () => {
+    expect(isIndexableHost('avy-fx.org', { ...baseOptions, isProductionEnv: true })).toBe(true)
+    expect(isIndexableHost('www.avy-fx.org', { ...baseOptions, isProductionEnv: true })).toBe(true)
+    expect(isIndexableHost('avy-fx.org', { ...baseOptions, isProductionEnv: false })).toBe(false)
     expect(
       isIndexableHost('dev.avy-fx.org', {
         ...baseOptions,
         rootDomain: 'dev.avy-fx.org',
-        allowRootDomain: false,
+        isProductionEnv: false,
       }),
     ).toBe(false)
     expect(
       isIndexableHost('localhost:3000', {
         ...baseOptions,
         rootDomain: 'localhost:3000',
-        allowRootDomain: false,
+        isProductionEnv: false,
       }),
     ).toBe(false)
   })
@@ -76,74 +94,91 @@ describe('isIndexableHost', () => {
   })
 })
 
-describe('isIndexableTenant', () => {
-  it('returns true only for real tenants listed in productionTenants', () => {
-    expect(isIndexableTenant('nwac', ['nwac', 'dvac'])).toBe(true)
-    expect(isIndexableTenant('sac', ['nwac', 'dvac'])).toBe(false)
-    expect(isIndexableTenant('dvac', ['nwac', 'dvac'])).toBe(false)
-    expect(isIndexableTenant('not-a-center', ['nwac'])).toBe(false)
-  })
-})
-
-describe('middleware X-Robots-Tag header', () => {
-  const originalEnv = { ...process.env }
-
-  afterEach(() => {
-    process.env = { ...originalEnv }
-    jest.resetModules()
-  })
-
-  async function loadMiddleware(env: Record<string, string>) {
-    process.env = { ...originalEnv, ...env }
-    jest.resetModules()
-    const mod = await import('@/middleware')
-    return mod.default
+describe('noindexHeaders', () => {
+  const baseOptions = {
+    productionTenants: ['nwac', 'sac', 'dvac', 'nysac', 'soaix'] as const,
+    rootDomain: 'avy-fx.org',
+    isProductionEnv: true,
   }
 
-  function requestFor(url: string) {
-    return new NextRequest(url, { headers: { host: new URL(url).host } })
-  }
+  it('emits a single /:path* X-Robots-Tag rule skipping only live custom domains, live subdomains, and prod root', () => {
+    const rules = noindexHeaders(baseOptions)
+    expect(rules).toHaveLength(1)
+    expect(rules[0].source).toBe('/:path*')
+    expect(rules[0].headers).toEqual([{ key: 'X-Robots-Tag', value: NOINDEX_HEADER_VALUE }])
 
-  it('sets no X-Robots-Tag on production custom domains and production root, and noindexes everything else', async () => {
-    const middleware = await loadMiddleware({
-      PRODUCTION_TENANTS: 'nwac,dvac',
-      NEXT_PUBLIC_ROOT_DOMAIN: 'avy-fx.org',
-      VERCEL_ENV: 'production',
-      NODE_ENV: 'production',
-    })
-
-    for (const url of ['https://nwac.us/', 'https://nwac.us/robots.txt', 'https://avy-fx.org/']) {
-      const response = middleware(requestFor(url))
-      expect(response?.headers.get('X-Robots-Tag')).toBeNull()
-    }
-
-    for (const url of [
-      'https://sac.avy-fx.org/',
-      'https://sac.avy-fx.org/robots.txt',
-      'https://sac.avy-fx.org/sitemap.xml',
-      'https://www.avy-fx-demo.org/',
-      'https://web-abc.vercel.app/',
-      'https://unknown.example.com/',
+    // Untagged (skipped) hosts
+    for (const host of [
+      'nwac.us',
+      'www.nwac.us',
+      'NWAC.US:443',
+      'sierraavalanchecenter.org',
+      'www.sierraavalanchecenter.org',
+      'nwac.avy-fx.org',
+      'sac.avy-fx.org',
+      'avy-fx.org',
+      'www.avy-fx.org',
     ]) {
-      const response = middleware(requestFor(url))
-      expect(response?.headers.get('X-Robots-Tag')).toBe(NOINDEX_HEADER_VALUE)
+      expect({ host, tagged: shouldTagHost(rules, host) }).toEqual({ host, tagged: false })
     }
 
-    const redirect = middleware(requestFor('https://nwac.avy-fx.org/'))
-    expect(redirect?.status).toBe(308)
-    expect(redirect?.headers.get('location')).toBe('https://nwac.us/')
-    expect(redirect?.headers.get('X-Robots-Tag')).toBeNull()
+    // Tagged hosts
+    for (const host of [
+      'bac.avy-fx.org',
+      'ewyaix.avy-fx.org',
+      'dvac.avy-fx.org',
+      'www.avy-fx-demo.org',
+      'avy-fx-demo.org',
+      'nysac.avy-fx.org',
+      'soaix.avy-fx.org',
+      'dev.avy-fx.org',
+      'nwac.dev.avy-fx.org',
+      'avy-preview.vercel.app',
+      'localhost:3000',
+      'nwacXus',
+      'evilnwac.us',
+      'nwac.us.evil.com',
+      'sub.nwac.avy-fx.org',
+    ]) {
+      expect({ host, tagged: shouldTagHost(rules, host) }).toEqual({ host, tagged: true })
+    }
   })
 
-  it('noindexes the bare root domain outside production', async () => {
-    const middleware = await loadMiddleware({
-      PRODUCTION_TENANTS: '',
-      NEXT_PUBLIC_ROOT_DOMAIN: 'dev.avy-fx.org',
-      VERCEL_ENV: 'preview',
-      NODE_ENV: 'production',
-    })
+  it('tags every host when isProductionEnv is false (no missing clause)', () => {
+    const rules = noindexHeaders({ ...baseOptions, isProductionEnv: false })
+    expect(rules).toEqual([
+      {
+        source: '/:path*',
+        headers: [{ key: 'X-Robots-Tag', value: NOINDEX_HEADER_VALUE }],
+      },
+    ])
 
-    const response = middleware(requestFor('https://dev.avy-fx.org/'))
-    expect(response?.headers.get('X-Robots-Tag')).toBe(NOINDEX_HEADER_VALUE)
+    for (const host of ['nwac.us', 'www.nwac.us', 'avy-fx.org', 'bac.avy-fx.org']) {
+      expect(shouldTagHost(rules, host)).toBe(true)
+    }
+  })
+
+  it('deduplicates shared custom domains (e.g. hac and vac sharing alaskasnow.org)', () => {
+    const rules = noindexHeaders({
+      productionTenants: ['hac', 'vac'],
+      rootDomain: 'avy-fx.org',
+      isProductionEnv: true,
+    })
+    const pattern = rules[0].missing?.[0]?.value ?? ''
+    const matches = pattern.match(/alaskasnow\\\.org/g) ?? []
+    expect(matches).toHaveLength(1)
+    expect(shouldTagHost(rules, 'alaskasnow.org')).toBe(false)
+    expect(shouldTagHost(rules, 'hac.avy-fx.org')).toBe(false)
+    expect(shouldTagHost(rules, 'vac.avy-fx.org')).toBe(false)
+  })
+
+  it('tags everything when productionTenants and rootDomain are both empty', () => {
+    const rules = noindexHeaders({
+      productionTenants: [],
+      rootDomain: '',
+      isProductionEnv: true,
+    })
+    expect(rules[0].missing).toBeUndefined()
+    expect(shouldTagHost(rules, 'nwac.us')).toBe(true)
   })
 })

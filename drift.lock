@@ -73,7 +73,7 @@ sig = "047c7529199a3343"
 [[bindings]]
 doc = "CLAUDE.md"
 target = "docs/onboarding.md"
-sig = "d1c2bb6e362dd951"
+sig = "376156b5743d459e"
 
 [[bindings]]
 doc = "CLAUDE.md"
@@ -1013,7 +1013,7 @@ sig = "eef97067a5b42a38"
 [[bindings]]
 doc = "docs/decisions/007-dynamic-tenants-middleware.md"
 target = "src/middleware.ts"
-sig = "e69d5a16302cade5"
+sig = "7cd9c3eccca48654"
 
 [[bindings]]
 doc = "docs/decisions/007-dynamic-tenants-middleware.md"
@@ -1023,7 +1023,7 @@ sig = "76d25f34cc58b62c"
 [[bindings]]
 doc = "docs/decisions/008-edge-config-tenant-lookup.md"
 target = "src/middleware.ts"
-sig = "e69d5a16302cade5"
+sig = "7cd9c3eccca48654"
 
 [[bindings]]
 doc = "docs/decisions/008-edge-config-tenant-lookup.md"
@@ -1128,7 +1128,7 @@ sig = "0ce7dd3d375aa0fe"
 [[bindings]]
 doc = "docs/decisions/013-hardcoded-tenant-lookup.md"
 target = "src/middleware.ts"
-sig = "e69d5a16302cade5"
+sig = "7cd9c3eccca48654"
 
 [[bindings]]
 doc = "docs/decisions/013-hardcoded-tenant-lookup.md"
@@ -1648,7 +1648,7 @@ sig = "242c9e44d6c728a3"
 [[bindings]]
 doc = "docs/decisions/025-admin-served-only-from-the-apex.md"
 target = "src/middleware.ts"
-sig = "e69d5a16302cade5"
+sig = "7cd9c3eccca48654"
 
 [[bindings]]
 doc = "docs/decisions/026-tenant-scoped-media-folders.md"
@@ -1688,7 +1688,7 @@ sig = "1109f2020067761a"
 [[bindings]]
 doc = "docs/error-tracking.md"
 target = "next.config.ts"
-sig = "8b1d5aafca5bcb3c"
+sig = "35acee0a23598cdf"
 
 [[bindings]]
 doc = "docs/error-tracking.md"
@@ -2203,7 +2203,7 @@ sig = "f4246a987c09c246"
 [[bindings]]
 doc = "docs/not-found-report.md"
 target = "src/middleware.ts"
-sig = "e69d5a16302cade5"
+sig = "7cd9c3eccca48654"
 
 [[bindings]]
 doc = "docs/not-found-report.md"
@@ -2233,12 +2233,12 @@ sig = "006ace2d385d431e"
 [[bindings]]
 doc = "docs/onboarding.md"
 target = "next.config.ts"
-sig = "8b1d5aafca5bcb3c"
+sig = "35acee0a23598cdf"
 
 [[bindings]]
 doc = "docs/onboarding.md"
 target = "src/app/(frontend)/[center]/layout.tsx"
-sig = "ca3c027f4b32b356"
+sig = "79d2edbc133b14b9"
 
 [[bindings]]
 doc = "docs/onboarding.md"
@@ -2312,11 +2312,6 @@ sig = "ac427a292e672db3"
 
 [[bindings]]
 doc = "docs/onboarding.md"
-target = "src/utilities/tenancy/isIndexableHost.ts"
-sig = "635e93fab706ec66"
-
-[[bindings]]
-doc = "docs/onboarding.md"
 target = "src/utilities/tenancy/tenants.ts"
 sig = "76d25f34cc58b62c"
 
@@ -2348,7 +2343,7 @@ sig = "f271d28ac2835a55"
 [[bindings]]
 doc = "docs/revalidation.md"
 target = "src/app/(frontend)/[center]/layout.tsx"
-sig = "ca3c027f4b32b356"
+sig = "79d2edbc133b14b9"
 
 [[bindings]]
 doc = "docs/revalidation.md"
@@ -2668,4 +2663,4 @@ sig = "40a037dd5715124c"
 [[bindings]]
 doc = "docs/troubleshooting.md"
 target = "src/middleware.ts"
-sig = "e69d5a16302cade5"
+sig = "7cd9c3eccca48654"

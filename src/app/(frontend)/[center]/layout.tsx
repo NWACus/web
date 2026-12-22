@@ -18,7 +18,6 @@ import { getMediaURL, getURL } from '@/utilities/getURL'
 import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
 import { isValidTenantSlug } from '@/utilities/tenancy/avalancheCenters'
 import { getHostnameFromTenant } from '@/utilities/tenancy/getHostnameFromTenant'
-import { isIndexableTenant } from '@/utilities/tenancy/isIndexableHost'
 import { cn } from '@/utilities/ui'
 import configPromise from '@payload-config'
 import { notFound } from 'next/navigation'
@@ -127,7 +126,6 @@ export async function generateMetadata({ params }: Args): Promise<Metadata> {
     alternates: {
       canonical: serverURL,
     },
-    ...(isIndexableTenant(center) ? {} : { robots: { index: false, follow: false } }),
     ...(iconImgSrc
       ? {
           icons: iconImgSrc,
