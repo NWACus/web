@@ -63,6 +63,7 @@ export const loadersByWidget: Record<
 
 const widgetPostHogClient = createWidgetPostHogClient(posthog)
 const NAC_API_ORIGIN = 'https://api.avalanche.org'
+const NAC_STAGING_API_ORIGIN = 'https://staging-api.avalanche.org'
 const loadedModuleScripts = new Set<string>()
 const inflightModuleScripts = new Map<string, Promise<void>>()
 
@@ -155,7 +156,7 @@ export function NACWidget({
   // instead of next/script's incompatible classic rel="preload" as="script".
   preloadModule(scriptSrc, { as: 'script', crossOrigin: 'anonymous' })
   preload(cssHref, { as: 'style' })
-  preconnect(NAC_API_ORIGIN, { crossOrigin: 'anonymous' })
+  preconnect(devMode ? NAC_STAGING_API_ORIGIN : NAC_API_ORIGIN, { crossOrigin: 'anonymous' })
 
   useEffect(
     function loadWidgetCss() {
@@ -188,7 +189,8 @@ export function NACWidget({
     window[widgetDataKey] = widgetData
   })
 
-  const [widgetScriptReady, setWidgetScriptReady] = useState(false)
+  const [loadedScriptSrc, setLoadedScriptSrc] = useState<string | null>(null)
+  const widgetScriptReady = loadedScriptSrc === scriptSrc
 
   useEffect(
     function loadWidgetScript() {
@@ -196,7 +198,7 @@ export function NACWidget({
       loadModuleScript(scriptSrc)
         .then(() => {
           if (!cancelled) {
-            setWidgetScriptReady(true)
+            setLoadedScriptSrc(scriptSrc)
           }
         })
         .catch((err) => {

@@ -33,6 +33,7 @@ describe('NACWidget', () => {
     delete window.mapWidgetData
     delete window.forecastWidgetData
     delete window.mapWidget
+    delete window.forecastWidget
     document.querySelectorAll('script[type="module"]').forEach((el) => el.remove())
     document.querySelectorAll('link[rel="stylesheet"]').forEach((el) => el.remove())
     mockPreloadModule.mockClear()
@@ -186,5 +187,57 @@ describe('NACWidget', () => {
       ),
     ).toHaveLength(1)
     await waitFor(() => expect(mount).toHaveBeenCalledTimes(2))
+  })
+
+  it('preconnects to the staging API origin when devMode is enabled', () => {
+    const devHintConfig = { ...config, version: 'dev-hint-test', devMode: true }
+
+    render(
+      <NACWidgetsConfigProvider config={devHintConfig}>
+        <NACWidget center="nwac" widget="forecast" />
+      </NACWidgetsConfigProvider>,
+    )
+
+    expect(mockPreconnect).toHaveBeenCalledWith('https://staging-api.avalanche.org', {
+      crossOrigin: 'anonymous',
+    })
+  })
+
+  it('resets script readiness when switching widgets while mounted', async () => {
+    const switchConfig = { ...config, version: 'switch-widget-test' }
+    const mapMount = jest.fn()
+    const mapUnmount = jest.fn()
+    const forecastMount = jest.fn()
+    const forecastUnmount = jest.fn()
+    window.mapWidget = { _mounted: false, mount: mapMount, unmount: mapUnmount }
+    window.forecastWidget = { _mounted: false, mount: forecastMount, unmount: forecastUnmount }
+
+    const { rerender } = render(
+      <NACWidgetsConfigProvider config={switchConfig}>
+        <NACWidget center="nwac" widget="map" mapHeight={500} />
+      </NACWidgetsConfigProvider>,
+    )
+
+    const mapScript = document.querySelector(
+      'script[src="https://widgets.example.com/switch-widget-test/danger-map.js"]',
+    )
+    expect(mapScript).not.toBeNull()
+    if (mapScript) fireEvent.load(mapScript)
+    await waitFor(() => expect(mapMount).toHaveBeenCalledTimes(1))
+
+    rerender(
+      <NACWidgetsConfigProvider config={switchConfig}>
+        <NACWidget center="nwac" widget="forecast" />
+      </NACWidgetsConfigProvider>,
+    )
+
+    expect(forecastMount).not.toHaveBeenCalled()
+
+    const forecastScript = document.querySelector(
+      'script[src="https://widgets.example.com/switch-widget-test/forecasts.js"]',
+    )
+    expect(forecastScript).not.toBeNull()
+    if (forecastScript) fireEvent.load(forecastScript)
+    await waitFor(() => expect(forecastMount).toHaveBeenCalledTimes(1))
   })
 })

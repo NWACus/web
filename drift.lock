@@ -1708,7 +1708,7 @@ sig = "dc520479667b002a"
 [[bindings]]
 doc = "docs/error-tracking.md"
 target = "src/components/NACWidget/index.tsx"
-sig = "bd2d7e5cd033b22a"
+sig = "ec965e5ce50fae0d"
 
 [[bindings]]
 doc = "docs/error-tracking.md"
