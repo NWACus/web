@@ -139,6 +139,9 @@ describe('DangerMap', () => {
     const zoneLink = screen.getByRole('link', { name: 'West Slopes Central' })
     expect(zoneLink).toHaveAttribute('href', '/forecasts/avalanche/west-slopes-central')
     expect(zoneLink.closest('.sr-only')).toBeNull()
+    expect(
+      screen.getByRole('heading', { name: 'Avalanche danger by forecast zone' }).parentElement,
+    ).not.toHaveClass('focus-within:max-h-64')
 
     expect(screen.queryByRole('button', { name: 'Re-center the map' })).not.toBeInTheDocument()
     expect(container.firstElementChild?.firstElementChild?.children).toHaveLength(0)
@@ -169,7 +172,9 @@ describe('DangerMap', () => {
     ).not.toBeInTheDocument()
 
     const zoneLink = screen.getByRole('link', { name: 'West Slopes Central' })
-    expect(zoneLink.closest('.sr-only')).not.toBeNull()
+    const srOnlyContainer = zoneLink.closest('.sr-only')
+    expect(srOnlyContainer).not.toBeNull()
+    expect(srOnlyContainer).toHaveClass('focus-within:max-h-64')
     expect(mapInstances).toHaveLength(1)
   })
 })

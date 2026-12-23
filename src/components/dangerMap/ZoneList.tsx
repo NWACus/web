@@ -30,10 +30,9 @@ export function ZoneList({ zones, settings, visible = false }: ZoneListProps) {
   return (
     <div
       className={cn(
-        'focus-within:not-sr-only focus-within:block focus-within:max-h-64 focus-within:overflow-y-auto focus-within:bg-background focus-within:p-4',
         visible
           ? 'absolute inset-x-0 bottom-0 top-14 z-40 overflow-y-auto border-t bg-background p-4 text-sm'
-          : 'sr-only',
+          : 'sr-only focus-within:not-sr-only focus-within:block focus-within:max-h-64 focus-within:overflow-y-auto focus-within:bg-background focus-within:p-4',
       )}
     >
       <h3 className="mb-2 font-semibold">Avalanche danger by forecast zone</h3>
