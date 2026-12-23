@@ -11,6 +11,7 @@ import {
   centerStaticParams,
   type CenterRouteArgs,
 } from '@/utilities/centerRoutePage'
+import { defaultObservationsPath } from './defaultObservationsPath'
 import { ObservationLinkHijacker } from './ObservationLinkHijacker.client'
 
 export const dynamic = 'force-static'
@@ -24,7 +25,10 @@ export default async function Page({ params }: CenterRouteArgs) {
 
   return (
     <>
-      <WidgetRouterHandler initialPath="/view/observations" widgetPageKey="recent-observations" />
+      <WidgetRouterHandler
+        initialPath={defaultObservationsPath(center)}
+        widgetPageKey="recent-observations"
+      />
       <ObservationLinkHijacker />
       <Breadcrumbs center={center} path="/observations" />
       <div className="flex flex-col gap-4">
