@@ -16,6 +16,7 @@ import { useCallback, useMemo, useRef } from 'react'
 
 import type { DangerMapSettings } from '@/services/nac/dangerMap/dangerMapSettings'
 import { featuresToFit, zoneBounds } from '@/services/nac/dangerMap/dangerMapZones'
+import { cn } from '@/utilities/ui'
 
 import { DangerMapControls } from './DangerMapControls'
 import { ZoneList } from './ZoneList'
@@ -71,7 +72,7 @@ export function DangerMap({ centerSlug, centerId, settings, directory = false }:
 
   const token = process.env.NEXT_PUBLIC_MAPBOX_TOKEN
   const { zones, failed } = useZoneData(centerSlug, settings.allCenters, directory)
-  const mapRef = useMapInstance(containerRef, recenterRef, token)
+  const { mapRef, unsupported } = useMapInstance(containerRef, recenterRef, token)
 
   /** Fit the center's own zones, as the widget does on AvyWeb, where its embed sets no viewport. */
   const recenter = useCallback(
@@ -99,18 +100,21 @@ export function DangerMap({ centerSlug, centerId, settings, directory = false }:
 
   return (
     // Fills the height its server-rendered parent already reserved, so there is nothing to shift.
-    <div className={`relative h-full w-full ${SEARCH_BOX_LAYOUT}`}>
+    <div className={cn('relative isolate h-full w-full overflow-hidden', SEARCH_BOX_LAYOUT)}>
       <div ref={containerRef} className="h-full w-full" />
 
-      <DangerMapControls recenterRef={recenterRef} onRecenter={() => recenter(true)} />
+      {!unsupported && (
+        <DangerMapControls recenterRef={recenterRef} onRecenter={() => recenter(true)} />
+      )}
 
       <HoverCard hovered={hovered} containerRef={containerRef} />
 
-      <MapStatus zones={zones} failed={failed} />
+      <MapStatus zones={zones} failed={failed} unsupported={unsupported} />
 
       {/* The map itself is a canvas, so its content is unreachable by keyboard or screen reader.
-          This is the same information as a list of links — visually hidden, but focusable. */}
-      <ZoneList zones={zones} settings={popupSettings} />
+          This is the same information as a list of links — visually hidden unless WebGL is
+          unavailable, and focusable. */}
+      <ZoneList zones={zones} settings={popupSettings} visible={unsupported} />
     </div>
   )
 }
@@ -139,13 +143,44 @@ function HoverCard({
   )
 }
 
-/** Covers the map while the zones load, and stays up if they never arrive. */
-function MapStatus({ zones, failed }: { zones: ZoneCollection | null; failed: boolean }) {
+/** Covers the map while the zones load, if they never arrive, or when WebGL is unavailable. */
+function MapStatus({
+  zones,
+  failed,
+  unsupported,
+}: {
+  zones: ZoneCollection | null
+  failed: boolean
+  unsupported: boolean
+}) {
   if (failed) {
     return (
       <MapOverlay>
-        <span>Avalanche danger is unavailable right now.</span>
+        <span role="alert">Avalanche danger is unavailable right now.</span>
       </MapOverlay>
+    )
+  }
+  if (unsupported) {
+    if (!zones) {
+      return (
+        <MapOverlay>
+          <span role="alert">This browser can&apos;t display the map. Loading forecast zones…</span>
+        </MapOverlay>
+      )
+    }
+    if (zones.features.length === 0) {
+      return (
+        <MapOverlay>
+          <span role="alert">This browser can&apos;t display the map.</span>
+        </MapOverlay>
+      )
+    }
+    return (
+      <div className="absolute inset-x-0 top-0 z-30 flex h-14 items-center justify-center bg-background/90 px-4 text-center text-sm text-muted-foreground">
+        <span role="alert">
+          This browser can&apos;t display the map. Forecast zones are listed below.
+        </span>
+      </div>
     )
   }
   if (!zones) {

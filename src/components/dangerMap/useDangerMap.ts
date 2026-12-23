@@ -61,18 +61,33 @@ export interface HoveredZone {
   y: number
 }
 
-/** Build the Mapbox map once, into `containerRef`, and tear it down on unmount. */
+/** Build the Mapbox map once, into a fresh child of `containerRef`, and tear it down on unmount. */
 export function useMapInstance(
   containerRef: RefObject<HTMLDivElement | null>,
   recenterRef: RefObject<HTMLDivElement | null>,
   token: string | undefined,
-): MapRef {
+): { mapRef: MapRef; unsupported: boolean } {
   const mapRef = useRef<MapboxMap | null>(null)
+  const [unsupported, setUnsupported] = useState(false)
 
   useEffect(() => {
-    if (!containerRef.current || !token) return
+    const wrapper = containerRef.current
+    if (!wrapper || !token) return
 
-    const map = buildMap(containerRef.current, token)
+    // Fresh child container avoids Mapbox's non-empty warning under React Strict Mode double-mount.
+    const container = wrapper.appendChild(document.createElement('div'))
+    container.className = 'h-full w-full'
+
+    let map: MapboxMap
+    try {
+      map = buildMap(container, token)
+    } catch {
+      // Mapbox GL throws at construction when it can't get a WebGL context.
+      container.remove()
+      setUnsupported(true)
+      return
+    }
+    setUnsupported(false)
     mapRef.current = map
 
     // Added after the built-in controls, so Mapbox stacks it underneath them.
@@ -81,11 +96,12 @@ export function useMapInstance(
     return () => {
       mapRef.current = null
       map.remove()
+      container.remove()
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token])
 
-  return mapRef
+  return { mapRef, unsupported }
 }
 
 /** Search and geolocate are always on: the widget ignores the dashboard's toggles for them. */

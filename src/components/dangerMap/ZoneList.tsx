@@ -14,20 +14,29 @@ import type {
   ZoneRenderFeature,
 } from '@/services/nac/dangerMap/dangerMapZones'
 import { zonePopup } from '@/services/nac/dangerMap/dangerMapZones'
+import { cn } from '@/utilities/ui'
 
 interface ZoneListProps {
   zones: { features: ZoneRenderFeature[] } | null
   settings: ZonePopupSettings
+  /** Shown outright when the map itself can't be drawn. */
+  visible?: boolean
 }
 
-export function ZoneList({ zones, settings }: ZoneListProps) {
+export function ZoneList({ zones, settings, visible = false }: ZoneListProps) {
   const features = zones?.features ?? []
   if (features.length === 0) return null
 
   return (
-    <div className="sr-only focus-within:not-sr-only focus-within:block">
-      <h3>Avalanche danger by forecast zone</h3>
-      <ul>
+    <div
+      className={cn(
+        visible
+          ? 'absolute inset-x-0 bottom-0 top-14 z-40 overflow-y-auto border-t bg-background p-4 text-sm'
+          : 'sr-only focus-within:not-sr-only focus-within:block focus-within:max-h-64 focus-within:overflow-y-auto focus-within:bg-background focus-within:p-4',
+      )}
+    >
+      <h3 className="mb-2 font-semibold">Avalanche danger by forecast zone</h3>
+      <ul className="space-y-1">
         {features.map((zone) => (
           <ZoneListItem
             key={String(zone.id ?? zone.properties.name)}
@@ -57,7 +66,7 @@ function ZoneName({ popup }: { popup: ZonePopup }) {
 
   const external = popup.isExternal ? { target: '_blank', rel: 'noopener noreferrer' } : {}
   return (
-    <a href={popup.href} {...external}>
+    <a href={popup.href} className="underline hover:text-foreground" {...external}>
       {popup.zoneName}
     </a>
   )
