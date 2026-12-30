@@ -30,7 +30,6 @@ import type { ReactNode } from 'react'
 
 import { CardKeys, KeyButton, KeyRow } from './CardKeys.client'
 import {
-  DayNightDate,
   SnowLevelValue,
   SnowValue,
   TempValue,
@@ -56,7 +55,6 @@ interface PeriodView {
   label: string
   /** The zone's weather summary for the period, if the forecaster wrote one. */
   summary: string | null
-  night: boolean
   blocks: BlockView[]
 }
 interface BlockView {
@@ -92,7 +90,6 @@ function periodViews(
   return shown.map((period, i) => ({
     period,
     name: periodName(period, i, held),
-    night: period.kind === 'night',
     label: fmtCalendarDate(period.date),
     summary: summaryOf(period.key),
     blocks: blocks.filter((b) => b.block.period === period.key),
@@ -179,7 +176,7 @@ function PeriodHead({ periods }: { periods: PeriodView[] }) {
               {p.name}
               <span className="font-normal text-muted-foreground">
                 {' · '}
-                <DayNightDate date={p.label} night={p.night} label={false} />
+                {p.label}
               </span>
             </span>
           </th>
@@ -501,7 +498,6 @@ function PeriodCard({
   return (
     <section className="overflow-hidden rounded-lg border text-sm">
       <h4 className="flex items-center gap-2 bg-muted px-3 py-2 text-base font-semibold">
-        <DayNightDate date={null} night={p.night} label={false} />
         {p.name}
         <span className="font-normal text-muted-foreground">{p.label}</span>
       </h4>

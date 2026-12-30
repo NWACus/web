@@ -38,7 +38,6 @@ import { PrecipHoursPanel, PrecipHoursSwitch, PrecipHoursToggle } from './Precip
 import { SectionTabs, type SectionLink } from './SectionTabs.client'
 import { SharedDescription, TableDescription } from './TableDescription.client'
 import {
-  DayNightDate,
   PrecipLegend,
   SnowLevelLegend,
   SnowLevelValue,
@@ -60,10 +59,8 @@ interface Column {
   sub: string | null
   /** Columns sharing a group sit under one date header (a period's 6h blocks). */
   group?: string
-  /** Sun or moon by the date; unset where the column has neither. */
+  /** Day or Night for the date's header; unset where the sub-label says it or neither applies. */
   night?: boolean
-  /** Its sun or moon goes by the sub-label (a date's Day / Night), not the date. */
-  dayNightOnSub?: boolean
   /**
    * A third header row under the sub-label, for a period split into several values ("Precip",
    * "Snow"); columns sharing a `split` sit under one sub-label.
@@ -150,15 +147,12 @@ const WIND_DESCRIPTION = (
   </>
 )
 
-// Grouped like the block tables: one date over its periods, Day or Night (with its sun or moon)
-// in the sub row.
+// Grouped like the block tables: one date over its periods, Day or Night in the sub row.
 const periodColumn = (p: NWACWeatherPeriod): Column => ({
   key: p.key,
   date: fmtCalendarDate(p.date),
   sub: p.kind === 'night' ? 'Night' : 'Day',
   group: p.date,
-  night: p.kind === 'night',
-  dayNightOnSub: true,
 })
 
 /** Forecaster-authored HTML, or null when blank. Already sanitized: see `sanitizeIssuance`. */
@@ -533,16 +527,14 @@ function RowLabelHead({ table: t, rowSpan }: { table: Table; rowSpan: number }) 
   )
 }
 
-/** One row: each column's date (with its sun or moon) over any sub-label. */
+/** One row: each column's date over any sub-label. */
 function FlatHead({ table: t }: { table: Table }) {
   return (
     <tr className="bg-muted">
       <RowLabelHead table={t} rowSpan={1} />
       {t.columns.map((c) => (
         <th key={c.key} scope="col" className={cn(HEAD_CELL, 'text-center')}>
-          <span className="whitespace-nowrap font-semibold">
-            <DayNightDate date={c.date} night={c.night} />
-          </span>
+          <span className="whitespace-nowrap font-semibold">{c.date}</span>
           {c.sub && <span className={SUB}>{c.sub}</span>}
         </th>
       ))}
@@ -550,15 +542,10 @@ function FlatHead({ table: t }: { table: Table }) {
   )
 }
 
-/** "Day" or "Night" with its sun or moon, as a date's periods are labeled. */
-const DayNightWord = ({ night }: { night: boolean }) => (
-  <DayNightDate date={night ? 'Night' : 'Day'} night={night} label={false} />
-)
-
 /** A group's day or night for its date: a period's blocks share one; a date's periods don't. */
 function groupNight(columns: Column[]) {
   const first = columns[0]
-  if (!first || first.dayNightOnSub) return undefined
+  if (!first) return undefined
   return columns.every((c) => c.night === first.night) ? first.night : undefined
 }
 
@@ -596,9 +583,7 @@ function GroupedHead({ table: t }: { table: Table }) {
             >
               {g.first.date}
               {g.night !== undefined && (
-                <span className={cn(SUB, t.narrow && 'text-xs')}>
-                  <DayNightWord night={g.night} />
-                </span>
+                <span className={cn(SUB, t.narrow && 'text-xs')}>{g.night ? 'Night' : 'Day'}</span>
               )}
             </th>
           ))}
@@ -615,9 +600,7 @@ function GroupedHead({ table: t }: { table: Table }) {
               className="border-l px-0 pt-2 text-center"
             >
               {g.night !== undefined && (
-                <span className={cn(SUB, 'text-xs')}>
-                  <DayNightWord night={g.night} />
-                </span>
+                <span className={cn(SUB, 'text-xs')}>{g.night ? 'Night' : 'Day'}</span>
               )}
             </th>
           ))}
@@ -640,13 +623,7 @@ function GroupedHead({ table: t }: { table: Table }) {
                   t.narrow && 'px-0',
                 )}
               >
-                <span className={cn(SUB, (t.day || t.narrow) && 'text-xs')}>
-                  {c.dayNightOnSub ? (
-                    <DayNightDate date={c.sub} night={c.night} label={false} />
-                  ) : (
-                    (c.sub ?? c.date)
-                  )}
-                </span>
+                <span className={cn(SUB, (t.day || t.narrow) && 'text-xs')}>{c.sub ?? c.date}</span>
               </th>
             )),
           )}
@@ -677,8 +654,8 @@ function leftRule(columns: Column[], i: number) {
 
 /**
  * Three rows for a table whose periods are split: a date over its periods, each period's Day or
- * Night (with its sun or moon) over its values' labels. A column without a sub-label (the total)
- * takes the first two rows with its name.
+ * Night over its values' labels. A column without a sub-label (the total) takes the first two rows
+ * with its name.
  */
 function SplitHead({ table: t }: { table: Table }) {
   const runs = splitRuns(t.columns)
@@ -717,9 +694,7 @@ function SplitHead({ table: t }: { table: Table }) {
               colSpan={r.span}
               className={cn('px-2 py-0.5 text-center', ruleAt(r.first))}
             >
-              <span className={SUB}>
-                <DayNightDate date={r.first.sub} night={r.first.night} label={false} />
-              </span>
+              <span className={SUB}>{r.first.sub}</span>
             </th>
           ))}
       </tr>

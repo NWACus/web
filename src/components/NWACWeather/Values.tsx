@@ -1,5 +1,5 @@
 /** How one Mountain Weather value draws in a table cell. */
-import { Moon, Navigation2, Snowflake, Sun } from 'lucide-react'
+import { Navigation2, Snowflake } from 'lucide-react'
 
 import type { NWACWeatherTempCell, NWACWeatherWindCell } from '@/services/nac/model/nwacWeather'
 import {
@@ -206,8 +206,8 @@ function SnowLevelKey({ width }: { width?: string }) {
 }
 
 /**
- * The precipitation table's key: the local hours a Day and Night cover, by their sun and moon,
- * then the snow shading when the forecast has snow amounts. Laid out like the wind key.
+ * The precipitation table's key: the local hours a Day and Night cover, then the snow shading
+ * when the forecast has snow amounts. Laid out like the wind key.
  */
 export function PrecipLegend({
   day,
@@ -221,18 +221,8 @@ export function PrecipLegend({
   if (!day && !night && !snow) return null
   return (
     <p className={cn(KEY_LINE, 'items-center gap-x-6')}>
-      {day && (
-        <span className="inline-flex items-center gap-1">
-          <Sun aria-hidden="true" className="size-3.5 shrink-0" />
-          Day {day}
-        </span>
-      )}
-      {night && (
-        <span className="inline-flex items-center gap-1">
-          <Moon aria-hidden="true" className="size-3.5 shrink-0" />
-          Night {night}
-        </span>
-      )}
+      {day && <span>Day {day}</span>}
+      {night && <span>Night {night}</span>}
       {snow && (
         <span className="inline-flex items-center gap-3">
           {/* Narrower on a phone, to leave room for the hours toggle across from it. */}
@@ -471,30 +461,6 @@ export function WindValue({
       >
         {windWording(cell.speed)}
       </span>
-    </span>
-  )
-}
-
-/**
- * A date (or a Day / Night label) with a sun or moon; plain when the column has no day or night.
- * `label` adds "Day" / "Night" for screen readers; off when the text already says it.
- */
-export function DayNightDate({
-  date,
-  night,
-  label = true,
-}: {
-  date: string | null
-  night?: boolean
-  label?: boolean
-}) {
-  if (night === undefined) return <>{date}</>
-  const Icon = night ? Moon : Sun
-  return (
-    <span className="inline-flex items-center justify-center gap-1.5">
-      {date}
-      <Icon aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
-      {label && <span className="sr-only">{night ? 'Night' : 'Day'}</span>}
     </span>
   )
 }
