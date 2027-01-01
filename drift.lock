@@ -98,7 +98,7 @@ sig = "7e4e7ec173ca97ed"
 [[bindings]]
 doc = "CLAUDE.md"
 target = "docs/troubleshooting.md"
-sig = "35b066e2442fa252"
+sig = "fa5e98a42ab82b44"
 
 [[bindings]]
 doc = "docs/a3-embeds.md"
@@ -2618,7 +2618,7 @@ sig = "857f945ccb91521e"
 [[bindings]]
 doc = "docs/testing.md"
 target = ".env.example"
-sig = "4221c190e2bd536c"
+sig = "e6fa58c00cf79b99"
 
 [[bindings]]
 doc = "docs/testing.md"
@@ -2658,7 +2658,7 @@ sig = "93856d4c3ca3e5cd"
 [[bindings]]
 doc = "docs/troubleshooting.md"
 target = "src/endpoints/seed/index.ts"
-sig = "40a037dd5715124c"
+sig = "0abe194aa1ef329b"
 
 [[bindings]]
 doc = "docs/troubleshooting.md"

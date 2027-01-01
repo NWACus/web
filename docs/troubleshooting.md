@@ -15,7 +15,7 @@ Add the local subdomains to `/etc/hosts`:
 127.0.0.1       snfac.localhost
 ```
 
-Then browse to `http://nwac.localhost:3000` (or `dvac.`, `sac.`, `snfac.`). The admin panel lives at `http://localhost:3000/admin`. See [ADR-007](decisions/007-dynamic-tenants-middleware.md) and [ADR-013](decisions/013-hardcoded-tenant-lookup.md) for how tenant resolution works.
+Then browse to `http://nwac.localhost:3000` (or `dvac.`, `sac.`, `snfac.`). The admin panel lives at `http://localhost:3000/admin`. See [ADR-007](decisions/007-dynamic-tenants-middleware.md) and [ADR-013](decisions/013-hardcoded-tenant-lookup.md) for how tenant resolution works. If you seed additional centers with `SEED_TENANTS` (e.g. `ewyaix`, `msac`, `pac`), add matching `127.0.0.1 <slug>.localhost` lines if your OS does not resolve `*.localhost` automatically.
 
 ## `pnpm seed` fails with `NOT NULL constraint failed: event_tags.tenant_id`
 
@@ -51,7 +51,7 @@ sqlite3 dev.db "select t.slug, s.native_products_forecast, s.native_products_war
 # expected: dvac|0|0|0|0|0  nwac|1|1|1|1|1  sac|0|0|0|0|1  snfac|1|1|1|1|1
 ```
 
-With the flag off, every native page renders the `NACWidget` branch instead, so `<main>` contains `widget-container` and none of the markup the specs look for. `globalSetup` does not check this — it verifies the server is the mocked production build and that every upstream call had a golden behind it, but not the seeded rollout state — so the symptom is ~20 unrelated-looking timeouts rather than one clear message. Seed the database (see above) and re-run; `pnpm test:e2e:afp-products` rebuilds, which it must, because the flag is read at prerender time. See [afp-products/e2e-mocks.md](afp-products/e2e-mocks.md#rollout-state-lives-in-the-seed).
+With the flag off, every native page renders the `NACWidget` branch instead, so `<main>` contains `widget-container` and none of the markup the specs look for. `globalSetup` does not check this — it verifies the server is the mocked production build and that every upstream call had a golden behind it, but not the seeded rollout state — so the symptom is ~20 unrelated-looking timeouts rather than one clear message. Seed the database (see above) and re-run; `pnpm test:e2e:afp-products` rebuilds, which it must, because the flag is read at prerender time. See [afp-products/e2e-mocks.md](afp-products/e2e-mocks.md#rollout-state-lives-in-the-seed). Note: if you seeded a custom subset via `SEED_TENANTS`, re-run plain `pnpm seed` (with `SEED_TENANTS` unset) before running `pnpm test:e2e:afp-products`, since the offline E2E mocks only cover the default 4 centers.
 
 ## Pre-commit fails on `drift:check` ("stale doc" / "broken link")
 

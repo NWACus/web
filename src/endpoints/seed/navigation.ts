@@ -1,6 +1,9 @@
 import { BuiltInPage, Navigation, Page, Tenant } from '@/payload-types'
 import { Payload, RequiredDataFromCollectionSlug } from 'payload'
 import { nwacWeatherPlatformTenants, SeedForecastZone } from './forecast-zones'
+import { DEFAULT_SEED_TENANTS } from './seedTenants'
+
+const defaultSeedSet: ReadonlySet<string> = new Set(DEFAULT_SEED_TENANTS)
 
 // Pre-existing size; this change only adds a nav item.
 // fallow-ignore-next-line complexity
@@ -78,7 +81,13 @@ export const navigationSeed = (
     }
   }
 
-  const zones = (forecastZonesByTenant[tenant.slug] ?? []).sort((a, b) => a.rank - b.rank)
+  const zones = [...(forecastZonesByTenant[tenant.slug] ?? [])].sort((a, b) => a.rank - b.rank)
+  const hasAllForecasts = Boolean(builtInPages[tenant.slug]?.['/forecasts/avalanche'])
+  const hasStationMap = Boolean(builtInPages[tenant.slug]?.['/weather/stations/map'])
+  const hasMountainWeather = Boolean(builtInPages[tenant.slug]?.['/weather/forecast'])
+  const includeMountainWeather =
+    nwacWeatherPlatformTenants.has(tenant.slug) ||
+    (!defaultSeedSet.has(tenant.slug) && hasMountainWeather)
 
   return {
     _status: 'published',
@@ -97,27 +106,45 @@ export const navigationSeed = (
               { link: builtInPageLink({ url: '/forecasts/avalanche/archive' }) },
             ],
           }
-        : {
-            options: { displayMode: 'dropdown' },
-            items: [
-              {
-                link: builtInPageLink({
-                  url: '/forecasts/avalanche',
-                  label: 'All Forecasts',
-                }),
-              },
-              {
-                label: 'Zones',
-                items: zones.map(({ name, slug }) => ({
+        : zones.length > 1
+          ? {
+              options: { displayMode: 'dropdown' },
+              items: [
+                {
                   link: builtInPageLink({
-                    url: `/forecasts/avalanche/${slug}`,
-                    label: name,
+                    url: '/forecasts/avalanche',
+                    label: 'All Forecasts',
                   }),
-                })),
+                },
+                {
+                  label: 'Zones',
+                  items: zones.map(({ name, slug }) => ({
+                    link: builtInPageLink({
+                      url: `/forecasts/avalanche/${slug}`,
+                      label: name,
+                    }),
+                  })),
+                },
+                { link: builtInPageLink({ url: '/forecasts/avalanche/archive' }) },
+              ],
+            }
+          : hasAllForecasts
+            ? {
+                options: { displayMode: 'dropdown' },
+                items: [
+                  {
+                    link: builtInPageLink({
+                      url: '/forecasts/avalanche',
+                      label: 'All Forecasts',
+                    }),
+                  },
+                  { link: builtInPageLink({ url: '/forecasts/avalanche/archive' }) },
+                ],
+              }
+            : {
+                options: { displayMode: 'dropdown' },
+                items: [],
               },
-              { link: builtInPageLink({ url: '/forecasts/avalanche/archive' }) },
-            ],
-          },
     observations: {
       options: { displayMode: 'dropdown' },
       items: [
@@ -138,8 +165,9 @@ export const navigationSeed = (
     weather: {
       options: { displayMode: 'dropdown' },
       items: [
-        // Only nwac_weather centers link Mountain Weather; sac and snfac have the page, no nav item.
-        ...(nwacWeatherPlatformTenants.has(tenant.slug)
+        // Core fixture centers only link Mountain Weather for nwac_weather; dynamically resolved
+        // centers link it whenever /weather/forecast exists (matching provisionTenant.ts).
+        ...(includeMountainWeather
           ? [{ link: builtInPageLink({ url: '/weather/forecast' }) }]
           : []),
         // NWAC fronts its station pages with a Weather Stations page; others link the map.
@@ -153,14 +181,16 @@ export const navigationSeed = (
                 }),
               },
             ]
-          : [
-              {
-                link: builtInPageLink({
-                  url: '/weather/stations/map',
-                  label: 'Weather Stations',
-                }),
-              },
-            ]),
+          : hasStationMap
+            ? [
+                {
+                  link: builtInPageLink({
+                    url: '/weather/stations/map',
+                    label: 'Weather Stations',
+                  }),
+                },
+              ]
+            : []),
         {
           link: pageLink({
             slug: 'weather-tools',

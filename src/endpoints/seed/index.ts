@@ -1,10 +1,16 @@
 import { FOLDERS_SLUG } from '@/collections/Folders/constants'
+import { resolveBuiltInPages } from '@/collections/Tenants/endpoints/provisionTenant'
 import { page } from '@/endpoints/seed/pages/page'
 import { upsert, upsertGlobals } from '@/endpoints/seed/upsert'
 import { getPath, getSeedImageByFilename } from '@/endpoints/seed/utilities'
 import { Form, Tenant } from '@/payload-types'
 import { getUser } from '@/utilities/isUser'
-import { getEmailDomain, isValidTenantSlug } from '@/utilities/tenancy/avalancheCenters'
+import {
+  AVALANCHE_CENTERS,
+  getEmailDomain,
+  isValidTenantSlug,
+  VALID_TENANT_SLUGS,
+} from '@/utilities/tenancy/avalancheCenters'
 import fs from 'fs'
 import { headers } from 'next/headers'
 import type {
@@ -19,15 +25,17 @@ import invariant from 'tiny-invariant'
 import { coursesByExternalProvidersPage } from '@/endpoints/seed/pages/courses-by-external-providers-page'
 import { whoWeArePage } from '@/endpoints/seed/pages/who-we-are-page'
 import { seedGlossaryTerms } from '@/services/glossary/seedGlossaryTerms'
+import { zoneSlugFromUrl } from '@/services/nac/zoneSlug'
 import { getAnnouncementsData } from './announcements'
 import { seedStaff } from './biographies'
 import { builtInPage } from './built-in-page'
 import { contactForm as contactFormData } from './contact-form'
-import { SeedProviders, seedCourses } from './courses'
+import { seedCourses, SeedProviders } from './courses'
 import { getEventsData } from './events'
 import {
   forecastZonesByTenant,
   nwacWeatherPlatformTenants,
+  type SeedForecastZone,
   weatherPlatformTenants,
 } from './forecast-zones'
 import { getGalleriesData } from './galleries'
@@ -45,6 +53,7 @@ import { post1 } from './post-1'
 import { post2 } from './post-2'
 import { post3 } from './post-3'
 import { seedProviders } from './providers'
+import { DEFAULT_SEED_TENANTS, resolveSeedTenants } from './seedTenants'
 import { sponsors } from './sponsors'
 
 const collections: CollectionSlug[] = [
@@ -117,6 +126,75 @@ const nativeProductsByTenant: Record<
   sac: { forecast: false, warning: false, dangerMap: false, weather: false, stationMap: true },
 }
 
+const offlineFixtureSlugs: ReadonlySet<string> = new Set(DEFAULT_SEED_TENANTS)
+
+async function resolveSeedBuiltInPages(
+  tenant: Tenant,
+  logger: Payload['logger'],
+): Promise<{
+  pages: RequiredDataFromCollectionSlug<'builtInPages'>[]
+  zones: SeedForecastZone[]
+}> {
+  if (offlineFixtureSlugs.has(tenant.slug)) {
+    const zones = forecastZonesByTenant[tenant.slug] ?? []
+    const zonePages =
+      zones.length === 1
+        ? [builtInPage(tenant, 'Avalanche Forecast', `/forecasts/avalanche/${zones[0].slug}`)]
+        : [
+            builtInPage(tenant, 'All Forecasts', '/forecasts/avalanche'),
+            ...zones.map(({ name, slug }) =>
+              builtInPage(tenant, name, `/forecasts/avalanche/${slug}`),
+            ),
+          ]
+    return {
+      zones,
+      pages: [
+        ...zonePages,
+        builtInPage(tenant, 'Forecast Archive', '/forecasts/avalanche/archive'),
+        builtInPage(tenant, 'Danger Over Time', '/forecasts/avalanche/archive/danger-over-time'),
+        // Matches provisioning, which creates these for `weather || nwac_weather`.
+        ...(weatherPlatformTenants.has(tenant.slug) || nwacWeatherPlatformTenants.has(tenant.slug)
+          ? [
+              builtInPage(tenant, 'Mountain Weather', '/weather/forecast'),
+              builtInPage(
+                tenant,
+                'Mountain Weather Archive',
+                '/forecasts/avalanche/archive/mountain-weather',
+              ),
+            ]
+          : []),
+        builtInPage(tenant, 'Weather Stations', '/weather/stations/map'),
+        builtInPage(tenant, 'Recent Observations', '/observations'),
+        builtInPage(tenant, 'Submit Observations', '/observations/submit'),
+        builtInPage(tenant, 'Blog', '/blog'),
+        builtInPage(tenant, 'Events', '/events'),
+        ...(tenant.slug === 'sac'
+          ? [builtInPage(tenant, 'Observations Archive', '/observations-archive')]
+          : []),
+      ],
+    }
+  }
+
+  // Non-fixture tenants reuse onboarding's resolver (with built-in offline fallback).
+  const { forecastPages, archivePages, nonForecastPages } = await resolveBuiltInPages(
+    tenant.slug,
+    logger,
+  )
+  const zones: SeedForecastZone[] = forecastPages
+    .filter((p) => p.url !== '/forecasts/avalanche')
+    .map((p, idx) => ({
+      slug: zoneSlugFromUrl(p.url) ?? p.url,
+      name: p.title,
+      rank: idx + 1,
+    }))
+  return {
+    zones,
+    pages: [...forecastPages, ...archivePages, ...nonForecastPages].map(({ title, url }) =>
+      builtInPage(tenant, title, url),
+    ),
+  }
+}
+
 // Next.js revalidation errors are normal when seeding the database without a server running
 // i.e. running `yarn seed` locally instead of using the admin UI within an active app
 // The app is not running to revalidate the pages and so the API routes are not available
@@ -130,8 +208,14 @@ export const seed = async ({
   req: PayloadRequest
   incremental: boolean
 }): Promise<void> => {
+  const selectedSlugs = incremental
+    ? [...DEFAULT_SEED_TENANTS]
+    : resolveSeedTenants(process.env.SEED_TENANTS)
+
   try {
-    payload.logger.info('Seeding database...')
+    payload.logger.info(
+      `Seeding database for ${selectedSlugs.length} tenant(s): ${selectedSlugs.join(', ')}...`,
+    )
     if (!incremental) {
       payload.logger.info(`— Clearing collections and globals...`)
 
@@ -170,26 +254,11 @@ export const seed = async ({
                 contains: 'avy.com',
               },
             },
-            {
+            ...Array.from(new Set(VALID_TENANT_SLUGS.map(getEmailDomain))).map((domain) => ({
               email: {
-                contains: 'dvac.us',
+                contains: domain,
               },
-            },
-            {
-              email: {
-                contains: 'nwac.us',
-              },
-            },
-            {
-              email: {
-                contains: 'sierraavalanchecenter.org',
-              },
-            },
-            {
-              email: {
-                contains: 'sawtoothavalanche.com',
-              },
-            },
+            })),
           ],
         },
         context: {
@@ -269,28 +338,17 @@ export const seed = async ({
       lastRunAt: seededAt,
       failed: undefined,
     }
-    const tenants = await upsertGlobals('tenants', payload, incremental, (obj) => obj.slug, [
-      {
-        name: 'Death Valley Avalanche Center',
-        slug: 'dvac',
+    const tenants = await upsertGlobals(
+      'tenants',
+      payload,
+      incremental,
+      (obj) => obj.slug,
+      selectedSlugs.map((slug) => ({
+        name: AVALANCHE_CENTERS[slug].name,
+        slug,
         provisioning: seededProvisioning,
-      },
-      {
-        name: 'Northwest Avalanche Center',
-        slug: 'nwac',
-        provisioning: seededProvisioning,
-      },
-      {
-        name: 'Sierra Avalanche Center',
-        slug: 'sac',
-        provisioning: seededProvisioning,
-      },
-      {
-        name: 'Sawtooth Avalanche Center',
-        slug: 'snfac',
-        provisioning: seededProvisioning,
-      },
-    ])
+      })),
+    )
     const tenantsById: Record<number, Tenant> = {}
     for (const tenant in tenants) {
       tenantsById[tenants[tenant].id] = tenants[tenant]
@@ -411,28 +469,10 @@ export const seed = async ({
     payload.logger.info(`— Seeding brand media...`)
 
     const logoFiles: Record<string, string> = {
-      bac: 'BAC.webp',
-      btac: 'BTAC.webp',
-      caic: 'CAIC.webp',
-      cbac: 'CBAC.webp',
-      cnfaic: 'CNFAIC.webp',
-      coaa: 'COAA.webp',
       dvac: 'DVAC.webp',
-      esac: 'ESAC.webp',
-      fac: 'FAC.webp',
-      gnfac: 'GNFAC.webp',
-      hpac: 'HPAC.webp',
-      ipac: 'IPAC.webp',
-      kpac: 'KPAC.webp',
-      msac: 'MSAC.webp',
-      mwac: 'MWAC.webp',
       nwac: 'NWAC.webp',
-      pac: 'PAC.webp',
       sac: 'SAC.webp',
       snfac: 'SNFAC.webp',
-      tac: 'TAC.webp',
-      wac: 'WAC.webp',
-      wcmac: 'WCMAC.webp',
     }
     const iconFiles: Record<string, string> = {
       dvac: 'dvac-icon.png',
@@ -457,33 +497,23 @@ export const seed = async ({
     const usfsLogos: Record<string, File> = {}
 
     for (const tenantSlug in tenants) {
-      if (tenantSlug in logoFiles) {
-        const logo = await getSeedImageByFilename(logoFiles[tenantSlug], payload.logger)
-        if (!logo) {
-          throw new Error(`Getting logo for tenant ${tenantSlug} returned null...`)
-        }
-        logos[tenantSlug] = logo
-      }
-      if (tenantSlug in iconFiles) {
-        const icon = await getSeedImageByFilename(iconFiles[tenantSlug], payload.logger)
-        if (!icon) {
-          throw new Error(`Getting icon for tenant ${tenantSlug} returned null...`)
-        }
-        icons[tenantSlug] = icon
-      }
-      if (tenantSlug in bannerFiles) {
-        const banner = await getSeedImageByFilename(bannerFiles[tenantSlug], payload.logger)
-        if (!banner) {
-          throw new Error(`Getting banner for tenant ${tenantSlug} returned null...`)
-        }
-        banners[tenantSlug] = banner
-      }
+      logos[tenantSlug] = await getSeedImageByFilename(
+        logoFiles[tenantSlug] ?? 'placeholder-logo.png',
+        payload.logger,
+      )
+      icons[tenantSlug] = await getSeedImageByFilename(
+        iconFiles[tenantSlug] ?? 'placeholder-icon.png',
+        payload.logger,
+      )
+      banners[tenantSlug] = await getSeedImageByFilename(
+        bannerFiles[tenantSlug] ?? 'placeholder-banner.png',
+        payload.logger,
+      )
       if (tenantSlug in usfsLogoFiles) {
-        const usfsLogo = await getSeedImageByFilename(usfsLogoFiles[tenantSlug], payload.logger)
-        if (!usfsLogo) {
-          throw new Error(`Getting usfsLogo for tenant ${tenantSlug} returned null...`)
-        }
-        usfsLogos[tenantSlug] = usfsLogo
+        usfsLogos[tenantSlug] = await getSeedImageByFilename(
+          usfsLogoFiles[tenantSlug],
+          payload.logger,
+        )
       }
     }
 
@@ -601,9 +631,12 @@ export const seed = async ({
       tenantsById,
       (obj) => (typeof obj.tenant === 'object' ? obj.tenant.slug : 'UNKNOWN'),
       Object.values(tenants).map((tenant): RequiredDataFromCollectionSlug<'settings'> => {
-        const data = settingsData[tenant.slug]
-        if (!data) {
-          throw new Error(`Missing settings data for tenant ${tenant.slug}`)
+        const data = settingsData[tenant.slug] ?? {
+          description: tenant.name,
+          address: '',
+          phone: '',
+          email: isValidTenantSlug(tenant.slug) ? `info@${getEmailDomain(tenant.slug)}` : '',
+          socialMedia: {},
         }
         return {
           tenant: tenant.id,
@@ -638,35 +671,45 @@ export const seed = async ({
     }
     const password = process.env.PAYLOAD_SEED_PASSWORD || 'localpass'
     payload.logger.info(`— Using password '${password}'...`)
+    const tenantUserSpecs = Object.values(tenants).flatMap((tenant) =>
+      isValidTenantSlug(tenant.slug)
+        ? [{ slug: tenant.slug, emailDomain: getEmailDomain(tenant.slug) }]
+        : [],
+    )
+    const emailDomainCounts = new Map<string, number>()
+    for (const { emailDomain } of tenantUserSpecs) {
+      emailDomainCounts.set(emailDomain, (emailDomainCounts.get(emailDomain) ?? 0) + 1)
+    }
     const users = await upsertGlobals('users', payload, incremental, (obj) => obj.name, [
       {
         name: 'Super Admin',
         email: 'admin@avy.com',
         password: password,
       },
-      ...Object.values(tenants)
-        .filter((tenant) => isValidTenantSlug(tenant.slug))
-        .map((tenant): RequiredDataFromCollectionSlug<'users'>[] => {
-          const emailDomain = getEmailDomain(tenant.slug)
+      ...tenantUserSpecs.flatMap(
+        ({ slug, emailDomain }): RequiredDataFromCollectionSlug<'users'>[] => {
+          // Disambiguate local part when multiple selected tenants share a domain (e.g. hac/vac -> alaskasnow.org).
+          const suffix = (emailDomainCounts.get(emailDomain) ?? 0) > 1 ? `+${slug}` : ''
+          const prefix = slug.toUpperCase()
           return [
             {
-              name: tenant.slug.toUpperCase() + ' Admin',
-              email: 'admin@' + emailDomain,
+              name: `${prefix} Admin`,
+              email: `admin${suffix}@${emailDomain}`,
               password: password,
             },
             {
-              name: tenant.slug.toUpperCase() + ' Forecaster',
-              email: 'forecaster@' + emailDomain,
+              name: `${prefix} Forecaster`,
+              email: `forecaster${suffix}@${emailDomain}`,
               password: password,
             },
             {
-              name: tenant.slug.toUpperCase() + ' Non-Profit Staff',
-              email: 'staff@' + emailDomain,
+              name: `${prefix} Non-Profit Staff`,
+              email: `staff${suffix}@${emailDomain}`,
               password: password,
             },
           ]
-        })
-        .flat(),
+        },
+      ),
       {
         name: 'Multi-center Admin',
         email: 'multicenter@avy.com',
@@ -791,16 +834,17 @@ export const seed = async ({
             },
           ])
           .flat(),
-        {
-          tenant: tenants['snfac'].id,
-          role: roles['Admin'].id,
-          user: users['Multi-center Admin'].id,
-        },
-        {
-          tenant: tenants['nwac'].id,
-          role: roles['Admin'].id,
-          user: users['Multi-center Admin'].id,
-        },
+        ...(['snfac', 'nwac'] as const).flatMap((slug) =>
+          tenants[slug]
+            ? [
+                {
+                  tenant: tenants[slug].id,
+                  role: roles['Admin'].id,
+                  user: users['Multi-center Admin'].id,
+                },
+              ]
+            : [],
+        ),
       ],
     )
 
@@ -1149,57 +1193,24 @@ export const seed = async ({
       ),
     )
 
+    const resolvedBuiltInResults = await Promise.all(
+      Object.values(tenants).map(async (tenant) => ({
+        slug: tenant.slug,
+        ...(await resolveSeedBuiltInPages(tenant, payload.logger)),
+      })),
+    )
+    const resolvedZonesByTenant: Record<string, SeedForecastZone[]> = {}
+    for (const result of resolvedBuiltInResults) {
+      resolvedZonesByTenant[result.slug] = result.zones
+    }
+
     const builtInPages = await upsert(
       'builtInPages',
       payload,
       incremental,
       tenantsById,
       (obj) => obj.url,
-      Object.values(tenants)
-        // Pre-existing size; this change only adds a built-in page.
-        // fallow-ignore-next-line complexity
-        .map((tenant): RequiredDataFromCollectionSlug<'builtInPages'>[] => {
-          const zones = forecastZonesByTenant[tenant.slug] ?? []
-          const zonePages =
-            zones.length === 1
-              ? [builtInPage(tenant, 'Avalanche Forecast', `/forecasts/avalanche/${zones[0].slug}`)]
-              : [
-                  builtInPage(tenant, 'All Forecasts', '/forecasts/avalanche'),
-                  ...zones.map(({ name, slug }) =>
-                    builtInPage(tenant, name, `/forecasts/avalanche/${slug}`),
-                  ),
-                ]
-          return [
-            ...zonePages,
-            builtInPage(tenant, 'Forecast Archive', '/forecasts/avalanche/archive'),
-            builtInPage(
-              tenant,
-              'Danger Over Time',
-              '/forecasts/avalanche/archive/danger-over-time',
-            ),
-            // Matches provisioning, which creates these for `weather || nwac_weather`.
-            ...(weatherPlatformTenants.has(tenant.slug) ||
-            nwacWeatherPlatformTenants.has(tenant.slug)
-              ? [
-                  builtInPage(tenant, 'Mountain Weather', '/weather/forecast'),
-                  builtInPage(
-                    tenant,
-                    'Mountain Weather Archive',
-                    '/forecasts/avalanche/archive/mountain-weather',
-                  ),
-                ]
-              : []),
-            builtInPage(tenant, 'Weather Stations', '/weather/stations/map'),
-            builtInPage(tenant, 'Recent Observations', '/observations'),
-            builtInPage(tenant, 'Submit Observations', '/observations/submit'),
-            builtInPage(tenant, 'Blog', '/blog'),
-            builtInPage(tenant, 'Events', '/events'),
-            ...(tenant.slug === 'sac'
-              ? [builtInPage(tenant, 'Observations Archive', '/observations-archive')]
-              : []),
-          ]
-        })
-        .flat(),
+      resolvedBuiltInResults.flatMap((result) => result.pages),
     )
 
     payload.logger.info(`— Seeding sponsors...`)
@@ -1215,15 +1226,17 @@ export const seed = async ({
       ),
     )
 
-    payload.logger.info(`— Seeding announcements...`)
-    await upsert(
-      'announcements',
-      payload,
-      incremental,
-      tenantsById,
-      (obj) => obj.title,
-      getAnnouncementsData(tenants['dvac']),
-    )
+    if (tenants['dvac']) {
+      payload.logger.info(`— Seeding announcements...`)
+      await upsert(
+        'announcements',
+        payload,
+        incremental,
+        tenantsById,
+        (obj) => obj.title,
+        getAnnouncementsData(tenants['dvac']),
+      )
+    }
 
     payload.logger.info(`— Seeding galleries...`)
     const galleries = await upsert(
@@ -1515,7 +1528,7 @@ export const seed = async ({
       (_obj) => 'nav',
       Object.values(tenants).map(
         (tenant): RequiredDataFromCollectionSlug<'navigations'> =>
-          navigationSeed(payload, pages, builtInPages, tenant, forecastZonesByTenant),
+          navigationSeed(payload, pages, builtInPages, tenant, resolvedZonesByTenant),
       ),
     )
 
