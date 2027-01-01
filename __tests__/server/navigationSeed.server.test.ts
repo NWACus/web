@@ -7,6 +7,7 @@
 
 jest.mock('../../src/payload.config', () => ({}))
 
+import type { SeedForecastZone } from '@/endpoints/seed/forecast-zones'
 import { navigationSeed } from '@/endpoints/seed/navigation'
 import type { BuiltInPage, Navigation, Page, Tenant } from '@/payload-types'
 import type { Payload } from 'payload'
@@ -43,8 +44,16 @@ describe('navigationSeed — Weather tab', () => {
 
   function buildNav(
     tenantSlug: Tenant['slug'],
-    opts: { includeWeatherForecast?: boolean; includeStationsPage?: boolean } = {},
+    opts: {
+      includeWeatherForecast?: boolean
+      includeStationsPage?: boolean
+      includeStationMap?: boolean
+      includeAllForecasts?: boolean
+      forecastZonesByTenant?: Record<string, SeedForecastZone[]>
+    } = {},
   ) {
+    const includeStationMap = opts.includeStationMap ?? true
+    const includeAllForecasts = opts.includeAllForecasts ?? true
     const tenant = buildTenant({ slug: tenantSlug, name: tenantSlug.toUpperCase() })
     const pages: Record<string, Record<string, Page>> = {
       [tenantSlug]: {
@@ -80,10 +89,14 @@ describe('navigationSeed — Weather tab', () => {
     }
     const builtInPages: Record<string, Record<string, BuiltInPage>> = {
       [tenantSlug]: {
-        '/weather/stations/map': stationMapBIP,
+        ...(includeStationMap ? { '/weather/stations/map': stationMapBIP } : {}),
         '/observations': makeBuiltInPage('/observations', 'Recent Observations', 310),
         '/observations/submit': makeBuiltInPage('/observations/submit', 'Submit Observations', 311),
-        '/forecasts/avalanche': makeBuiltInPage('/forecasts/avalanche', 'All Forecasts', 312),
+        ...(includeAllForecasts
+          ? {
+              '/forecasts/avalanche': makeBuiltInPage('/forecasts/avalanche', 'All Forecasts', 312),
+            }
+          : {}),
         '/forecasts/avalanche/archive': makeBuiltInPage(
           '/forecasts/avalanche/archive',
           'Forecast Archive',
@@ -94,7 +107,7 @@ describe('navigationSeed — Weather tab', () => {
         ...(opts.includeWeatherForecast ? { '/weather/forecast': weatherForecastBIP } : {}),
       },
     }
-    return navigationSeed(mockPayload, pages, builtInPages, tenant)
+    return navigationSeed(mockPayload, pages, builtInPages, tenant, opts.forecastZonesByTenant)
   }
 
   it('includes Mountain Weather as the first Weather item for NWAC', () => {
@@ -147,5 +160,58 @@ describe('navigationSeed — Weather tab', () => {
     const items = nav.weather?.items ?? []
     const last = items[items.length - 1]
     expect(itemLabel(last)).toBe('Weather Tools')
+  })
+
+  it('includes Mountain Weather for non-fixture tenants when /weather/forecast exists', () => {
+    const nav = buildNav('ewyaix', { includeWeatherForecast: true })
+    const items = nav.weather?.items ?? []
+    expect(itemLabel(items[0])).toBe('Mountain Weather')
+    expect(itemRefId(items[0])).toBe(weatherForecastBIP.id)
+  })
+
+  it('omits Weather Stations when /weather/stations/map is missing', () => {
+    const nav = buildNav('ewyaix', { includeStationMap: false })
+    const items = nav.weather?.items ?? []
+    const labels = items.map(itemLabel)
+    expect(labels).not.toContain('Weather Stations')
+    expect(labels).toEqual(['Weather Tools'])
+  })
+
+  it('renders "All Forecasts" and archive without a Zones accordion when zones is empty and /forecasts/avalanche exists', () => {
+    const nav = buildNav('ewyaix', {
+      includeAllForecasts: true,
+      forecastZonesByTenant: { ewyaix: [] },
+    })
+    const items = nav.forecasts?.items ?? []
+    expect(items.map(itemLabel)).toEqual(['All Forecasts', 'Forecast Archive'])
+  })
+
+  it('renders empty forecasts.items for info exchanges when zones is empty and /forecasts/avalanche is absent', () => {
+    const nav = buildNav('soaix', {
+      includeAllForecasts: false,
+      forecastZonesByTenant: { soaix: [] },
+    })
+    expect(nav.forecasts?.items).toEqual([])
+  })
+
+  it('does not mutate the input forecastZonesByTenant array when sorting zones', () => {
+    const inputZones: SeedForecastZone[] = [
+      { slug: 'zone-b', name: 'Zone B', rank: 2 },
+      { slug: 'zone-a', name: 'Zone A', rank: 1 },
+    ]
+    const snapshot = inputZones.map((z) => ({ ...z }))
+
+    const nav = buildNav('ewyaix', {
+      forecastZonesByTenant: { ewyaix: inputZones },
+    })
+
+    expect(inputZones).toEqual(snapshot)
+    const zonesAccordion = (nav.forecasts?.items ?? []).find((item) => itemLabel(item) === 'Zones')
+    expect(zonesAccordion && 'items' in zonesAccordion ? zonesAccordion.items : []).toHaveLength(2)
+    expect(
+      zonesAccordion && 'items' in zonesAccordion
+        ? zonesAccordion.items?.map((i) => itemLabel(i))
+        : [],
+    ).toEqual(['Zone A', 'Zone B'])
   })
 })

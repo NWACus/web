@@ -8,6 +8,11 @@ if [[ -n "${CI:-}" ]]; then
   set -o xtrace
 fi
 
+# Validate SEED_TENANTS before setup_dev_server deletes dev.db and boots Next.js.
+if [[ -n "${SEED_TENANTS:-}" ]]; then
+  pnpm exec tsx -e "import { resolveSeedTenants } from './src/endpoints/seed/seedTenants'; console.log('[INFO] Seeding requested tenants:', resolveSeedTenants(process.env.SEED_TENANTS).join(', '))"
+fi
+
 source "$( dirname "$( realpath "${BASH_SOURCE[0]}" )" )/utilities.sh"
 trap cleanup EXIT
 

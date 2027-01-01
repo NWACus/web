@@ -109,9 +109,9 @@ Use the MCP server tools (`findPosts`, `findPages`, `findTenants`, etc.) when yo
 ### Database & Seeding
 
 - `pnpm bootstrap` - Quick setup: creates DB with bootstrap@avy.com user and super-admin rights
-- `pnpm seed` - Full database seed with all test data (recommended, uses shell script)
-- `pnpm seed:standalone` - Standalone seed with all test data (requires no running server)
-- `pnpm reseed` - Incremental update of changed seed data
+- `pnpm seed` - Full database seed with all test data (recommended, uses shell script). Set `SEED_TENANTS=<slugs>` (e.g. `SEED_TENANTS=ewyaix pnpm seed` or `SEED_TENANTS=ewyaix,msac,pac,nwac,sac,snfac pnpm seed`) to seed any valid center slug(s) from `AVALANCHE_CENTERS` instead of the default 4 offline CI/E2E centers (`dvac`, `nwac`, `sac`, `snfac`).
+- `pnpm seed:standalone` - Standalone seed with all test data (requires no running server; also honors `SEED_TENANTS`)
+- `pnpm reseed` - Incremental update of changed seed data (always uses the default 4 centers; ignores `SEED_TENANTS`)
 - `pnpm migrate` - Run Payload migrations
 - `pnpm migrate:check [filename]` - Check migrations for potentially destructive patterns
 - `pnpm migrate:diff` - Analyze differences between migration JSON snapshots
